@@ -1,6 +1,6 @@
 ---
 title: "ISO 4217 Currency Codes: Complete List for ISO 8583"
-description: "All 155 ISO 4217 currencies with numeric code and minor-unit exponent, plus the special codes, and how ISO 8583 DE 49, 50 and 51 and EMV tag 5F2A use them. Zero- and three-decimal currencies flagged."
+description: "All 154 ISO 4217 currencies with numeric code and minor-unit exponent, checked against the ISO list of September 2026, plus the special codes, and how ISO 8583 DE 49, 50 and 51 and EMV tag 5F2A use them."
 date: "2026-12-14"
 tags: [ISO 4217, currency code, field 49, DE 49, minor units, reference]
 category: "ISO8583 Fundamentals"
@@ -8,7 +8,7 @@ author: "Sourabh Kaushik"
 read_time: "7 min read"
 ---
 
-An **ISO 4217 currency code** identifies a currency two ways: a three-letter alphabetic code (`USD`, `EUR`, `INR`) and a three-digit numeric code (`840`, `978`, `356`), plus a **minor unit** exponent that says how many decimal places the currency has. ISO 8583 carries the numeric form: data element 49 is the transaction currency, DE 50 the settlement currency, DE 51 the cardholder billing currency, and the amounts in DE 4, 5 and 6 are written in minor units with no decimal point, so the exponent is what turns `000000012345` into 123.45 or 12345. This list has the 155 active national currencies plus the special codes, sorted by alphabetic code.
+An **ISO 4217 currency code** identifies a currency two ways: a three-letter alphabetic code (`USD`, `EUR`, `INR`) and a three-digit numeric code (`840`, `978`, `356`), plus a **minor unit** exponent that says how many decimal places the currency has. ISO 8583 carries the numeric form: data element 49 is the transaction currency, DE 50 the settlement currency, DE 51 the cardholder billing currency, and the amounts in DE 4, 5 and 6 are written in minor units with no decimal point, so the exponent is what turns `000000012345` into 123.45 or 12345. This list has the 154 active national currencies plus the special codes, sorted by alphabetic code and checked against the ISO 4217 amendment list published 2026-09-17 (the Caribbean guilder XCG has replaced ANG, and Bulgaria's lev is gone since the euro).
 
 Minor units are the detail that bites: 16 currencies have none (`JPY`, `KRW`, `CLP`, `VND`, `XOF`, `XAF` and others), so an amount of `000000012345` is 12,345 yen, not 123.45; 7 have three (`BHD`, `IQD`, `JOD`, `KWD`, `LYD`, `OMR`, `TND`), so the same digits are 12.345 dinar. A host that assumes two decimals everywhere silently charges a hundred times too much or too little the first time a Japanese or Kuwaiti card appears.
 
@@ -20,7 +20,7 @@ Minor units are the detail that bites: 16 currencies have none (`JPY`, `KRW`, `C
 | `AFN` | `971` | 2 | Afghan afghani |
 | `ALL` | `008` | 2 | Albanian lek |
 | `AMD` | `051` | 2 | Armenian dram |
-| `ANG` | `532` | 2 | Netherlands Antillean guilder |
+| `XCG` | `532` | 2 | Caribbean guilder (replaced the Netherlands Antillean guilder, ANG) |
 | `AOA` | `973` | 2 | Angolan kwanza |
 | `ARS` | `032` | 2 | Argentine peso |
 | `AUD` | `036` | 2 | Australian dollar |
@@ -29,7 +29,6 @@ Minor units are the detail that bites: 16 currencies have none (`JPY`, `KRW`, `C
 | `BAM` | `977` | 2 | Bosnia and Herzegovina convertible mark |
 | `BBD` | `052` | 2 | Barbados dollar |
 | `BDT` | `050` | 2 | Bangladeshi taka |
-| `BGN` | `975` | 2 | Bulgarian lev |
 | `BHD` | `048` | 3 | Bahraini dinar |
 | `BIF` | `108` | 0 | Burundian franc |
 | `BMD` | `060` | 2 | Bermudian dollar |
@@ -183,6 +182,16 @@ Minor units are the detail that bites: 16 currencies have none (`JPY`, `KRW`, `C
 | `XDR` | `960` | – | IMF special drawing rights |
 | `XTS` | `963` | – | Code reserved for testing |
 | `XXX` | `999` | – | No currency |
+| `BOV` | `984` | 2 | Bolivian Mvdol (funds code) |
+| `CLF` | `990` | 4 | Chilean Unidad de Fomento (funds code) |
+| `COU` | `970` | 2 | Colombian Unidad de Valor Real (funds code) |
+| `MXV` | `979` | 2 | Mexican Unidad de Inversión, UDI (funds code) |
+| `CHE` | `947` | 2 | WIR euro (complementary currency) |
+| `CHW` | `948` | 2 | WIR franc (complementary currency) |
+| `USN` | `997` | 2 | US dollar, next day (funds code) |
+| `UYI` | `940` | 0 | Uruguay peso en unidades indexadas (funds code) |
+| `UYW` | `927` | 4 | Unidad previsional (funds code) |
+| `VED` | `926` | 2 | Venezuelan bolívar digital |
 
 ## Currency fields in an ISO 8583 message
 

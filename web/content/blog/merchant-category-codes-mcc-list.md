@@ -1,6 +1,6 @@
 ---
-title: "Merchant Category Codes (MCC): Ranges and Full Code List"
-description: "MCC list for payment testing: the ISO 18245 ranges and 348 merchant category codes with descriptions, from 5411 grocery and 5812 restaurants to 6011 ATM and 7995 gambling, as carried in ISO 8583 field 18."
+title: "Merchant Category Codes (MCC): Complete List by Range"
+description: "Every merchant category code: all 981 MCCs with descriptions by range, from 0742 to 9950, as carried in ISO 8583 field 18. Includes 5411 grocery, 5812 restaurants, 6011 ATM and 7995 gambling."
 date: "2026-12-14"
 tags: [MCC, merchant category code, ISO 18245, field 18, reference]
 category: "ISO8583 Fundamentals"
@@ -8,9 +8,9 @@ author: "Sourabh Kaushik"
 read_time: "13 min read"
 ---
 
-A **merchant category code (MCC)** is the four-digit number, defined in ISO 18245 and assigned by the card schemes, that classifies what a merchant sells: `5411` is a grocery store, `5812` a restaurant, `6011` an ATM cash withdrawal, `4814` a telecom bill. In ISO 8583 it travels in data element 18 (merchant type), and issuers use it for everything from interchange rates and rewards to blocking categories such as gambling (`7995`) on a given card. This page lists the ranges and the 348 codes you meet in payment testing, grouped as the schemes group them.
+A **merchant category code (MCC)** is the four-digit number, defined in ISO 18245 and assigned by the card schemes, that classifies what a merchant sells: `5411` is a grocery store, `5812` a restaurant, `6011` an ATM cash withdrawal, `4814` a telecom bill. In ISO 8583 it travels in data element 18 (merchant type), and issuers use it for everything from interchange rates and rewards to blocking categories such as gambling (`7995`) on a given card. This page lists all 981 codes in the current assignment, grouped by range, with the descriptions the schemes publish.
 
-The ranges are fixed: `0001` to `1499` agriculture, `1500` to `2999` contracted services, `3000` to `3299` airlines (one code per carrier), `3300` to `3499` car rental (one per company), `3500` to `3999` lodging (one per chain), `4000` to `4799` transport, `4800` to `4999` utilities, `5000` to `5599` retail, `5600` to `5699` clothing, `5700` to `7299` miscellaneous stores and personal services, `7300` to `7999` business, repair, entertainment and recreation, `8000` to `8999` professional services and membership organisations, `9000` to `9999` government. Visa, Mastercard, Amex and Discover each publish the full assignment list (about a thousand codes) in their merchant data standards; the codes below are the subset that appears in authorization traffic every day, with the scheme-level wording.
+The ranges are fixed: `0001` to `1499` agriculture, `1500` to `2999` contracted services, `3000` to `3299` airlines (one code per carrier), `3300` to `3499` car rental (one per company), `3500` to `3999` lodging (one per chain), `4000` to `4799` transport, `4800` to `4999` utilities, `5000` to `5599` retail, `5600` to `5699` clothing, `5700` to `7299` miscellaneous stores and personal services, `7300` to `7999` business, repair, entertainment and recreation, `8000` to `8999` professional services and membership organisations, `9000` to `9999` government. Visa, Mastercard, Amex and Discover each publish the full assignment list (about a thousand codes) in their merchant data standards; the table below is the full assignment with the scheme-level wording; the ranges in the thousands are per-company codes and the rest are categories.
 
 ## Merchant category codes by range
 
@@ -18,415 +18,1047 @@ The ranges are fixed: `0001` to `1499` agriculture, `1500` to `2999` contracted 
 
 | MCC | Description |
 |---|---|
-| `0742` | Veterinary services |
-| `0763` | Agricultural cooperatives |
-| `0780` | Landscaping and horticultural services |
+| `0742` | Veterinary Services |
+| `0763` | Agricultural Co-operatives |
+| `0780` | Horticultural Services, Landscaping Services |
 
 ### Contracted services (1500 to 2999)
 
 | MCC | Description |
 |---|---|
-| `1520` | General contractors, residential and commercial |
-| `1711` | Heating, plumbing and air-conditioning contractors |
-| `1731` | Electrical contractors |
-| `1740` | Masonry, stonework, tile setting, plastering and insulation |
-| `1750` | Carpentry contractors |
-| `1761` | Roofing, siding and sheet metal work |
-| `1771` | Concrete work contractors |
-| `1799` | Special trade contractors, not elsewhere classified |
-| `2741` | Miscellaneous publishing and printing |
-| `2791` | Typesetting, plate making and related services |
-| `2842` | Specialty cleaning, polishing and sanitation preparations |
+| `1520` | General Contractors-Residential and Commercial |
+| `1711` | Air Conditioning Contractors – Sales and Installation, Heating Contractors – Sales, Service, Installation |
+| `1731` | Electrical Contractors |
+| `1740` | Insulation – Contractors, Masonry, Stonework Contractors, Plastering Contractors, Stonework and Masonry Contractors, Tile Settings Contractors |
+| `1750` | Carpentry Contractors |
+| `1761` | Roofing – Contractors, Sheet Metal Work – Contractors, Siding – Contractors |
+| `1771` | Contractors – Concrete Work |
+| `1799` | Contractors – Special Trade, Not Elsewhere Classified |
+| `2741` | Miscellaneous Publishing and Printing |
+| `2791` | Typesetting, Plate Making, & Related Services |
+| `2842` | Specialty Cleaning, Polishing, and Sanitation Preparations |
 
 ### Airlines (3000 to 3299)
 
 | MCC | Description |
 |---|---|
-| `3000` | United Airlines |
-| `3001` | American Airlines |
-| `3005` | British Airways |
-| `3006` | Japan Airlines |
-| `3007` | Air France |
-| `3008` | Lufthansa |
-| `3009` | Air Canada |
-| `3010` | KLM |
-| `3012` | Qantas |
-| `3026` | Emirates |
-| `3047` | Turkish Airlines |
-| `3048` | Royal Air Maroc |
-| `3050` | Thai Airways |
-| `3051` | Singapore Airlines |
-| `3058` | Delta Air Lines |
-| `3061` | Air India |
-| `3075` | Singapore Airlines |
-| `3077` | Thai Airways |
-| `3100` | Malaysia Airlines |
-| `3136` | Qatar Airways |
-| `3174` | JetBlue |
-| `3180` | Westjet |
-| `3246` | Ryanair |
-| `3256` | Alaska Airlines |
-| `3298` | Air Asia |
-| `3299` | Other airlines (codes 3000 to 3299 are assigned per carrier) |
+| `3000` | UNITED AIRLINES |
+| `3001` | AMERICAN AIRLINES |
+| `3002` | PAN AMERICAN |
+| `3003` | Airlines |
+| `3004` | TRANS WORLD AIRLINES |
+| `3005` | BRITISH AIRWAYS |
+| `3006` | JAPAN AIRLINES |
+| `3007` | AIR FRANCE |
+| `3008` | LUFTHANSA |
+| `3009` | AIR CANADA |
+| `3010` | KLM (ROYAL DUTCH AIRLINES) |
+| `3011` | AEORFLOT |
+| `3012` | QANTAS |
+| `3013` | ALITALIA |
+| `3014` | SAUDIA ARABIAN AIRLINES |
+| `3015` | SWISSAIR |
+| `3016` | SAS |
+| `3017` | SOUTH AFRICAN AIRWAYS |
+| `3018` | VARIG (BRAZIL) |
+| `3019` | Airlines |
+| `3020` | AIR-INDIA |
+| `3021` | AIR ALGERIE |
+| `3022` | PHILIPPINE AIRLINES |
+| `3023` | MEXICANA |
+| `3024` | PAKISTAN INTERNATIONAL |
+| `3025` | AIR NEW ZEALAND |
+| `3026` | Airlines |
+| `3027` | UTA/INTERAIR |
+| `3028` | AIR MALTA |
+| `3029` | SABENA |
+| `3030` | AEROLINEAS ARGENTINAS |
+| `3031` | OLYMPIC AIRWAYS |
+| `3032` | EL AL |
+| `3033` | ANSETT AIRLINES |
+| `3034` | AUSTRAINLIAN AIRLINES |
+| `3035` | TAP (PORTUGAL) |
+| `3036` | VASP (BRAZIL) |
+| `3037` | EGYPTAIR |
+| `3038` | KUWAIT AIRLINES |
+| `3039` | AVIANCA |
+| `3040` | GULF AIR (BAHRAIN) |
+| `3041` | BALKAN-BULGARIAN AIRLINES |
+| `3042` | FINNAIR |
+| `3043` | AER LINGUS |
+| `3044` | AIR LANKA |
+| `3045` | NIGERIA AIRWAYS |
+| `3046` | CRUZEIRO DO SUL (BRAZIJ) |
+| `3047` | THY (TURKEY) |
+| `3048` | ROYAL AIR MAROC |
+| `3049` | TUNIS AIR |
+| `3050` | ICELANDAIR |
+| `3051` | AUSTRIAN AIRLINES |
+| `3052` | LANCHILE |
+| `3053` | AVIACO (SPAIN) |
+| `3054` | LADECO (CHILE) |
+| `3055` | LAB (BOLIVIA) |
+| `3056` | QUEBECAIRE |
+| `3057` | EASTWEST AIRLINES (AUSTRALIA) |
+| `3058` | DELTA |
+| `3059` | Airlines |
+| `3060` | NORTHWEST |
+| `3061` | CONTINENTAL |
+| `3062` | WESTERN |
+| `3063` | US AIR |
+| `3064` | Airlines |
+| `3065` | AIRINTER |
+| `3066` | SOUTHWEST |
+| `3067` | Airlines |
+| `3068` | Airlines |
+| `3069` | SUN COUNTRY AIRLINES |
+| `3070` | Airlines |
+| `3071` | AIR BRITISH COLUBIA |
+| `3072` | Airlines |
+| `3073` | Airlines |
+| `3074` | Airlines |
+| `3075` | SINGAPORE AIRLINES |
+| `3076` | AEROMEXICO |
+| `3077` | THAI AIRWAYS |
+| `3078` | CHINA AIRLINES |
+| `3079` | Airlines |
+| `3080` | Airlines |
+| `3081` | NORDAIR |
+| `3082` | KOREAN AIRLINES |
+| `3083` | AIR AFRIGUE |
+| `3084` | EVA AIRLINES |
+| `3085` | MIDWEST EXPRESS AIRLINES, INC. |
+| `3086` | Airlines |
+| `3087` | METRO AIRLINES |
+| `3088` | CROATIA AIRLINES |
+| `3089` | TRANSAERO |
+| `3090` | Airlines |
+| `3091` | Airlines |
+| `3092` | Airlines |
+| `3093` | Airlines |
+| `3094` | ZAMBIA AIRWAYS |
+| `3095` | Airlines |
+| `3096` | AIR ZIMBABWE |
+| `3097` | Airlines |
+| `3098` | Airlines |
+| `3099` | CATHAY PACIFIC |
+| `3100` | MALAYSIAN AIRLINE SYSTEM |
+| `3101` | Airlines |
+| `3102` | IBERIA |
+| `3103` | GARUDA (INDONESIA) |
+| `3104` | Airlines |
+| `3105` | Airlines |
+| `3106` | BRAATHENS S.A.F.E. (NORWAY) |
+| `3107` | Airlines |
+| `3108` | Airlines |
+| `3109` | Airlines |
+| `3110` | WINGS AIRWAYS |
+| `3111` | BRITISH MIDLAND |
+| `3112` | WINDWARD ISLAND |
+| `3113` | Airlines |
+| `3114` | Airlines |
+| `3115` | Airlines |
+| `3116` | Airlines |
+| `3117` | VIASA |
+| `3118` | VALLEY AIRLINES |
+| `3119` | Airlines |
+| `3120` | Airlines |
+| `3121` | Airlines |
+| `3122` | Airlines |
+| `3123` | Airlines |
+| `3124` | Airlines |
+| `3125` | TAN |
+| `3126` | TALAIR |
+| `3127` | TACA INTERNATIONAL |
+| `3128` | Airlines |
+| `3129` | SURINAM AIRWAYS |
+| `3130` | SUN WORLD INTERNATIONAL |
+| `3131` | Airlines |
+| `3132` | Airlines |
+| `3133` | SUNBELT AIRLINES |
+| `3134` | Airlines |
+| `3135` | SUDAN AIRWAYS |
+| `3136` | Airlines |
+| `3137` | SINGLETON |
+| `3138` | SIMMONS AIRLINES |
+| `3139` | Airlines |
+| `3140` | Airlines |
+| `3141` | Airlines |
+| `3142` | Airlines |
+| `3143` | SCENIC AIRLINES |
+| `3144` | VIRGIN ATLANTIC |
+| `3145` | SAN JUAN AIRLINES |
+| `3146` | LUXAIR |
+| `3147` | Airlines |
+| `3148` | Airlines |
+| `3149` | Airlines |
+| `3150` | Airlines |
+| `3151` | AIR ZAIRE |
+| `3152` | Airlines |
+| `3153` | Airlines |
+| `3154` | PRINCEVILLE |
+| `3155` | Airlines |
+| `3156` | Airlines |
+| `3157` | Airlines |
+| `3158` | Airlines |
+| `3159` | PBA |
+| `3160` | Airlines |
+| `3161` | ALL NIPPON AIRWAYS |
+| `3162` | Airlines |
+| `3163` | Airlines |
+| `3164` | NORONTAIR |
+| `3165` | NEW YORK HELICOPTER |
+| `3166` | Airlines |
+| `3167` | Airlines |
+| `3168` | Airlines |
+| `3169` | Airlines |
+| `3170` | NOUNT COOK |
+| `3171` | CANADIAN AIRLINES INTERNATIONAL |
+| `3172` | NATIONAIR |
+| `3173` | Airlines |
+| `3174` | Airlines |
+| `3175` | Airlines |
+| `3176` | METROFLIGHT AIRLINES |
+| `3177` | Airlines |
+| `3178` | MESA AIR |
+| `3179` | Airlines |
+| `3180` | Airlines |
+| `3181` | MALEV |
+| `3182` | LOT (POLAND) |
+| `3183` | Airlines |
+| `3184` | LIAT |
+| `3185` | LAV (VENEZUELA) |
+| `3186` | LAP (PARAGUAY) |
+| `3187` | LACSA (COSTA RICA) |
+| `3188` | Airlines |
+| `3189` | Airlines |
+| `3190` | JUGOSLAV AIR |
+| `3191` | ISLAND AIRLINES |
+| `3192` | IRAN AIR |
+| `3193` | INDIAN AIRLINES |
+| `3194` | Airlines |
+| `3195` | Airlines |
+| `3196` | HAWAIIAN AIR |
+| `3197` | HAVASU AIRLINES |
+| `3198` | Airlines |
+| `3199` | Airlines |
+| `3200` | FUYANA AIRWAYS |
+| `3201` | Airlines |
+| `3202` | Airlines |
+| `3203` | GOLDEN PACIFIC AIR |
+| `3204` | FREEDOM AIR |
+| `3205` | Airlines |
+| `3206` | Airlines |
+| `3207` | Airlines |
+| `3208` | Airlines |
+| `3209` | Airlines |
+| `3210` | Airlines |
+| `3211` | Airlines |
+| `3212` | DOMINICANA |
+| `3213` | Airlines |
+| `3214` | Airlines |
+| `3215` | DAN AIR SERVICES |
+| `3216` | CUMBERLAND AIRLINES |
+| `3217` | CSA |
+| `3218` | CROWN AIR |
+| `3219` | COPA |
+| `3220` | COMPANIA FAUCETT |
+| `3221` | TRANSPORTES AEROS MILITARES ECCUATORANOS |
+| `3222` | COMMAND AIRWAYS |
+| `3223` | COMAIR |
+| `3224` | Airlines |
+| `3225` | Airlines |
+| `3226` | Airlines |
+| `3227` | Airlines |
+| `3228` | CAYMAN AIRWAYS |
+| `3229` | SAETA SOCIAEDAD ECUATORIANOS DE TRANSPORTES AEREOS |
+| `3230` | Airlines |
+| `3231` | SASHA SERVICIO AERO DE HONDURAS |
+| `3232` | Airlines |
+| `3233` | CAPITOL AIR |
+| `3234` | BWIA |
+| `3235` | BROKWAY AIR |
+| `3236` | Airlines |
+| `3237` | Airlines |
+| `3238` | BEMIDJI AIRLINES |
+| `3239` | BAR HARBOR AIRLINES |
+| `3240` | BAHAMASAIR |
+| `3241` | AVIATECA (GUATEMALA) |
+| `3242` | AVENSA |
+| `3243` | AUSTRIAN AIR SERVICE |
+| `3244` | Airlines |
+| `3245` | Airlines |
+| `3246` | Airlines |
+| `3247` | Airlines |
+| `3248` | Airlines |
+| `3249` | Airlines |
+| `3250` | Airlines |
+| `3251` | ALOHA AIRLINES |
+| `3252` | ALM |
+| `3253` | AMERICA WEST |
+| `3254` | TRUMP AIRLINE |
+| `3255` | Airlines |
+| `3256` | ALASKA AIRLINES |
+| `3257` | Airlines |
+| `3258` | Airlines |
+| `3259` | AMERICAN TRANS AIR |
+| `3260` | Airlines |
+| `3261` | AIR CHINA |
+| `3262` | RENO AIR, INC. |
+| `3263` | Airlines |
+| `3264` | Airlines |
+| `3265` | Airlines |
+| `3266` | AIR SEYCHELLES |
+| `3267` | AIR PANAMA |
+| `3268` | Airlines |
+| `3269` | Airlines |
+| `3270` | Airlines |
+| `3271` | Airlines |
+| `3272` | Airlines |
+| `3273` | Airlines |
+| `3274` | Airlines |
+| `3275` | Airlines |
+| `3276` | Airlines |
+| `3277` | Airlines |
+| `3278` | Airlines |
+| `3279` | Airlines |
+| `3280` | AIR JAMAICA |
+| `3281` | Airlines |
+| `3282` | AIR DJIBOUTI |
+| `3283` | Airlines |
+| `3284` | AERO VIRGIN ISLANDS |
+| `3285` | AERO PERU |
+| `3286` | AEROLINEAS NICARAGUENSIS |
+| `3287` | AERO COACH AVAIATION |
+| `3288` | Airlines |
+| `3289` | Airlines |
+| `3290` | Airlines |
+| `3291` | ARIANA AFGHAN |
+| `3292` | CYPRUS AIRWAYS |
+| `3293` | ECUATORIANA |
+| `3294` | ETHIOPIAN AIRLINES |
+| `3295` | KENYA AIRLINES |
+| `3296` | Airlines |
+| `3297` | Airlines |
+| `3298` | AIR MAURITIUS |
+| `3299` | WIDERO’S FLYVESELSKAP |
 
 ### Car rental (3300 to 3499)
 
 | MCC | Description |
 |---|---|
-| `3351` | Affiliated Auto Rental |
-| `3357` | Hertz |
-| `3366` | Budget Rent-A-Car |
-| `3381` | Europcar |
-| `3387` | Alamo Rent-A-Car |
-| `3389` | Avis |
-| `3390` | Dollar Rent-A-Car |
-| `3393` | National Car Rental |
-| `3395` | Thrifty Car Rental |
-| `3405` | Enterprise Rent-A-Car |
-| `3420` | Sixt |
-| `3499` | Other car rental agencies (codes 3300 to 3499 are assigned per company) |
+| `3351` | AFFILIATED AUTO RENTAL |
+| `3352` | AMERICAN INTL RENT-A-CAR |
+| `3353` | BROOKS RENT-A-CAR |
+| `3354` | ACTION AUTO RENTAL |
+| `3355` | Car Rental |
+| `3356` | Car Rental |
+| `3357` | HERTZ RENT-A-CAR |
+| `3358` | Car Rental |
+| `3359` | PAYLESS CAR RENTAL |
+| `3360` | SNAPPY CAR RENTAL |
+| `3361` | AIRWAYS RENT-A-CAR |
+| `3362` | ALTRA AUTO RENTAL |
+| `3363` | Car Rental |
+| `3364` | AGENCY RENT-A-CAR |
+| `3365` | Car Rental |
+| `3366` | BUDGET RENT-A-CAR |
+| `3367` | Car Rental |
+| `3368` | HOLIDAY RENT-A-WRECK |
+| `3369` | Car Rental |
+| `3370` | RENT-A-WRECK |
+| `3371` | Car Rental |
+| `3372` | Car Rental |
+| `3373` | Car Rental |
+| `3374` | Car Rental |
+| `3375` | Car Rental |
+| `3376` | AJAX RENT-A-CAR |
+| `3377` | Car Rental |
+| `3378` | Car Rental |
+| `3379` | Car Rental |
+| `3380` | Car Rental |
+| `3381` | EUROP CAR |
+| `3382` | Car Rental |
+| `3383` | Car Rental |
+| `3384` | Car Rental |
+| `3385` | TROPICAL RENT-A-CAR |
+| `3386` | SHOWCASE RENTAL CARS |
+| `3387` | ALAMO RENT-A-CAR |
+| `3388` | Car Rental |
+| `3389` | AVIS RENT-A-CAR |
+| `3390` | DOLLAR RENT-A-CAR |
+| `3391` | EUROPE BY CAR |
+| `3392` | Car Rental |
+| `3393` | NATIONAL CAR RENTAL |
+| `3394` | KEMWELL GROUP RENT-A-CAR |
+| `3395` | THRIFTY RENT-A-CAR |
+| `3396` | TILDEN TENT-A-CAR |
+| `3397` | Car Rental |
+| `3398` | ECONO-CAR RENT-A-CAR |
+| `3399` | Car Rental |
+| `3400` | AUTO HOST COST CAR RENTALS |
+| `3401` | Car Rental |
+| `3402` | Car Rental |
+| `3403` | Car Rental |
+| `3404` | Car Rental |
+| `3405` | ENTERPRISE RENT-A-CAR |
+| `3406` | Car Rental |
+| `3407` | Car Rental |
+| `3408` | Car Rental |
+| `3409` | GENERAL RENT-A-CAR |
+| `3410` | Car Rental |
+| `3411` | Car Rental |
+| `3412` | A-1 RENT-A-CAR |
+| `3413` | Car Rental |
+| `3414` | GODFREY NATL RENT-A-CAR |
+| `3415` | Car Rental |
+| `3416` | Car Rental |
+| `3417` | Car Rental |
+| `3418` | Car Rental |
+| `3419` | ALPHA RENT-A-CAR |
+| `3420` | ANSA INTL RENT-A-CAR |
+| `3421` | ALLSTAE RENT-A-CAR |
+| `3422` | Car Rental |
+| `3423` | AVCAR RENT-A-CAR |
+| `3424` | Car Rental |
+| `3425` | AUTOMATE RENT-A-CAR |
+| `3426` | Car Rental |
+| `3427` | AVON RENT-A-CAR |
+| `3428` | CAREY RENT-A-CAR |
+| `3429` | INSURANCE RENT-A-CAR |
+| `3430` | MAJOR RENT-A-CAR |
+| `3431` | REPLACEMENT RENT-A-CAR |
+| `3432` | RESERVE RENT-A-CAR |
+| `3433` | UGLY DUCKLING RENT-A-CAR |
+| `3434` | USA RENT-A-CAR |
+| `3435` | VALUE RENT-A-CAR |
+| `3436` | AUTOHANSA RENT-A-CAR |
+| `3437` | CITE RENT-A-CAR |
+| `3438` | INTERENT RENT-A-CAR |
+| `3439` | MILLEVILLE RENT-A-CAR |
+| `3440` | VIA ROUTE RENT-A-CAR |
+| `3441` | Car Rental |
 
 ### Lodging (3500 to 3999)
 
 | MCC | Description |
 |---|---|
-| `3501` | Holiday Inn |
-| `3502` | Best Western |
-| `3503` | Sheraton |
-| `3504` | Hilton |
-| `3509` | Marriott |
-| `3513` | Inter-Continental |
-| `3520` | Four Seasons |
-| `3535` | Hilton International |
-| `3543` | Hyatt Regency |
-| `3612` | Novotel |
-| `3637` | Ibis |
-| `3640` | Hyatt |
-| `3690` | Courtyard by Marriott |
-| `3700` | Residence Inn |
-| `3750` | Crowne Plaza |
-| `3999` | Other lodging (codes 3500 to 3999 are assigned per chain) |
+| `3501` | HOLIDAY INNS, HOLIDAY INN EXPRESS |
+| `3502` | BEST WESTERN HOTELS |
+| `3503` | SHERATON HOTELS |
+| `3504` | HILTON HOTELS |
+| `3505` | FORTE HOTELS |
+| `3506` | GOLDEN TULIP HOTELS |
+| `3507` | FRIENDSHIP INNS |
+| `3508` | QUALITY INNS, QUALITY SUITES |
+| `3509` | MARRIOTT HOTELS |
+| `3510` | DAYS INN, DAYSTOP |
+| `3511` | ARABELLA HOTELS |
+| `3512` | INTER-CONTINENTAL HOTELS |
+| `3513` | WESTIN HOTELS |
+| `3514` | Hotels/Motels/Inns/Resorts |
+| `3515` | RODEWAY INNS |
+| `3516` | LA QUINTA MOTOR INNS |
+| `3517` | AMERICANA HOTELS |
+| `3518` | SOL HOTELS |
+| `3519` | PULLMAN INTERNATIONAL HOTELS |
+| `3520` | MERIDIEN HOTELS |
+| `3521` | CREST HOTELS (see FORTE HOTELS) |
+| `3522` | TOKYO HOTEL |
+| `3523` | PENNSULA HOTEL |
+| `3524` | WELCOMGROUP HOTELS |
+| `3525` | DUNFEY HOTELS |
+| `3526` | Hotels/Motels/Inns/Resorts |
+| `3527` | DOWNTOWNER-PASSPORT HOTEL |
+| `3528` | RED LION HOTELS, RED LION INNS |
+| `3529` | CP HOTELS |
+| `3530` | RENAISSANCE HOTELS, STOUFFER HOTELS |
+| `3531` | ASTIR HOTELS |
+| `3532` | SUN ROUTE HOTELS |
+| `3533` | HOTEL IBIS |
+| `3534` | SOUTHERN PACIFIC HOTELS |
+| `3535` | HILTON INTERNATIONAL |
+| `3536` | AMFAC HOTELS |
+| `3537` | ANA HOTEL |
+| `3538` | CONCORDE HOTELS |
+| `3539` | Hotels/Motels/Inns/Resorts |
+| `3540` | IBEROTEL HOTELS |
+| `3541` | HOTEL OKURA |
+| `3542` | ROYAL HOTELS |
+| `3543` | FOUR SEASONS HOTELS |
+| `3544` | CIGA HOTELS |
+| `3545` | SHANGRI-LA INTERNATIONAL |
+| `3546` | Hotels/Motels/Inns/Resorts |
+| `3547` | Hotels/Motels/Inns/Resorts |
+| `3548` | HOTELES MELIA |
+| `3549` | AUBERGE DES GOVERNEURS |
+| `3550` | REGAL 8 INNS |
+| `3551` | Hotels/Motels/Inns/Resorts |
+| `3552` | COAST HOTELS |
+| `3553` | PARK INNS INTERNATIONAL |
+| `3554` | Hotels/Motels/Inns/Resorts |
+| `3555` | Hotels/Motels/Inns/Resorts |
+| `3556` | Hotels/Motels/Inns/Resorts |
+| `3557` | Hotels/Motels/Inns/Resorts |
+| `3558` | JOLLY HOTELS |
+| `3559` | Hotels/Motels/Inns/Resorts |
+| `3560` | Hotels/Motels/Inns/Resorts |
+| `3561` | Hotels/Motels/Inns/Resorts |
+| `3562` | COMFORT INNS |
+| `3563` | JOURNEY’S END MOTLS |
+| `3564` | Hotels/Motels/Inns/Resorts |
+| `3565` | RELAX INNS |
+| `3566` | Hotels/Motels/Inns/Resorts |
+| `3567` | Hotels/Motels/Inns/Resorts |
+| `3568` | LADBROKE HOTELS |
+| `3569` | Hotels/Motels/Inns/Resorts |
+| `3570` | FORUM HOTELS |
+| `3571` | Hotels/Motels/Inns/Resorts |
+| `3572` | MIYAKO HOTELS |
+| `3573` | SANDMAN HOTELS |
+| `3574` | VENTURE INNS |
+| `3575` | VAGABOND HOTELS |
+| `3576` | Hotels/Motels/Inns/Resorts |
+| `3577` | MANDARIN ORIENTAL HOTEL |
+| `3578` | Hotels/Motels/Inns/Resorts |
+| `3579` | HOTEL MERCURE |
+| `3580` | Hotels/Motels/Inns/Resorts |
+| `3581` | DELTA HOTEL |
+| `3582` | Hotels/Motels/Inns/Resorts |
+| `3583` | SAS HOTELS |
+| `3584` | PRINCESS HOTELS INTERNATIONAL |
+| `3585` | HUNGAR HOTELS |
+| `3586` | SOKOS HOTELS |
+| `3587` | DORAL HOTELS |
+| `3588` | HELMSLEY HOTELS |
+| `3589` | Hotels/Motels/Inns/Resorts |
+| `3590` | FAIRMONT HOTELS |
+| `3591` | SONESTA HOTELS |
+| `3592` | OMNI HOTELS |
+| `3593` | CUNARD HOTELS |
+| `3594` | Hotels/Motels/Inns/Resorts |
+| `3595` | HOSPITALITY INTERNATIONAL |
+| `3596` | Hotels/Motels/Inns/Resorts |
+| `3597` | Hotels/Motels/Inns/Resorts |
+| `3598` | REGENT INTERNATIONAL HOTELS |
+| `3599` | PANNONIA HOTELS |
+| `3600` | Hotels/Motels/Inns/Resorts |
+| `3601` | Hotels/Motels/Inns/Resorts |
+| `3602` | Hotels/Motels/Inns/Resorts |
+| `3603` | NOAH’S HOTELS |
+| `3604` | Hotels/Motels/Inns/Resorts |
+| `3605` | Hotels/Motels/Inns/Resorts |
+| `3606` | Hotels/Motels/Inns/Resorts |
+| `3607` | Hotels/Motels/Inns/Resorts |
+| `3608` | Hotels/Motels/Inns/Resorts |
+| `3609` | Hotels/Motels/Inns/Resorts |
+| `3610` | Hotels/Motels/Inns/Resorts |
+| `3611` | Hotels/Motels/Inns/Resorts |
+| `3612` | MOVENPICK HOTELS |
+| `3613` | Hotels/Motels/Inns/Resorts |
+| `3614` | Hotels/Motels/Inns/Resorts |
+| `3615` | TRAVELODGE |
+| `3616` | Hotels/Motels/Inns/Resorts |
+| `3617` | Hotels/Motels/Inns/Resorts |
+| `3618` | Hotels/Motels/Inns/Resorts |
+| `3619` | Hotels/Motels/Inns/Resorts |
+| `3620` | TELFORD INTERNATIONAL |
+| `3621` | Hotels/Motels/Inns/Resorts |
+| `3622` | MERLIN HOTELS |
+| `3623` | DORINT HOTELS |
+| `3624` | Hotels/Motels/Inns/Resorts |
+| `3625` | HOTLE UNIVERSALE |
+| `3626` | PRINCE HOTELS |
+| `3627` | Hotels/Motels/Inns/Resorts |
+| `3628` | Hotels/Motels/Inns/Resorts |
+| `3629` | DAN HOTELS |
+| `3630` | Hotels/Motels/Inns/Resorts |
+| `3631` | Hotels/Motels/Inns/Resorts |
+| `3632` | Hotels/Motels/Inns/Resorts |
+| `3633` | RANK HOTELS |
+| `3634` | SWISSOTEL |
+| `3635` | RESO HOTELS |
+| `3636` | SAROVA HOTELS |
+| `3637` | RAMADA INNS, RAMADA LIMITED |
+| `3638` | HO JO INN, HOWARD JOHNSON |
+| `3639` | MOUNT CHARLOTTE THISTLE |
+| `3640` | HYATT HOTEL |
+| `3641` | SOFITEL HOTELS |
+| `3642` | NOVOTEL HOTELS |
+| `3643` | STEIGENBERGER HOTELS |
+| `3644` | ECONO LODGES |
+| `3645` | QUEENS MOAT HOUSES |
+| `3646` | SWALLOW HOTELS |
+| `3647` | HUSA HOTELS |
+| `3648` | DE VERE HOTELS |
+| `3649` | RADISSON HOTELS |
+| `3650` | RED ROOK INNS |
+| `3651` | IMPERIAL LONDON HOTEL |
+| `3652` | EMBASSY HOTELS |
+| `3653` | PENTA HOTELS |
+| `3654` | LOEWS HOTELS |
+| `3655` | SCANDIC HOTELS |
+| `3656` | SARA HOTELS |
+| `3657` | OBEROI HOTELS |
+| `3658` | OTANI HOTELS |
+| `3659` | TAJ HOTELS INTERNATIONAL |
+| `3660` | KNIGHTS INNS |
+| `3661` | METROPOLE HOTELS |
+| `3662` | Hotels/Motels/Inns/Resorts |
+| `3663` | HOTELES EL PRESIDENTS |
+| `3664` | FLAG INN |
+| `3665` | HAMPTON INNS |
+| `3666` | STAKIS HOTELS |
+| `3667` | Hotels/Motels/Inns/Resorts |
+| `3668` | MARITIM HOTELS |
+| `3669` | Hotels/Motels/Inns/Resorts |
+| `3670` | ARCARD HOTELS |
+| `3671` | ARCTIA HOTELS |
+| `3672` | CAMPANIEL HOTELS |
+| `3673` | IBUSZ HOTELS |
+| `3674` | RANTASIPI HOTELS |
+| `3675` | INTERHOTEL CEDOK |
+| `3676` | Hotels/Motels/Inns/Resorts |
+| `3677` | CLIMAT DE FRANCE HOTELS |
+| `3678` | CUMULUS HOTELS |
+| `3679` | DANUBIUS HOTEL |
+| `3680` | Hotels/Motels/Inns/Resorts |
+| `3681` | ADAMS MARK HOTELS |
+| `3682` | ALLSTAR INNS |
+| `3683` | Hotels/Motels/Inns/Resorts |
+| `3684` | BUDGET HOST INNS |
+| `3685` | BUDGETEL HOTELS |
+| `3686` | SUISSE CHALETS |
+| `3687` | CLARION HOTELS |
+| `3688` | COMPRI HOTELS |
+| `3689` | CONSORT HOTELS |
+| `3690` | COURTYARD BY MARRIOTT |
+| `3691` | DILLION INNS |
+| `3692` | DOUBLETREE HOTELS |
+| `3693` | DRURY INNS |
+| `3694` | ECONOMY INNS OF AMERICA |
+| `3695` | EMBASSY SUITES |
+| `3696` | EXEL INNS |
+| `3697` | FARFIELD HOTELS |
+| `3698` | HARLEY HOTELS |
+| `3699` | MIDWAY MOTOR LODGE |
+| `3700` | MOTEL 6 |
+| `3701` | GUEST QUARTERS (Formally PICKETT SUITE HOTELS) |
+| `3702` | THE REGISTRY HOTELS |
+| `3703` | RESIDENCE INNS |
+| `3704` | ROYCE HOTELS |
+| `3705` | SANDMAN INNS |
+| `3706` | SHILO INNS |
+| `3707` | SHONEY’S INNS |
+| `3708` | Hotels/Motels/Inns/Resorts |
+| `3709` | SUPER8 MOTELS |
+| `3710` | THE RITZ CARLTON HOTELS |
+| `3711` | FLAG INNS (AUSRALIA) |
+| `3712` | GOLDEN CHAIN HOTEL |
+| `3713` | QUALITY PACIFIC HOTEL |
+| `3714` | FOUR SEASONS HOTEL (AUSTRALIA) |
+| `3715` | FARIFIELD INN |
+| `3716` | CARLTON HOTELS |
+| `3717` | CITY LODGE HOTELS |
+| `3718` | KAROS HOTELS |
+| `3719` | PROTEA HOTELS |
+| `3720` | SOUTHERN SUN HOTELS |
+| `3721` | HILTON CONRAD |
+| `3722` | WYNDHAM HOTEL AND RESORTS |
+| `3723` | RICA HOTELS |
+| `3724` | INER NOR HOTELS |
+| `3725` | SEAINES PLANATION |
+| `3726` | RIO SUITES |
+| `3727` | BROADMOOR HOTEL |
+| `3728` | BALLY’S HOTEL AND CASINO |
+| `3729` | JOHN ASCUAGA’S NUGGET |
+| `3730` | MGM GRAND HOTEL |
+| `3731` | HARRAH’S HOTELS AND CASINOS |
+| `3732` | OPRYLAND HOTEL |
+| `3733` | BOCA RATON RESORT |
+| `3734` | HARVEY/BRISTOL HOTELS |
+| `3735` | Hotels/Motels/Inns/Resorts |
+| `3736` | COLORADO BELLE/EDGEWATER RESORT |
+| `3737` | RIVIERA HOTEL AND CASINO |
+| `3738` | TROPICANA RESORT AND CASINO |
+| `3739` | WOODSIDE HOTELS AND RESORTS |
+| `3740` | TOWNPLACE SUITES |
+| `3741` | MILLENIUM BROADWAY HOTEL |
+| `3742` | CLUB MED |
+| `3743` | BILTMORE HOTEL AND SUITES |
+| `3744` | CAREFREE RESORTS |
+| `3745` | ST. REGIS HOTEL |
+| `3746` | THE ELIOT HOTEL |
+| `3747` | CLUBCORP/CLUB RESORTS |
+| `3748` | WELESLEY INNS |
+| `3749` | THE BEVERLY HILLS HOTEL |
+| `3750` | CROWNE PLAZA HOTELS |
+| `3751` | HOMEWOOD SUITES |
+| `3752` | PEABODY HOTELS |
+| `3753` | GREENBRIAH RESORTS |
+| `3754` | AMELIA ISLAND PLANATION |
+| `3755` | THE HOMESTEAD |
+| `3756` | SOUTH SEAS RESORTS |
+| `3757` | Hotels/Motels/Inns/Resorts |
+| `3758` | Hotels/Motels/Inns/Resorts |
+| `3759` | Hotels/Motels/Inns/Resorts |
+| `3760` | Hotels/Motels/Inns/Resorts |
+| `3761` | Hotels/Motels/Inns/Resorts |
+| `3762` | Hotels/Motels/Inns/Resorts |
+| `3763` | Hotels/Motels/Inns/Resorts |
+| `3764` | Hotels/Motels/Inns/Resorts |
+| `3765` | Hotels/Motels/Inns/Resorts |
+| `3766` | Hotels/Motels/Inns/Resorts |
+| `3767` | Hotels/Motels/Inns/Resorts |
+| `3768` | Hotels/Motels/Inns/Resorts |
+| `3769` | Hotels/Motels/Inns/Resorts |
+| `3770` | Hotels/Motels/Inns/Resorts |
+| `3771` | Hotels/Motels/Inns/Resorts |
+| `3772` | Hotels/Motels/Inns/Resorts |
+| `3773` | Hotels/Motels/Inns/Resorts |
+| `3774` | Hotels/Motels/Inns/Resorts |
+| `3775` | Hotels/Motels/Inns/Resorts |
+| `3776` | Hotels/Motels/Inns/Resorts |
+| `3777` | Hotels/Motels/Inns/Resorts |
+| `3778` | Hotels/Motels/Inns/Resorts |
+| `3779` | Hotels/Motels/Inns/Resorts |
+| `3780` | Hotels/Motels/Inns/Resorts |
+| `3781` | Hotels/Motels/Inns/Resorts |
+| `3782` | Hotels/Motels/Inns/Resorts |
+| `3783` | Hotels/Motels/Inns/Resorts |
+| `3784` | Hotels/Motels/Inns/Resorts |
+| `3785` | Hotels/Motels/Inns/Resorts |
+| `3786` | Hotels/Motels/Inns/Resorts |
+| `3787` | Hotels/Motels/Inns/Resorts |
+| `3788` | Hotels/Motels/Inns/Resorts |
+| `3789` | Hotels/Motels/Inns/Resorts |
+| `3790` | Hotels/Motels/Inns/Resorts |
+| `3816` | Home2Suites |
+| `3835` | * MASTERS ECONOMY INNS |
 
 ### Transportation (4000 to 4799)
 
 | MCC | Description |
 |---|---|
-| `4011` | Railroads, freight |
-| `4111` | Local and suburban commuter passenger transportation, including ferries |
-| `4112` | Passenger railways |
-| `4119` | Ambulance services |
-| `4121` | Taxicabs and limousines |
-| `4131` | Bus lines |
-| `4214` | Motor freight carriers, trucking, moving and storage |
-| `4215` | Courier services, air and ground, freight forwarders |
-| `4225` | Public warehousing and storage |
-| `4411` | Steamship and cruise lines |
-| `4457` | Boat rentals and leasing |
-| `4468` | Marinas, marine service and supplies |
-| `4511` | Airlines and air carriers, not elsewhere classified |
-| `4582` | Airports, flying fields and terminals |
-| `4722` | Travel agencies and tour operators |
-| `4784` | Tolls and bridge fees |
-| `4789` | Transportation services, not elsewhere classified |
+| `4011` | Railroads |
+| `4111` | Local/Suburban Commuter Passenger Transportation – Railroads, Feries, Local Water Transportation. |
+| `4112` | Passenger Railways |
+| `4119` | Ambulance Services |
+| `4121` | Taxicabs and Limousines |
+| `4131` | Bus Lines, Including Charters, Tour Buses |
+| `4214` | Motor Freight Carriers, Moving and Storage Companies, Trucking – Local/Long Distance, Delivery Services – Local |
+| `4215` | Courier Services – Air or Ground, Freight forwarders |
+| `4225` | Public warehousing, Storage |
+| `4411` | Cruise and Steamship Lines |
+| `4457` | Boat Rentals and Leases |
+| `4468` | Marinas, Marine Service, and Supplies |
+| `4511` | Airlines, Air Carriers ( not listed elsewhere) |
+| `4582` | Airports, Airport Terminals, Flying Fields |
+| `4722` | Travel Agencies and Tour Operations |
+| `4723` | Package Tour Operators (For use in Germany only) |
+| `4784` | Toll and Bridge Fees |
+| `4789` | Transportation Services, Not elsewhere classified) |
 
 ### Utilities (4800 to 4999)
 
 | MCC | Description |
 |---|---|
-| `4812` | Telecommunication equipment and telephone sales |
-| `4814` | Telecommunication services, including local and long-distance calls, fax, and prepaid phone cards |
-| `4816` | Computer network and information services |
+| `4812` | Telecommunications Equipment including telephone sales |
+| `4814` | Fax services, Telecommunication Services |
+| `4815` | VisaPhone |
+| `4816` | Computer Network Services |
 | `4821` | Telegraph services |
-| `4829` | Money transfer (wire transfer, money orders) |
-| `4899` | Cable, satellite and other pay television and radio services |
-| `4900` | Utilities: electric, gas, water and sanitary |
+| `4829` | Money Orders – Wire Transfer |
+| `4899` | Cable and other pay television (previously Cable Services) |
+| `4900` | Electric, Gas, Sanitary and Water Utilities |
 
 ### Retail outlets (5000 to 5599)
 
 | MCC | Description |
 |---|---|
 | `5013` | Motor vehicle supplies and new parts |
-| `5021` | Office and commercial furniture |
-| `5039` | Construction materials, not elsewhere classified |
-| `5044` | Photographic, photocopy, microfilm equipment and supplies |
-| `5045` | Computers, computer peripheral equipment and software |
-| `5046` | Commercial equipment, not elsewhere classified |
-| `5047` | Medical, dental, ophthalmic and hospital equipment and supplies |
-| `5051` | Metal service centres and offices |
-| `5065` | Electrical parts and equipment |
-| `5072` | Hardware equipment and supplies |
-| `5074` | Plumbing and heating equipment and supplies |
-| `5085` | Industrial supplies, not elsewhere classified |
-| `5094` | Precious stones and metals, watches and jewellery |
-| `5099` | Durable goods, not elsewhere classified |
-| `5111` | Stationery, office supplies, printing and writing paper |
-| `5122` | Drugs, drug proprietaries and druggist sundries |
-| `5131` | Piece goods, notions and other dry goods |
-| `5137` | Men's, women's and children's uniforms and commercial clothing |
-| `5139` | Commercial footwear |
-| `5169` | Chemicals and allied products, not elsewhere classified |
-| `5172` | Petroleum and petroleum products |
-| `5192` | Books, periodicals and newspapers |
-| `5193` | Florists' supplies, nursery stock and flowers |
-| `5198` | Paints, varnishes and supplies |
-| `5199` | Non-durable goods, not elsewhere classified |
-| `5200` | Home supply warehouse stores |
-| `5211` | Lumber and building materials stores |
-| `5231` | Glass, paint and wallpaper stores |
-| `5251` | Hardware stores |
-| `5261` | Nurseries, lawn and garden supply stores |
-| `5271` | Mobile home dealers |
-| `5300` | Wholesale clubs |
-| `5309` | Duty-free stores |
-| `5310` | Discount stores |
-| `5311` | Department stores |
-| `5331` | Variety stores |
-| `5399` | Miscellaneous general merchandise |
-| `5411` | Grocery stores and supermarkets |
-| `5422` | Freezer and locker meat provisioners |
-| `5441` | Candy, nut and confectionery stores |
-| `5451` | Dairy products stores |
+| `5021` | Office and Commercial Furniture |
+| `5039` | Construction Materials, Not Elsewhere Classified |
+| `5044` | Office, Photographic, Photocopy, and Microfilm Equipment |
+| `5045` | Computers, Computer Peripheral Equipment, Software |
+| `5046` | Commercial Equipment, Not Elsewhere Classified |
+| `5047` | Medical, Dental Ophthalmic, Hospital Equipment and Supplies |
+| `5051` | Metal Service Centers and Offices |
+| `5065` | Electrical Parts and Equipment |
+| `5072` | Hardware Equipment and Supplies |
+| `5074` | Plumbing and Heating Equipment and Supplies |
+| `5085` | Industrial Supplies, Not Elsewhere Classified |
+| `5094` | Precious Stones and Metals, Watches and Jewelry |
+| `5099` | Durable Goods, Not Elsewhere Classified |
+| `5111` | Stationery, Office Supplies, Printing, and Writing Paper |
+| `5122` | Drugs, Drug Proprietors, and Druggist’s Sundries |
+| `5131` | Piece Goods, Notions, and Other Dry Goods |
+| `5137` | Men’s Women’s and Children’s Uniforms and Commercial Clothing |
+| `5139` | Commercial Footwear |
+| `5169` | Chemicals and Allied Products, Not Elsewhere Classified |
+| `5172` | Petroleum and Petroleum Products |
+| `5192` | Books, Periodicals, and Newspapers |
+| `5193` | Florists’ Supplies, Nursery Stock and Flowers |
+| `5198` | Paints, Varnishes, and Supplies |
+| `5199` | Non-durable Goods, Not Elsewhere Classified |
+| `5200` | Home Supply Warehouse Stores |
+| `5211` | Lumber and Building Materials Stores |
+| `5231` | Glass, Paint, and Wallpaper Stores |
+| `5251` | Hardware Stores |
+| `5261` | Nurseries – Lawn and Garden Supply Store |
+| `5271` | Mobile Home Dealers |
+| `5300` | Wholesale Clubs |
+| `5309` | Duty Free Store |
+| `5310` | Discount Stores |
+| `5311` | Department Stores |
+| `5331` | Variety Stores |
+| `5399` | Misc. General Merchandise |
+| `5411` | Grocery Stores, Supermarkets |
+| `5422` | Meat Provisioners – Freezer and Locker |
+| `5441` | Candy, Nut, and Confectionery Stores |
+| `5451` | Dairy Products Stores |
 | `5462` | Bakeries |
-| `5499` | Miscellaneous food stores: convenience stores, markets, specialty stores |
-| `5511` | Car and truck dealers (new and used): sales, service, repairs, parts and leasing |
-| `5521` | Car and truck dealers (used only) |
-| `5531` | Auto and home supply stores |
-| `5532` | Automotive tyre stores |
-| `5533` | Automotive parts and accessories stores |
-| `5541` | Service stations (with or without ancillary services) |
-| `5542` | Automated fuel dispensers |
-| `5551` | Boat dealers |
-| `5561` | Camper, recreational and utility trailer dealers |
-| `5571` | Motorcycle shops and dealers |
-| `5592` | Motor home dealers |
-| `5598` | Snowmobile dealers |
-| `5599` | Miscellaneous automotive, aircraft and farm equipment dealers |
+| `5499` | Misc. Food Stores – Convenience Stores and Specialty Markets |
+| `5511` | Car and Truck Dealers (New and Used) Sales, Service, Repairs, Parts, and Leasing |
+| `5521` | Automobile and Truck Dealers (Used Only) |
+| `5531` | Automobile Supply Stores |
+| `5532` | Automotive Tire Stores |
+| `5533` | Automotive Parts, Accessories Stores |
+| `5541` | Service Stations ( with or without ancillary services) |
+| `5542` | Automated Fuel Dispensers |
+| `5551` | Boat Dealers |
+| `5561` | Recreational and Utility Trailers, Camp Dealers |
+| `5571` | Motorcycle Dealers |
+| `5592` | Motor Home Dealers |
+| `5598` | Snowmobile Dealers |
+| `5599` | Miscellaneous Auto Dealers |
 
 ### Clothing stores (5600 to 5699)
 
 | MCC | Description |
 |---|---|
-| `5611` | Men's and boys' clothing and accessories stores |
-| `5621` | Women's ready-to-wear stores |
-| `5631` | Women's accessory and specialty shops |
-| `5641` | Children's and infants' wear stores |
-| `5651` | Family clothing stores |
-| `5655` | Sports and riding apparel stores |
-| `5661` | Shoe stores |
-| `5681` | Furriers and fur shops |
-| `5691` | Men's and women's clothing stores |
-| `5697` | Tailors, seamstresses, mending and alterations |
-| `5698` | Wig and toupee stores |
-| `5699` | Miscellaneous apparel and accessory shops |
+| `5611` | Men’s and Boy’s Clothing and Accessories Stores |
+| `5621` | Women’s Ready-to-Wear Stores |
+| `5631` | Women’s Accessory and Specialty Shops |
+| `5641` | Children’s and Infant’s Wear Stores |
+| `5651` | Family Clothing Stores |
+| `5655` | Sports Apparel, Riding Apparel Stores |
+| `5661` | Shoe Stores |
+| `5681` | Furriers and Fur Shops |
+| `5691` | Men’s and Women’s Clothing Stores |
+| `5697` | Tailors, Seamstress, Mending, and Alterations |
+| `5698` | Wig and Toupee Stores |
+| `5699` | Miscellaneous Apparel and Accessory Shops |
 
-### Miscellaneous stores (5700 to 7299)
+### Miscellaneous stores and personal services (5700 to 7299)
 
 | MCC | Description |
 |---|---|
-| `5712` | Furniture, home furnishings and equipment stores, except appliances |
-| `5713` | Floor covering stores |
-| `5714` | Drapery, window covering and upholstery stores |
-| `5718` | Fireplace, fireplace screens and accessories stores |
-| `5719` | Miscellaneous home furnishing specialty stores |
-| `5722` | Household appliance stores |
-| `5732` | Electronics stores |
-| `5733` | Music stores: musical instruments, pianos and sheet music |
-| `5734` | Computer software stores |
-| `5735` | Record stores |
+| `5712` | Furniture, Home Furnishings, and Equipment Stores, ExceptAppliances |
+| `5713` | Floor Covering Stores |
+| `5714` | Drapery, Window Covering and Upholstery Stores |
+| `5718` | Fireplace, Fireplace Screens, and Accessories Stores |
+| `5719` | Miscellaneous Home Furnishing Specialty Stores |
+| `5722` | Household Appliance Stores |
+| `5732` | Electronic Sales |
+| `5733` | Music Stores, Musical Instruments, Piano Sheet Music |
+| `5734` | Computer Software Stores |
+| `5735` | Record Shops |
 | `5811` | Caterers |
-| `5812` | Eating places and restaurants |
-| `5813` | Drinking places (alcoholic beverages): bars, taverns, nightclubs, lounges and discotheques |
-| `5814` | Fast food restaurants |
-| `5815` | Digital goods: media, books, movies, music |
-| `5816` | Digital goods: games |
-| `5817` | Digital goods: applications (excludes games) |
-| `5818` | Digital goods: large digital goods merchant |
-| `5912` | Drug stores and pharmacies |
-| `5921` | Package stores: beer, wine and liquor |
-| `5931` | Used merchandise and second-hand stores |
-| `5932` | Antique shops: sales, repairs and restoration services |
-| `5933` | Pawn shops |
-| `5935` | Wrecking and salvage yards |
-| `5937` | Antique reproductions |
-| `5940` | Bicycle shops: sales and service |
-| `5941` | Sporting goods stores |
-| `5942` | Book stores |
-| `5943` | Stationery stores, office and school supply stores |
-| `5944` | Jewellery stores, watches, clocks and silverware stores |
-| `5945` | Hobby, toy and game shops |
-| `5946` | Camera and photographic supply stores |
-| `5947` | Gift, card, novelty and souvenir shops |
-| `5948` | Luggage and leather goods stores |
-| `5949` | Sewing, needlework, fabric and piece goods stores |
-| `5950` | Glassware and crystal stores |
-| `5960` | Direct marketing: insurance services |
-| `5962` | Direct marketing: travel-related arrangement services |
-| `5963` | Door-to-door sales |
-| `5964` | Direct marketing: catalogue merchant |
-| `5965` | Direct marketing: combination catalogue and retail merchant |
-| `5966` | Direct marketing: outbound telemarketing merchant |
-| `5967` | Direct marketing: inbound telemarketing merchant |
-| `5968` | Direct marketing: continuity/subscription merchant |
-| `5969` | Direct marketing: other direct marketers, not elsewhere classified |
-| `5970` | Artist's supply and craft shops |
-| `5971` | Art dealers and galleries |
-| `5972` | Stamp and coin stores |
-| `5973` | Religious goods stores |
-| `5975` | Hearing aids: sales, service and supply |
-| `5976` | Orthopaedic goods and prosthetic devices |
-| `5977` | Cosmetic stores |
-| `5978` | Typewriter stores: sales, service and rentals |
-| `5983` | Fuel dealers: fuel oil, wood, coal and liquefied petroleum |
+| `5812` | Eating places and Restaurants |
+| `5813` | Drinking Places (Alcoholic Beverages), Bars, Taverns, Cocktail lounges, Nightclubs and Discotheques |
+| `5814` | Fast Food Restaurants |
+| `5815` | Digital Goods: Media, Books, Movies, Music |
+| `5816` | Digital Goods: Games |
+| `5817` | Digital Goods: Applications (Excludes Games) |
+| `5818` | Digital Goods: Large Digital Goods Merchant |
+| `5832` | Antique Shops – Sales, Repairs, and Restoration Services |
+| `5912` | Drug Stores and Pharmacies |
+| `5921` | Package Stores – Beer, Wine, and Liquor |
+| `5931` | Used Merchandise and Secondhand Stores |
+| `5932` | Antique Shops |
+| `5933` | Pawn Shops and Salvage Yards |
+| `5935` | Wrecking and Salvage Yards |
+| `5937` | Antique Reproductions |
+| `5940` | Bicycle Shops – Sales and Service |
+| `5941` | Sporting Goods Stores |
+| `5942` | Book Stores |
+| `5943` | Stationery Stores, Office and School Supply Stores |
+| `5944` | Watch, Clock, Jewelry, and Silverware Stores |
+| `5945` | Hobby, Toy, and Game Shops |
+| `5946` | Camera and Photographic Supply Stores |
+| `5947` | Card Shops, Gift, Novelty, and Souvenir Shops |
+| `5948` | Leather Goods Stores |
+| `5949` | Sewing, Needle, Fabric, and Price Goods Stores |
+| `5950` | Glassware/Crystal Stores |
+| `5960` | Direct Marketing- Insurance Service |
+| `5961` | Mail Order Houses Including Catalog Order Stores, Book/Record Clubs (No longer permitted for U.S. original presentments) |
+| `5962` | Direct Marketing – Travel Related Arrangements Services |
+| `5963` | Door-to-Door Sales |
+| `5964` | Direct Marketing – Catalog Merchant |
+| `5965` | Direct Marketing – Catalog and Catalog and Retail Merchant |
+| `5966` | Direct Marketing- Outbound Telemarketing Merchant |
+| `5967` | Direct Marketing – Inbound Teleservices Merchant |
+| `5968` | Direct Marketing – Continuity/Subscription Merchant |
+| `5969` | Direct Marketing – Not Elsewhere Classified |
+| `5970` | Artist’s Supply and Craft Shops |
+| `5971` | Art Dealers and Galleries |
+| `5972` | Stamp and Coin Stores – Philatelic and Numismatic Supplies |
+| `5973` | Religious Goods Stores |
+| `5975` | Hearing Aids – Sales, Service, and Supply Stores |
+| `5976` | Orthopedic Goods Prosthetic Devices |
+| `5977` | Cosmetic Stores |
+| `5978` | Typewriter Stores – Sales, Rental, Service |
+| `5983` | Fuel – Fuel Oil, Wood, Coal, Liquefied Petroleum |
 | `5992` | Florists |
-| `5993` | Cigar stores and stands |
-| `5994` | News dealers and newsstands |
-| `5995` | Pet shops, pet food and supplies |
-| `5996` | Swimming pools: sales and service |
-| `5997` | Electric razor stores |
-| `5998` | Tent and awning shops |
-| `5999` | Miscellaneous and specialty retail stores |
-| `6010` | Financial institutions: manual cash disbursements |
-| `6011` | Financial institutions: automated cash disbursements (ATM) |
-| `6012` | Financial institutions: merchandise and services |
-| `6051` | Non-financial institutions: foreign currency, money orders (not wire transfer), scrip and travellers' cheques |
-| `6211` | Security brokers and dealers |
-| `6300` | Insurance sales, underwriting and premiums |
-| `6513` | Real estate agents and managers: rentals |
-| `6529` | Remote stored value load: member financial institution |
-| `6530` | Remote stored value load: merchant |
-| `6532` | Payment transaction: member financial institution |
-| `6533` | Payment transaction: merchant |
-| `6536` | MoneySend intracountry |
-| `6537` | MoneySend intercountry |
-| `6538` | MoneySend funding |
-| `6540` | Non-financial institutions: stored value card purchase or load |
-| `7011` | Lodging: hotels, motels and resorts (not elsewhere classified) |
+| `5993` | Cigar Stores and Stands |
+| `5994` | News Dealers and Newsstands |
+| `5995` | Pet Shops, Pet Foods, and Supplies Stores |
+| `5996` | Swimming Pools – Sales, Service, and Supplies |
+| `5997` | Electric Razor Stores – Sales and Service |
+| `5998` | Tent and Awning Shops |
+| `5999` | Miscellaneous and Specialty Retail Stores |
+| `6010` | Financial Institutions – Manual Cash Disbursements |
+| `6011` | Financial Institutions – Manual Cash Disbursements |
+| `6012` | Financial Institutions – Merchandise and Services |
+| `6051` | Non-Financial Institutions – Foreign Currency, Money Orders (not wire transfer) and Travelers Cheques |
+| `6211` | Security Brokers/Dealers |
+| `6300` | Insurance Sales, Underwriting, and Premiums |
+| `6381` | Insurance Premiums, (no longer valid for first presentment work) |
+| `6399` | Insurance, Not Elsewhere Classified ( no longer valid forfirst presentment work) |
+| `6513` | Real Estate Agents and Managers - Rentals |
+| `7011` | Lodging – Hotels, Motels, Resorts, Central Reservation Services (not elsewhere classified) |
 | `7012` | Timeshares |
-| `7032` | Sporting and recreational camps |
-| `7033` | Trailer parks and campgrounds |
-| `7210` | Laundry, cleaning and garment services |
-| `7211` | Laundries: family and commercial |
-| `7216` | Dry cleaners |
-| `7217` | Carpet and upholstery cleaning |
-| `7221` | Photographic studios |
-| `7230` | Beauty and barber shops |
-| `7251` | Shoe repair shops, shoe shine parlours and hat cleaning shops |
-| `7261` | Funeral services and crematories |
-| `7273` | Dating and escort services |
-| `7276` | Tax preparation services |
-| `7277` | Counselling services: debt, marriage and personal |
-| `7278` | Buying and shopping services and clubs |
-| `7296` | Clothing rental: costumes, uniforms and formal wear |
-| `7297` | Massage parlours |
-| `7298` | Health and beauty spas |
-| `7299` | Miscellaneous personal services, not elsewhere classified |
+| `7032` | Sporting and Recreational Camps |
+| `7033` | Trailer Parks and Camp Grounds |
+| `7210` | Laundry, Cleaning, and Garment Services |
+| `7211` | Laundry – Family and Commercial |
+| `7216` | Dry Cleaners |
+| `7217` | Carpet and Upholstery Cleaning |
+| `7221` | Photographic Studios |
+| `7230` | Barber and Beauty Shops |
+| `7251` | Shop Repair Shops and Shoe Shine Parlors, and Hat Cleaning Shops |
+| `7261` | Funeral Service and Crematories |
+| `7273` | Dating and Escort Services |
+| `7276` | Tax Preparation Service |
+| `7277` | Counseling Service – Debt, Marriage, Personal |
+| `7278` | Buying/Shopping Services, Clubs |
+| `7296` | Clothing Rental – Costumes, Formal Wear, Uniforms |
+| `7297` | Massage Parlors |
+| `7298` | Health and Beauty Shops |
+| `7299` | Miscellaneous Personal Services ( not elsewhere classifies) |
 
-### Business services (7300 to 7999)
+### Business, repair, entertainment and recreation services (7300 to 7999)
 
 | MCC | Description |
 |---|---|
-| `7311` | Advertising services |
-| `7321` | Consumer credit reporting agencies |
-| `7333` | Commercial photography, art and graphics |
-| `7338` | Quick copy, reproduction and blueprinting services |
-| `7339` | Stenographic and secretarial support services |
-| `7342` | Exterminating and disinfecting services |
-| `7349` | Cleaning, maintenance and janitorial services |
-| `7361` | Employment agencies and temporary help services |
-| `7372` | Computer programming, data processing and integrated systems design services |
-| `7375` | Information retrieval services |
-| `7379` | Computer maintenance, repair and services, not elsewhere classified |
-| `7392` | Management, consulting and public relations services |
-| `7393` | Detective agencies, protective services and security services, including armoured cars and guard dogs |
-| `7394` | Equipment, tool, furniture and appliance rental and leasing |
-| `7395` | Photofinishing laboratories and photo developing |
-| `7399` | Business services, not elsewhere classified |
-| `7511` | Truck stops |
-| `7512` | Automobile rental agency |
-| `7513` | Truck and utility trailer rentals |
-| `7519` | Motor home and recreational vehicle rentals |
-| `7523` | Parking lots and garages |
-| `7531` | Automotive body repair shops |
-| `7534` | Tyre retreading and repair shops |
-| `7535` | Automotive paint shops |
-| `7538` | Automotive service shops (non-dealer) |
-| `7542` | Car washes |
-| `7549` | Towing services |
-| `7622` | Electronics repair shops |
-| `7623` | Air conditioning, refrigeration repair shops |
-| `7629` | Electrical and small appliance repair shops |
-| `7631` | Watch, clock and jewellery repair |
-| `7641` | Furniture: reupholstery, repair and refinishing |
-| `7692` | Welding services |
-| `7699` | Miscellaneous repair shops and related services |
-| `7800` | Government-owned lotteries (US region only) |
-| `7801` | Government-licensed online casinos (online gambling, US region only) |
-| `7802` | Government-licensed horse and dog racing (US region only) |
-| `7829` | Motion picture and video tape production and distribution |
-| `7832` | Motion picture theatres |
-| `7841` | Video tape rental stores |
-| `7911` | Dance halls, studios and schools |
-| `7922` | Theatrical producers (except motion pictures) and ticket agencies |
-| `7929` | Bands, orchestras and miscellaneous entertainers, not elsewhere classified |
-| `7932` | Billiard and pool establishments |
-| `7933` | Bowling alleys |
-| `7941` | Commercial sports, professional sports clubs, athletic fields and sports promoters |
-| `7991` | Tourist attractions and exhibits |
-| `7992` | Public golf courses |
-| `7993` | Video amusement game supplies |
-| `7994` | Video game arcades and establishments |
-| `7995` | Betting, including lottery tickets, casino gaming chips, off-track betting and wagers at race tracks |
-| `7996` | Amusement parks, circuses, carnivals and fortune tellers |
-| `7997` | Membership clubs (sports, recreation, athletic), country clubs and private golf courses |
-| `7998` | Aquariums, seaquariums and dolphinariums |
-| `7999` | Recreation services, not elsewhere classified |
+| `7311` | Advertising Services |
+| `7321` | Consumer Credit Reporting Agencies |
+| `7332` | Blueprinting and Photocopying Services |
+| `7333` | Commercial Photography, Art and Graphics |
+| `7338` | Quick Copy, Reproduction and Blueprinting Services |
+| `7339` | Stenographic and Secretarial Support Services |
+| `7342` | Exterminating and Disinfecting Services |
+| `7349` | Cleaning and Maintenance, Janitorial Services |
+| `7361` | Employment Agencies, Temporary Help Services |
+| `7372` | Computer Programming, Integrated Systems Design and Data Processing Services |
+| `7375` | Information Retrieval Services |
+| `7379` | Computer Maintenance and Repair Services, Not Elsewhere Classified |
+| `7392` | Management, Consulting, and Public Relations Services |
+| `7393` | Protective and Security Services – Including Armored Carsand Guard Dogs |
+| `7394` | Equipment Rental and Leasing Services, Tool Rental, Furniture Rental, and Appliance Rental |
+| `7395` | Photofinishing Laboratories, Photo Developing |
+| `7399` | Business Services, Not Elsewhere Classified |
+| `7511` | Truck Stop |
+| `7512` | Car Rental Companies ( Not Listed Below) |
+| `7513` | Truck and Utility Trailer Rentals |
+| `7519` | Motor Home and Recreational Vehicle Rentals |
+| `7523` | Automobile Parking Lots and Garages |
+| `7531` | Automotive Body Repair Shops |
+| `7534` | Tire Re-treading and Repair Shops |
+| `7535` | Paint Shops – Automotive |
+| `7538` | Automotive Service Shops |
+| `7542` | Car Washes |
+| `7549` | Towing Services |
+| `7622` | Radio Repair Shops |
+| `7623` | Air Conditioning and Refrigeration Repair Shops |
+| `7629` | Electrical And Small Appliance Repair Shops |
+| `7631` | Watch, Clock, and Jewelry Repair |
+| `7641` | Furniture, Furniture Repair, and Furniture Refinishing |
+| `7692` | Welding Repair |
+| `7699` | Repair Shops and Related Services –Miscellaneous |
+| `7800` | Government-Owned Lotteries |
+| `7801` | Government-Licensed On-Line Casinos (On-Line Gambling) |
+| `7802` | Government-Licensed Horse/Dog Racing |
+| `7829` | Motion Pictures and Video Tape Production and Distribution |
+| `7832` | Motion Picture Theaters |
+| `7841` | Video Tape Rental Stores |
+| `7911` | Dance Halls, Studios and Schools |
+| `7922` | Theatrical Producers (Except Motion Pictures), Ticket Agencies |
+| `7929` | Bands, Orchestras, and Miscellaneous Entertainers (Not Elsewhere Classified) |
+| `7932` | Billiard and Pool Establishments |
+| `7933` | Bowling Alleys |
+| `7941` | Commercial Sports, Athletic Fields, Professional Sport Clubs, and Sport Promoters |
+| `7991` | Tourist Attractions and Exhibits |
+| `7992` | Golf Courses – Public |
+| `7993` | Video Amusement Game Supplies |
+| `7994` | Video Game Arcades/Establishments |
+| `7995` | Betting (including Lottery Tickets, Casino Gaming Chips, Off-track Betting and Wagers at Race Tracks) |
+| `7996` | Amusement Parks, Carnivals, Circuses, Fortune Tellers |
+| `7997` | Membership Clubs (Sports, Recreation, Athletic), Country Clubs, and Private Golf Courses |
+| `7998` | Aquariums, Sea-aquariums, Dolphinariums |
+| `7999` | Recreation Services (Not Elsewhere Classified) |
 
 ### Professional services and membership organisations (8000 to 8999)
 
 | MCC | Description |
 |---|---|
-| `8011` | Doctors and physicians, not elsewhere classified |
-| `8021` | Dentists and orthodontists |
+| `8011` | Doctors and Physicians (Not Elsewhere Classified) |
+| `8021` | Dentists and Orthodontists |
 | `8031` | Osteopaths |
 | `8041` | Chiropractors |
-| `8042` | Optometrists and ophthalmologists |
-| `8043` | Opticians, optical goods and eyeglasses |
-| `8049` | Podiatrists and chiropodists |
-| `8050` | Nursing and personal care facilities |
+| `8042` | Optometrists and Ophthalmologists |
+| `8043` | Opticians, Opticians Goods and Eyeglasses |
+| `8044` | Opticians, Optical Goods, and Eyeglasses (no longer validfor first presentments) |
+| `8049` | Podiatrists and Chiropodists |
+| `8050` | Nursing and Personal Care Facilities |
 | `8062` | Hospitals |
-| `8071` | Medical and dental laboratories |
-| `8099` | Medical services and health practitioners, not elsewhere classified |
-| `8111` | Legal services and attorneys |
-| `8211` | Elementary and secondary schools |
-| `8220` | Colleges, universities, professional schools and junior colleges |
-| `8241` | Correspondence schools |
-| `8244` | Business and secretarial schools |
-| `8249` | Vocational and trade schools |
-| `8299` | Schools and educational services, not elsewhere classified |
-| `8351` | Child care services |
-| `8398` | Charitable and social service organisations |
-| `8641` | Civic, social and fraternal associations |
-| `8651` | Political organisations |
-| `8661` | Religious organisations |
-| `8675` | Automobile associations |
-| `8699` | Membership organisations, not elsewhere classified |
-| `8734` | Testing laboratories (non-medical) |
-| `8911` | Architectural, engineering and surveying services |
-| `8931` | Accounting, auditing and bookkeeping services |
-| `8999` | Professional services, not elsewhere classified |
+| `8071` | Medical and Dental Laboratories |
+| `8099` | Medical Services and Health Practitioners (Not Elsewhere Classified) |
+| `8111` | Legal Services and Attorneys |
+| `8211` | Elementary and Secondary Schools |
+| `8220` | Colleges, Junior Colleges, Universities, and ProfessionalSchools |
+| `8241` | Correspondence Schools |
+| `8244` | Business and Secretarial Schools |
+| `8249` | Vocational Schools and Trade Schools |
+| `8299` | Schools and Educational Services ( Not Elsewhere Classified) |
+| `8351` | Child Care Services |
+| `8398` | Charitable and Social Service Organizations |
+| `8641` | Civic, Fraternal, and Social Associations |
+| `8651` | Political Organizations |
+| `8661` | Religious Organizations |
+| `8675` | Automobile Associations |
+| `8699` | Membership Organizations ( Not Elsewhere Classified) |
+| `8734` | Testing Laboratories ( non-medical) |
+| `8911` | Architectural – Engineering and Surveying Services |
+| `8931` | Accounting, Auditing, and Bookkeeping Services |
+| `8999` | Professional Services ( Not Elsewhere Defined) |
 
 ### Government services (9000 to 9999)
 
 | MCC | Description |
 |---|---|
-| `9211` | Court costs, including alimony and child support |
+| `9211` | Court Costs, including Alimony and Child Support |
 | `9222` | Fines |
-| `9223` | Bail and bond payments |
-| `9311` | Tax payments |
-| `9399` | Government services, not elsewhere classified |
-| `9402` | Postal services, government only |
-| `9405` | Intra-government purchases, government only |
-
+| `9223` | Bail and Bond Payments |
+| `9311` | Tax Payments |
+| `9399` | Government Services ( Not Elsewhere Classified) |
+| `9402` | Postal Services – Government Only |
+| `9405` | Intra – Government Transactions |
+| `9700` | Automated Referral Service ( For Visa Only) |
+| `9701` | Visa Credential Service ( For Visa Only) |
+| `9702` | GCAS Emergency Services ( For Visa Only) |
+| `9950` | Intra – Company Purchases ( For Visa Only) |
 
 ## Why the MCC matters in a transaction
 
