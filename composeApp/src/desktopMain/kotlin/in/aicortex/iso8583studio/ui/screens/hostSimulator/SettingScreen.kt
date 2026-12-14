@@ -45,6 +45,7 @@ import `in`.aicortex.iso8583studio.data.Iso8583Data
 import `in`.aicortex.iso8583studio.data.clone
 import `in`.aicortex.iso8583studio.data.getValue
 import `in`.aicortex.iso8583studio.data.model.BitLength
+import `in`.aicortex.iso8583studio.data.model.BitType
 import `in`.aicortex.iso8583studio.data.model.CodeFormat
 import `in`.aicortex.iso8583studio.data.model.GatewayConfig
 import `in`.aicortex.iso8583studio.data.model.GatewayType
@@ -1527,14 +1528,19 @@ private fun EnhancedFieldRow(
 
                                 // Value validation and helpers
                                 if (bitInfo != null && value.isNotEmpty()) {
+                                    // BINARY fields carry raw bytes but are entered as hex text, so the
+                                    // on-wire maxLength (in bytes) maps to twice as many input characters.
+                                    val expectedLength =
+                                        if (bitInfo.bitType == BitType.BINARY) bitInfo.maxLength * 2
+                                        else bitInfo.maxLength
                                     val isValidLength = when (bitInfo.lengthType){
                                         BitLength.LLLVAR,
                                             BitLength.LLVAR->{
-                                            bitInfo.maxLength <= 0 || value.length <= bitInfo.maxLength
+                                            bitInfo.maxLength <= 0 || value.length <= expectedLength
                                             }
 
                                         BitLength.FIXED -> {
-                                            value.length == bitInfo.maxLength  || PlaceholderProcessor.holdersList.contains(value)
+                                            value.length == expectedLength  || PlaceholderProcessor.holdersList.contains(value)
                                         }
                                     }
 
@@ -1568,7 +1574,7 @@ private fun EnhancedFieldRow(
 
                                         if (bitInfo.maxLength > 0) {
                                             Text(
-                                                text = "${value.length}/${bitInfo.maxLength}",
+                                                text = "${value.length}/$expectedLength",
                                                 style = MaterialTheme.typography.caption,
                                                 color = MaterialTheme.colors.onSurface.copy(alpha = 0.5f)
                                             )
