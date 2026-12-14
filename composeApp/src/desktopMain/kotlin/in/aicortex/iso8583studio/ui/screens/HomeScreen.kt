@@ -74,7 +74,8 @@ enum class ToolSuite(
             StudioTool.SECURE_MESSAGING,
             StudioTool.ATR_PARSER,
             StudioTool.EMV_DATA_PARSER,
-            StudioTool.EMV_TAG_DICTIONARY
+            StudioTool.EMV_TAG_DICTIONARY,
+            StudioTool.EMV_TAG_DECODER
         )
     ),
 
@@ -107,7 +108,8 @@ enum class ToolSuite(
             StudioTool.THALES_KEY_BLOCKS,
             StudioTool.TR31_KEY_BLOCKS,
             StudioTool.SSL_CERTIFICATE,
-            StudioTool.RSA_DER_KEYS
+            StudioTool.RSA_DER_KEYS,
+            StudioTool.ASN1_DECODER
         )
     ),
 
@@ -137,6 +139,9 @@ enum class ToolSuite(
             StudioTool.PIN_OFFSET_IBM,
             StudioTool.PIN_PVV,
             StudioTool.ZKA,
+            StudioTool.POS_DATA_DECODER,
+            StudioTool.TEST_CARD_GENERATOR,
+            StudioTool.CAVV_AAV_DECODER,
 
         )
     ),
@@ -151,7 +156,9 @@ enum class ToolSuite(
             StudioTool.BCD_CONVERTER,
             StudioTool.CHARACTER_ENCODER,
             StudioTool.CHECK_DIGIT,
-            StudioTool.TRACK2_CODEC
+            StudioTool.TRACK2_CODEC,
+            StudioTool.JULIAN_DATE,
+            StudioTool.BITWISE_CALCULATOR
         )
     )
 }

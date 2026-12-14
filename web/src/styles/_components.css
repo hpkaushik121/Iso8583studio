@@ -176,6 +176,9 @@
 .accordion-row:hover, .accordion-row.is-open { background: var(--surface); border-color: var(--line-hi); }
 .accordion-row:hover::before, .accordion-row.is-open::before { opacity: 1; }
 
+/* The question is a real heading (document outline, screen-reader navigation); the button inside it keeps the look. */
+.accordion-h { margin: 0; padding: 0; font: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; }
+
 .accordion-q {
     position: relative;
     display: flex;

@@ -3,7 +3,10 @@ import {
   inject, input, viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
 import { Crumb, UiBadge, UiBreadcrumb, UiWords } from '../../../ui';
+import { pageDates } from '../../../content/page-dates';
+import { longDate } from '../../blog/blog-meta';
 
 /**
  * GuideHero — the hero of a guide page (tool guide, simulator guide, docs).
@@ -73,6 +76,7 @@ import { Crumb, UiBadge, UiBreadcrumb, UiWords } from '../../../ui';
             <h1 class="gd-hero-title ds-in"><ui-words [text]="heading()" [base]="350" /></h1>
           }
           @if (lede()) { <p class="gd-hero-lede ds-fade" [style.--d]="900">{{ lede() }}</p> }
+          @if (updated) { <p class="gd-hero-updated ds-fade" [style.--d]="1000">Updated {{ updated }}</p> }
           <div class="ph-ctas gd-hero-ctas ds-fade" [style.--d]="1200"><ng-content /></div>
           <ng-content select="[gdHeroFoot]" />
         </div>
@@ -93,6 +97,15 @@ export class GuideHero implements OnDestroy {
 
   private readonly hero = viewChild.required<ElementRef<HTMLElement>>('hero');
   private teardown: (() => void) | null = null;
+
+  /** "12 Nov 2026": the last commit date of the files this page is rendered
+   *  from (content/page-dates.ts), the same date the page's JSON-LD and the
+   *  sitemap carry. Fixed at construction: the hero belongs to one route. */
+  protected readonly updated: string = (() => {
+    const path = inject(Router).url.split(/[?#]/)[0] || '/';
+    const d = pageDates(path);
+    return d ? longDate(d.modified) : '';
+  })();
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;

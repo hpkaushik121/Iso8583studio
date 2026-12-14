@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SitePage } from './site-page';
-import { EXTERNAL } from '../../core/site-nav';
+import { EXTERNAL, SIMULATORS } from '../../core/site-nav';
 import { Crumb, UiIcon } from '../../ui';
+import { catalogGroups } from './catalog.data';
 import {
   GuideCta, GuideFeature, GuideFeatures, GuideHero, GuideLayout, GuideRailItem, GuideRich, GuideSection,
 } from '../shared/guide';
@@ -33,7 +34,7 @@ const ASSET_BASE = `${EXTERNAL.repo}/releases/download/${RELEASE}`;
   template: `
     <div class="dx-page">
       <app-guide-hero heading="Download ISO8583Studio" [crumbs]="crumbs" meta="macOS · Windows · Linux from source" [dots]="true"
-                      lede="Free and open source under the AGPL v3. Nine simulators (five shipping, four in development) and 64 tools for ISO 8583, EMV, HSM and key operations — pick your platform and start testing.">
+                      lede="Free and open source under the AGPL v3. Five shipping simulators (host, Thales payShield HSM, HSM console, POS, APDU), four more in development, and 70+ tools for ISO 8583, EMV, PIN, DUKPT, MAC and key operations — pick your platform and start testing.">
         <a class="btn btn--secondary" [routerLink]="[]" fragment="installers">Pick your platform<ui-icon name="arrow-down" [size]="16" /></a>
       </app-guide-hero>
 
@@ -96,6 +97,30 @@ const ASSET_BASE = `${EXTERNAL.repo}/releases/download/${RELEASE}`;
           <p class="gd-p" [gdRich]="next"></p>
         </app-guide-section>
 
+        <!-- The whole inventory by name, so "download <simulator>" and "download <tool>"
+             searches have this page to land on. Sourced from the same lists the app and
+             the browser tools are built from, so it cannot drift. -->
+        <app-guide-section anchor="simulators" heading="Simulators in the installer" [threshold]="0.1"
+                           intro="Every simulator ships in the same download. Each name links to its guide.">
+          <ul class="dx-list">
+            @for (s of simulators; track s.link) {
+              <li><a class="dx-link" [routerLink]="s.link">{{ s.label }}</a><span class="dx-list-desc">{{ s.desc }}</span><span class="dx-list-chip">{{ statusOf(s.chip) }}</span></li>
+            }
+          </ul>
+        </app-guide-section>
+
+        <app-guide-section anchor="tools" heading="Every tool in the installer, by name" [threshold]="0.1"
+                           intro="Grouped as the app groups them. Tools marked browser also run free at iso8583.studio/tools/app; the others run in the desktop app only.">
+          @for (g of groups; track g.category.id) {
+            <h3 class="dx-group"><a class="dx-link" [routerLink]="g.category.docs">{{ g.category.label }}</a></h3>
+            <ul class="dx-list dx-list--tools">
+              @for (t of g.tools; track t.link + t.label) {
+                <li><a class="dx-link" [routerLink]="t.link">{{ t.label }}</a><span class="dx-list-desc">{{ t.phrase }}</span>@if (t.web) {<span class="dx-list-chip">browser</span>}</li>
+              }
+            </ul>
+          }
+        </app-guide-section>
+
         <app-guide-cta heading="Try it on your own transactions" [pro]="false"
                        text="Free and open source. Download the studio and run it on your desk in minutes." />
       </app-guide-layout>
@@ -109,8 +134,16 @@ export class DownloadPage {
     { id: 'installers', label: 'Installers', icon: 'desktop' },
     { id: 'verify', label: 'Verify', icon: 'shield-check' },
     { id: 'whats-inside', label: 'What\'s inside', icon: 'package' },
+    { id: 'simulators', label: 'Simulators', icon: 'plugs-connected' },
+    { id: 'tools', label: 'All tools', icon: 'wrench' },
     { id: 'download', label: 'Try it', icon: 'download-simple' },
   ];
+
+  protected readonly simulators = SIMULATORS;
+  protected readonly groups = catalogGroups();
+  protected statusOf(chip: string | undefined): string {
+    return chip === 'Dev' ? 'In development' : chip ?? '';
+  }
 
   protected readonly release = RELEASE;
   /** sha256sum of the GitHub release assets, recomputed for every release. */
@@ -121,7 +154,7 @@ export class DownloadPage {
 
   protected readonly inside: GuideFeature[] = [
     { icon: 'plugs-connected', name: 'Simulators', desc: 'Host, HSM (payShield-compatible), POS, APDU and more: server, client and proxy modes over TCP/IP, RS232 and REST.' },
-    { icon: 'wrench', name: '64 tools', desc: 'EMV tag & cryptogram tools, PIN block and PVV calculators, DUKPT and TR-31 key tools, MAC generation, converters and validators.' },
+    { icon: 'wrench', name: '70+ tools', desc: 'EMV tag & cryptogram tools, PIN block and PVV calculators, DUKPT and TR-31 key tools, MAC generation, converters and validators.' },
     { icon: 'shield-check', name: 'Local and offline', desc: 'Your keys and test data never leave your machine.' },
   ];
 

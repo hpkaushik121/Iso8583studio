@@ -5,13 +5,13 @@ import { PageSeo } from './core/seo';
 import { styleBundles } from './core/route-styles';
 
 const BLOG_INDEX_SEO: PageSeo = {
-  title: 'Blog - ISO8583Studio | Payment Testing & Fintech Guides',
+  title: 'Payment Testing Blog: ISO 8583, EMV, HSM Guides | ISO8583Studio',
   description:
-    'ISO8583Studio blog - Expert guides on ISO 8583 payment testing, HSM simulation, EMV tools, ' +
-    'cryptography, PIN block operations, and fintech development.',
+    'Guides on ISO8583 message formats, MTIs, response codes, EMV cryptograms, Thales payShield HSM ' +
+    'commands, PIN blocks, DUKPT and TR-31 key blocks, written for payment testers and integrators.',
   keywords:
-    'ISO 8583 blog, payment testing guides, HSM simulator tutorial, EMV tools guide, fintech blog, ' +
-    'payment security, PIN block, DUKPT, MAC calculation',
+    'ISO 8583 blog, ISO8583 guide, payment testing guides, HSM simulator tutorial, payShield commands, EMV tools guide, ' +
+    'PIN block formats, DUKPT key derivation, TR-31 key block, MAC calculation, fintech blog',
   path: '/blogs',
   ogType: 'website',
   jsonLd: {

@@ -70,6 +70,7 @@ const TOOLS: HubTool[] = [
   { id: 'safenet', stage: 1, icon: 'shield-check', name: 'Safenet Key Calculator', desc: 'Safenet / Thales Luna key calculations for legacy and modern formats.' },
   { id: 'rsa-der', stage: 2, icon: 'brackets-curly', app: 'rsa-der-keys', name: 'RSA DER Public Key Tool', desc: 'Wrap a modulus and exponent into DER, with the sign-byte case handled.' },
   { id: 'ssl', stage: 2, icon: 'certificate', app: 'ssl-certificate', name: 'SSL / X.509 Certificate Tool', desc: 'An end-to-end certificate workflow tool for terminal-host TLS.' },
+  { id: 'asn1', stage: 2, icon: 'brackets-curly', app: 'asn1-decoder', name: 'ASN.1 / DER Decoder', desc: 'Any DER or PEM structure as a tree: certificates, keys, signatures, with OIDs named.' },
 ];
 // The app's hub also carries a Futurex calculator. It is not listed here until it has a
 // reference section: advertising a tool the page does not document inflated the count
@@ -157,6 +158,11 @@ const SECTIONS: RawSection[] = [
     { t: 'h3', x: 'Inputs' },
     { t: 'bullets', items: [['Modulus', 'with its own **Modulus Encoding** selector.'], ['Exponent', 'with an **Exponent Encoding** selector — commonly `03` or `010001`.'], ['Toggle Modulus Negative', 'DER reads the leading bit as a sign, so a modulus starting above `0x7F` needs a leading zero byte. This is the switch for that case.']] },
     { t: 'p', x: 'Button: **Encode Key**.' },
+  ] },
+  { id: 'asn1', stage: 2, title: 'ASN.1 / DER Decoder', rail: 'ASN.1 Decoder', intro: 'Any DER or PEM structure as a tree, the way `openssl asn1parse` shows it: certificates, CSRs, PKCS#1 and PKCS#8 keys, SubjectPublicKeyInfo, signatures and the wrappers HSM key exports use.', blocks: [
+    { t: 'h3', x: 'Inputs' },
+    { t: 'bullets', items: [['DER (hex) or PEM', 'Paste the hex bytes, or a PEM block with its `-----BEGIN` line; the base64 inside is decoded for you.']] },
+    { t: 'p', x: 'Button: **Decode**. One line per element: byte offset, depth, header and content length, the tag name and a preview — object identifiers named, integers in decimal, strings and times as text, everything else as hex. Multi-byte tags and indefinite lengths are not supported, which DER forbids anyway. Runs in the browser at [/tools/app/asn1-decoder](/tools/app/asn1-decoder).' },
   ] },
 ];
 

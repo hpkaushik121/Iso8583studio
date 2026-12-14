@@ -493,6 +493,62 @@ enum class StudioTool(
         screen = Destination.ApduResponseQuery
     ),
 
+    TEST_CARD_GENERATOR(
+        "Test Card Generator",
+        "Luhn-valid test card numbers by scheme or BIN",
+        Icons.Default.CreditCard,
+        isNew = true,
+        screen = Destination.TestCardGenerator
+    ),
+
+    CAVV_AAV_DECODER(
+        "CAVV / AAV Decoder",
+        "3-D Secure CAVV and SPA AAV fields",
+        Icons.Default.VerifiedUser,
+        isNew = true,
+        screen = Destination.ThreeDsDecoder
+    ),
+
+    EMV_TAG_DECODER(
+        "EMV Tag Decoder",
+        "TVR, TSI, AIP, CVM, TTQ and CTQ bit by bit",
+        Icons.Default.DataObject,
+        isNew = true,
+        screen = Destination.EmvTagDecoder
+    ),
+
+    POS_DATA_DECODER(
+        "POS Data Decoder",
+        "ISO 8583 DE 22, Mastercard IPM DE 22 and CIS DE 61",
+        Icons.Default.PointOfSale,
+        isNew = true,
+        screen = Destination.PosDataDecoder
+    ),
+
+    ASN1_DECODER(
+        "ASN.1 Decoder",
+        "DER and PEM structures as a tree",
+        Icons.Default.AccountTree,
+        isNew = true,
+        screen = Destination.Asn1Decoder
+    ),
+
+    JULIAN_DATE(
+        "Julian Date Converter",
+        "YDDD / YYDDD and ISO 8583 date fields",
+        Icons.Default.CalendarMonth,
+        isNew = true,
+        screen = Destination.JulianDate
+    ),
+
+    BITWISE_CALCULATOR(
+        "Bitwise Calculator",
+        "AND, OR, XOR, NOT, shift and rotate on hex",
+        Icons.Default.Functions,
+        isNew = true,
+        screen = Destination.BitwiseCalculator
+    ),
+
     TRACK2_CODEC(
         "Track 2 Codec",
         "Encode / decode Track 2 (ASCII & EMV Tag 57)",

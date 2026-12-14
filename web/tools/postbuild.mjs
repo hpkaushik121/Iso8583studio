@@ -1,5 +1,5 @@
 /**
- * Post-build: sitemap, legacy redirect stubs and 404.html.
+ * Post-build: sitemap, llms.txt, legacy redirect stubs and 404.html.
  *
  * The sitemap is derived from what was actually emitted rather than from a
  * separate list. build_blogs.py kept a hardcoded STATIC_SITEMAP_ENTRIES of 11
@@ -72,6 +72,74 @@ if (existsSync(csr) && !noindex(readFileSync(csr, 'utf8'))) {
 writeFileSync(join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+
+// ---- llms.txt ------------------------------------------------------------------
+
+/**
+ * llms.txt and llms-full.txt, for the AI crawlers robots.txt invites. Both are
+ * derived from the emitted pages, like the sitemap, so a new tool or guide
+ * appears in them on the next build without anyone remembering to add it.
+ * The hand-written introduction lives in tools/llms-intro.md.
+ *
+ * llms.txt: one line per indexable page, grouped by section, "[title](url): description".
+ * llms-full.txt: the same, plus for each tool page the words a crawler would
+ * otherwise have to render the page to get: the blurb, the how-to steps and
+ * the FAQ, lifted from the page's JSON-LD.
+ */
+const titleOf = (html) => decode(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? '');
+const descriptionOf = (html) => decode(html.match(/<meta[^>]+name="description"[^>]+content="([^"]*)"/i)?.[1] ?? '');
+function decode(s) {
+  return s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ');
+}
+/** Every JSON-LD block on the page, parsed; unparseable ones are skipped. */
+function jsonLdOf(html) {
+  const out = [];
+  for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    try { out.push(JSON.parse(m[1])); } catch { /* not ours */ }
+  }
+  return out;
+}
+const SECTIONS = [
+  ['Simulators', (r) => r === '/simulator' || r.startsWith('/simulator/')],
+  ['Tool guides', (r) => r.startsWith('/tools/') && !r.startsWith('/tools/app')],
+  ['Tools in the browser', (r) => r.startsWith('/tools/app')],
+  ['Documentation and download', (r) => r === '/docs' || r.startsWith('/docs/') || r === '/download'],
+  ['Services and Pro', (r) => ['/emv-certification', '/middleware', '/kernel', '/cloud-simulators', '/pro'].includes(r)],
+  ['Blog', (r) => r === '/blogs' || r.startsWith('/blogs/')],
+  ['About', () => true],
+];
+const intro = readFileSync(join(ROOT, 'tools/llms-intro.md'), 'utf8').trimEnd();
+const lines = [intro, ''];
+const full = [intro, ''];
+const remaining = indexable.filter((p) => p.route !== '/');
+for (const [name, test] of SECTIONS) {
+  const mine = remaining.filter((p) => test(p.route));
+  if (!mine.length) continue;
+  for (const p of mine) remaining.splice(remaining.indexOf(p), 1);
+  lines.push(`## ${name}`, '');
+  full.push(`## ${name}`, '');
+  for (const p of mine) {
+    const url = canonicalOf(p.html);
+    const title = titleOf(p.html).replace(/\s*\|\s*ISO8583Studio\s*$/, '');
+    const line = `- [${title}](${url}): ${descriptionOf(p.html)}`;
+    lines.push(line);
+    full.push(line);
+    if (p.route.startsWith('/tools/app/')) {
+      for (const block of jsonLdOf(p.html)) {
+        if (block['@type'] === 'HowTo' && Array.isArray(block.step)) {
+          full.push(...block.step.map((st, i) => `  ${i + 1}. ${st.text}`));
+        }
+        if (block['@type'] === 'FAQPage' && Array.isArray(block.mainEntity)) {
+          for (const qa of block.mainEntity) full.push(`  - Q: ${qa.name}`, `    A: ${qa.acceptedAnswer?.text ?? ''}`);
+        }
+      }
+    }
+  }
+  lines.push('');
+  full.push('');
+}
+writeFileSync(join(DIST, 'llms.txt'), `${lines.join('\n').trimEnd()}\n`);
+writeFileSync(join(DIST, 'llms-full.txt'), `${full.join('\n').trimEnd()}\n`);
 
 // ---- extensionless URLs served without a redirect ------------------------
 

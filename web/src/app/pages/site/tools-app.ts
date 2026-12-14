@@ -7,9 +7,10 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { SitePage } from './site-page';
 import {
-  TOOLS_APP_CATEGORIES, TOOLS_APP_TOOLS, ToolsAppTool, toolsAppCategory, toolsAppPath, toolsAppSeo, toolsAppTool,
+  TOOLS_APP_CATEGORIES, TOOLS_APP_TOOLS, ToolsAppTool, relatedTools, toolNoun, toolsAppCategory, toolsAppPath,
+  toolsAppSeo, toolsAppTool,
 } from './tools-app.data';
-import { UiIcon, UiIconButton } from '../../ui';
+import { UiAccordion, UiIcon, UiIconButton } from '../../ui';
 import { AnalyticsService } from '../../core/analytics';
 
 /** Messages the embedded Kotlin/Wasm app posts to this page (same origin only). */
@@ -43,7 +44,7 @@ const HEADER_KEY = 'ta-header';
 @Component({
   selector: 'page-tools-app',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, NgTemplateOutlet, UiIcon, UiIconButton],
+  imports: [RouterLink, NgTemplateOutlet, UiAccordion, UiIcon, UiIconButton],
   hostDirectives: [SitePage],
   host: { class: 'static-page page-tools-app' },
   template: `
@@ -52,7 +53,7 @@ const HEADER_KEY = 'ta-header';
         <div class="ta-compact">
           <div class="ta-compact-text">
             <span class="ta-eyebrow">Tools · in the browser</span>
-            <span class="ta-compact-sub">Payment cryptography calculators, no install</span>
+            <span class="ta-compact-sub">{{ heading() }}</span>
           </div>
           <ng-container *ngTemplateOutlet="controls" />
         </div>
@@ -60,7 +61,8 @@ const HEADER_KEY = 'ta-header';
         <header class="ta-head">
           <div class="ta-head-text">
             <p class="ta-eyebrow">Tools · in the browser</p>
-            <h1 class="ta-title">Payment cryptography calculators, no install</h1>
+            <!-- On a tool's own page the H1 names that tool; the hub keeps the generic heading. -->
+            <h1 class="ta-title">{{ heading() }}</h1>
             <p class="ta-lede">
               The same DES/3DES, DUKPT, TR-31, key-component, PIN-block and EMV tools as the desktop
               app, compiled to WebAssembly from the same Kotlin code. Keys and card data stay on this page:
@@ -146,16 +148,36 @@ const HEADER_KEY = 'ta-header';
       <section class="ta-about">
         <div class="ta-about-in">
           <p class="ta-eyebrow">{{ pageCategory()!.label }}</p>
-          <h2 class="ta-about-title">{{ t.label }}: {{ t.desc }}</h2>
-          <p class="ta-about-blurb">{{ t.blurb }}</p>
+          <h2 class="ta-about-title">What is the {{ t.label }}?</h2>
+          <p class="ta-about-blurb">{{ t.blurb }} Free {{ noun() }} in your browser: nothing you enter leaves the page.</p>
           <p class="ta-about-known">Also searched for as</p>
           <ul class="ta-keywords">
             @for (k of t.keywords; track k) { <li>{{ k }}</li> }
           </ul>
+
+          <h2 id="how-to" class="ta-about-title">How to use the {{ t.label }}</h2>
+          <ol class="ta-steps">
+            @for (s of t.steps; track $index) { <li>{{ s }}</li> }
+          </ol>
+
+          <h2 class="ta-about-title">Frequently asked questions</h2>
+          <ui-accordion class="ta-faq" [items]="t.faq" [defaultOpen]="-1" />
+
+          @if (related().length) {
+            <h2 class="ta-about-title">Related tools</h2>
+            <ul class="ta-siblings">
+              @for (r of related(); track r.id) {
+                <li><a class="hub-app-link" [routerLink]="toolPath(r.id)" [attr.data-tool]="r.id">{{ r.label }}</a><span>{{ r.desc }}</span></li>
+              }
+            </ul>
+          }
+
           <p class="ta-about-links">
             <a [routerLink]="pageCategory()!.docs">{{ pageCategory()!.label }} documentation</a>
             <span aria-hidden="true">·</span>
             <a routerLink="/tools/app">All tools in the browser</a>
+            <span aria-hidden="true">·</span>
+            <a routerLink="/download">Download the desktop app</a>
           </p>
           @if (siblings().length) {
             <h3 class="ta-about-sub">More {{ pageCategory()!.label }}</h3>
@@ -170,7 +192,7 @@ const HEADER_KEY = 'ta-header';
     }
     <section class="ta-dir" aria-labelledby="ta-dir-title">
       <div class="ta-about-in">
-        <h2 id="ta-dir-title" class="ta-about-title">{{ tools.length }} payment cryptography tools, free in your browser</h2>
+        <h2 id="ta-dir-title" class="ta-about-title">{{ tools.length }} free online EMV, ISO8583 & payment cryptography tools</h2>
         <p class="ta-about-blurb">Every calculator below is the desktop app's own Kotlin code compiled to WebAssembly. Each has its own page; open one and the app starts on it.</p>
         @for (c of categories; track c.id) {
           <div class="ta-dir-cat">
@@ -280,6 +302,12 @@ const HEADER_KEY = 'ta-header';
     .ta-notice strong { font-weight: 500; }
     .ta-notice a { color: var(--amber-hi); text-decoration: underline; text-underline-offset: 3px; }
 
+    /* The crawlable copy under the frame: how-to steps and the FAQ. */
+    .ta-steps { margin: 0 0 var(--sp-6, 24px); padding-left: 1.4em; max-width: 78ch; font-size: var(--fs-sm); line-height: 1.6; color: var(--muted); }
+    .ta-steps li { margin: 0 0 6px; }
+    .ta-steps li::marker { color: var(--blue-hi); font-family: var(--mono); }
+    .ta-faq { display: block; max-width: 78ch; margin: 0 0 var(--sp-6, 24px); }
+
     .ta-toast {
       position: fixed; right: 20px; bottom: 20px; z-index: var(--z-toast); display: flex; gap: 10px; align-items: flex-start; max-width: min(420px, calc(100vw - 40px));
       padding: 12px 14px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: 0 16px 40px rgba(0, 0, 0, .4);
@@ -338,6 +366,12 @@ export class ToolsAppPage {
   protected readonly pageTool = computed(() => toolsAppTool(this.tool()));
   protected readonly pageCategory = computed(() => { const t = this.pageTool(); return t ? toolsAppCategory(t.category) : undefined; });
   protected readonly siblings = computed(() => { const t = this.pageTool(); return t ? TOOLS_APP_TOOLS.filter((o) => o.category === t.category && o.id !== t.id) : []; });
+  /** Tools from other categories that share vocabulary with the open one. */
+  protected readonly related = computed(() => { const t = this.pageTool(); return t ? relatedTools(t) : []; });
+  /** What the open tool is called in a sentence ("3DES calculator"), as the description says it. */
+  protected readonly noun = computed(() => { const t = this.pageTool(); return t ? toolNoun(t) : ''; });
+  /** The H1: the tool on its own page, the generic line on the hub. */
+  protected readonly heading = computed(() => { const t = this.pageTool(); return t ? `${t.label}: ${t.desc}` : 'Payment cryptography calculators, no install'; });
   protected toolPath(id: string): string { return toolsAppPath(id); }
   protected toolsIn(category: string): ToolsAppTool[] { return TOOLS_APP_TOOLS.filter((t) => t.category === category); }
   protected readonly status = computed<'ready' | 'loading' | 'unsupported'>(() => this.unsupported() ? 'unsupported' : this.ready() ? 'ready' : 'loading');

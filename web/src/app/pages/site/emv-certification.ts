@@ -4,6 +4,7 @@ import { EXTERNAL } from '../../core/site-nav';
 import { AccordionItem, UiAccordion, UiIcon, UiReveal, UiSectionHeading } from '../../ui';
 import { SolArt, SolBento, SolClose, SolHero, SolLive, SolMark, SolStrip, solCycle } from '../solutions';
 import { SitePage } from './site-page';
+import { EMV_CERTIFICATION_FAQ as FAQ } from './faq.data';
 import { LeadForm } from '../shared/lead-form';
 
 interface Level { tag: string; title: string; desc: string; tokens: string[]; }
@@ -34,14 +35,6 @@ const EXPERTISE: Expertise[] = [
   { title: 'Testing & QA', desc: 'Repeatable regression suites with simulated hosts, HSMs and card profiles.', at: '-4% 12%' },
 ];
 
-const FAQ: AccordionItem[] = [
-  { q: 'Which EMV levels do you cover?', a: 'All three. Level 1 for the electrical, mechanical and protocol layer, Level 2 for kernel behaviour and card processing, Level 3 for acquirer and scheme end-to-end acceptance — plus the scheme-specific test plans that sit on top.' },
-  { q: 'Can you work with our existing kernel?', a: 'Yes. Most engagements start from a terminal and kernel you already have. We map the current configuration against the target requirements, then work through the gaps rather than replacing what already passes.' },
-  { q: 'How does Studio tooling shorten certification?', a: 'Pre-certification runs happen on your machine against simulated hosts, HSMs and card profiles, so defects surface before the lab slot instead of during it. Failing cases replay deterministically with the same keys, clock and responses.' },
-  { q: 'Do you handle the lab submission itself?', a: 'We prepare and coordinate it: log packages, evidence bundles and submission paperwork, then work through lab findings with a defect-resolution loop until sign-off.' },
-  { q: 'What happens after sign-off?', a: 'Rollout support, parameter management across the estate, and a plan for the next kernel update or re-certification window so the approval does not expire unnoticed.' },
-  { q: 'Which standards do you test against?', a: 'EMVCo Level 1, 2 and 3 specifications, ISO 8583 and ISO 9564, plus scheme requirements from the networks your acceptance environment needs to support.' },
-];
 
 const MARKS: SolMark[] = [
   ['cpu', 'Kernel'], ['identification-card', 'Chip'], ['device-mobile-camera', 'Terminal'],
@@ -132,6 +125,15 @@ const SPARKS: [x: string, rise: string][] = [
         }
       </div>
     </section>
+
+    <!-- The enquiry form sits after the first section rather than at the foot: most
+         visitors arrive from an AI answer or a search with a project in hand, and the
+         old position (19 sections down) converted none of them. -->
+    <div class="sol-sec">
+      <app-lead-form surface="emv-certification"
+                     heading="Scope your certification"
+                     lede="Tell us about the terminal, kernel or host project and we will map the route to sign-off." />
+    </div>
 
     <section class="sol-sec" id="process" data-sect="Our Proven Methodology" uiReveal [uiRevealDelay]="250" solLive>
       <ui-section-heading align="left" heading="Six steps to sign-off"
@@ -260,12 +262,6 @@ const SPARKS: [x: string, rise: string][] = [
       <p>Testing with a team, or certifying with a scheme? Pro raises the CPS ceiling, unlocks the full algorithm set and deep simulator tweaks, plus hosted endpoints and priority support.</p>
       <a routerLink="/pro">Register for Pro<ui-icon name="arrow-right" [size]="14" /></a>
     </aside>
-
-    <div class="sol-sec">
-      <app-lead-form surface="emv-certification"
-                     heading="Scope your certification"
-                     lede="Tell us about the terminal, kernel or host project and we will map the route to sign-off." />
-    </div>
 
     <sol-close sect="Ready to certify?" kicker="Your next milestone" cta="Scope your certification"
                text="Tell us about your terminal, kernel or host project. We map the fastest route to certification and where Studio tooling removes lab cycles.">

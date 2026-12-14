@@ -39,7 +39,7 @@ export const TOOLS: NavLink[] = [
   { label: 'EMV & Card Tools', link: '/tools/emv-tools', icon: 'cards', chip: '9', desc: 'Cryptograms, SDA/DDA, CAP, HCE' },
   { label: 'Cryptographic Tools', link: '/tools/cipher-tools', icon: 'lock-key', chip: '7', desc: 'AES, DES/3DES, RSA, FPE, hashing' },
   { label: 'Key Management', link: '/tools/key-tools', icon: 'key', chip: '9', desc: 'DUKPT, TR-31, shares, Thales, Atalla' },
-  { label: 'Payment Utilities', link: '/tools/pin-tools', icon: 'keyboard', chip: '21', desc: 'PIN blocks, PVV, MAC, parsing' },
+  { label: 'PIN Block & Payment Utilities', link: '/tools/pin-tools', icon: 'keyboard', chip: '21', desc: 'PIN blocks, PVV, MAC, parsing' },
   { label: 'Data Converters', link: '/tools/utility-tools', icon: 'swap', chip: '6', desc: 'Base64, Base94, BCD, check digits, Track 2' },
   // Previously absent from both nav and footer despite being live pages.
   { label: 'Card Validation', link: '/tools/card-validation', icon: 'identification-card', chip: '4', desc: 'PAN, Luhn, IIN and check digits' },

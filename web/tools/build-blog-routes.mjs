@@ -344,9 +344,11 @@ const routeEntries = posts.map((p) => {
     },
   ];
   const seo = {
-    // Headline only: with the brand suffix 52 of 52 post titles exceeded 60
-    // characters and were truncated in the SERP before the subject finished.
-    title: p.title,
+    // Brand suffix on every post, the way the sites that rank in this space do
+    // it (neaPay suffixes every page). Decided 2026-11-24, knowing most titles
+    // then pass 60 characters: Google rewrites a long title to the headline,
+    // while the suffix still carries the brand into Bing and the AI engines.
+    title: `${p.title} | ISO8583Studio`,
     description: p.description,
     keywords: p.tags.join(', ') || 'ISO8583, payment testing',
     path: p.path,

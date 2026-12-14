@@ -81,13 +81,13 @@ const TOOLS: [icon: string, name: string, desc: string][] = [
               </div>
             </div>
             <div class="hd-head-r">
-              <div class="hd-search hd-wide"><ui-icon name="magnifying-glass" /><span>Search across all 64 tools…</span></div>
+              <div class="hd-search hd-wide"><ui-icon name="magnifying-glass" /><span>Search across all 70+ tools…</span></div>
               <span class="hd-version">v1.0.14</span>
             </div>
           </div>
 
           <div class="hd-search hd-narrow ds-layer" [style.--d]="delay() + 160">
-            <ui-icon name="magnifying-glass" /><span>Search across all 64 tools…</span>
+            <ui-icon name="magnifying-glass" /><span>Search across all 70+ tools…</span>
           </div>
 
           <div class="hd-stats">
@@ -105,7 +105,7 @@ const TOOLS: [icon: string, name: string, desc: string][] = [
                 <div class="hd-quick-title">Quick Access</div>
                 <div class="hd-quick-sub">Your most frequently used tools</div>
               </div>
-              <span class="hd-label">64 tools</span>
+              <span class="hd-label">70+ tools</span>
             </div>
             <div class="hd-tools">
               @for (t of tools; track t[1]; let i = $index) {

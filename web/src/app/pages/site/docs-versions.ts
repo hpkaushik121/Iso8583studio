@@ -27,7 +27,7 @@ interface Release { v: string; date: string; note: string; latest?: boolean; }
             </div>
             <div class="lf-spec">
               <span class="lf-spec-ico"><ui-icon name="stack" [size]="16" /></span>
-              <div class="lf-spec-text"><span class="lf-caps">Contents</span><span class="lf-spec-value">64 tools and 9 simulators — Host, HSM (payShield 10K), HSM Command Console, POS, APDU, and the in-development Switch, Issuer, ATM and ECR.</span></div>
+              <div class="lf-spec-text"><span class="lf-caps">Contents</span><span class="lf-spec-value">70+ tools and 9 simulators — Host, HSM (payShield 10K), HSM Command Console, POS, APDU, and the in-development Switch, Issuer, ATM and ECR.</span></div>
             </div>
             <div class="lf-spec">
               <span class="lf-spec-ico"><ui-icon name="desktop" [size]="16" /></span>

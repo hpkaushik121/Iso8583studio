@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SitePage } from './site-page';
+import { PRO_FAQ as FAQ } from './faq.data';
 import {
   AccordionItem, Crumb, UiAccordion, UiBadge, UiBreadcrumb, UiIcon, UiProvenance, UiReveal, UiWords,
 } from '../../ui';
@@ -20,7 +21,7 @@ interface Addition { icon: string; title: string; body: string; tint?: 'teal' | 
 const TIERS: Tier[] = [
   {
     kind: 'free', name: 'Free', height: 64,
-    text: 'All 9 simulators, all 64 tools, standard algorithms, throttled cryptographic throughput, '
+    text: 'All 9 simulators, all 70+ tools, standard algorithms, throttled cryptographic throughput, '
       + 'local configs, manual test runs, community support on GitHub.',
   },
   {
@@ -71,32 +72,6 @@ const ADDITIONS: Addition[] = [
 ];
 
 
-const FAQ: AccordionItem[] = [
-  {
-    q: 'Does the free studio change?',
-    a: 'No. Every simulator and tool that is free today stays free, offline and unrestricted. Pro is additive.',
-  },
-  {
-    q: 'How much does Pro cost?',
-    a: `${PRO_MONTHLY_LABEL} per month (about $${PRO_MONTHLY_USD}), billed once Pro launches. Reserving a `
-      + `seat today costs ${RESERVE_LABEL} (about $${PRO_RESERVE_USD}), including ${GST_PERCENT}% GST, `
-      + 'charged in rupees at checkout.',
-  },
-  {
-    q: 'What happens after I pay?',
-    a: 'Your workspace is provisioned by hand, and your credentials are sent to the work email you '
-      + 'registered with.',
-  },
-  {
-    q: 'Which platforms does Pro run on?',
-    a: 'The same as the free build: Windows 10+ and macOS 10.14+ as native installers with the runtime '
-      + 'bundled; on Linux (Ubuntu 18.04+) you build from source with JDK 17+.',
-  },
-  {
-    q: 'Need an invoice, PO or annual contract?',
-    a: 'Write to admin@iso8583.studio and we\'ll bill your organisation directly instead.',
-  },
-];
 
 @Component({
   selector: 'page-pro',

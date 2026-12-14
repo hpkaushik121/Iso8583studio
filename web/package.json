@@ -9,7 +9,7 @@
     "build:all": "npm run build:app && npm run build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "build:content": "node tools/build-blog-routes.mjs && node tools/build-payments-config.mjs && node tools/build-leads-config.mjs && node tools/build-icons.mjs",
+    "build:content": "node tools/build-blog-routes.mjs && node tools/build-page-dates.mjs && node tools/build-payments-config.mjs && node tools/build-leads-config.mjs && node tools/build-icons.mjs",
     "blog:images": "node tools/build-blog-routes.mjs --images",
     "check": "node tools/check-links.mjs && node tools/check-tracking.mjs && node tools/check-app-links.mjs",
     "lint:css": "stylelint \"src/**/*.css\"",
