@@ -948,10 +948,13 @@ fun BitAttribute.getValue(): String? {
                     // BCD with an odd maxLength is packed into ceil(n/2) bytes,
                     // adding a leading pad nibble. Strip that nibble on display
                     // so the value reflects the declared field length.
-                    dataField = if (dataField.length > maxLength) {
-                        dataField.substring(dataField.length - maxLength)
+                    // BINARY maxLength is in bytes, so its hex form is twice as long.
+                    val expectedLen =
+                        if (typeAtribute == BitType.BINARY) maxLength * 2 else maxLength
+                    dataField = if (dataField.length > expectedLen) {
+                        dataField.substring(dataField.length - expectedLen)
                     } else {
-                        dataField.padStart(maxLength, '0')
+                        dataField.padStart(expectedLen, '0')
                     }
                 }
             }
