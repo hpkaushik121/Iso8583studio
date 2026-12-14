@@ -42,6 +42,7 @@ import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
@@ -130,6 +131,32 @@ private fun copyToClipboard(text: String) {
         java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(selection, selection)
     } catch (_: Exception) { }
 }
+
+/** Response code (DE 39) extracted from a captured field snapshot, or null when absent. */
+private fun responseCodeOf(fields: List<Triple<Int, String, String>>?): String? =
+    fields?.firstOrNull { it.first == 39 }?.second?.takeIf { it.isNotBlank() }
+
+/**
+ * Format a whole request/response (MTI, raw wire hex, and every parsed field) into a single
+ * copyable block, so the user can grab the entire message at once instead of field by field.
+ */
+private fun formatSectionForCopy(
+    label: String,
+    mti: String?,
+    rawHex: String,
+    fields: List<Triple<Int, String, String>>?,
+): String = buildString {
+    appendLine("=== $label ===")
+    if (!mti.isNullOrBlank()) appendLine("MTI : $mti")
+    if (rawHex.isNotBlank()) appendLine("Hex : $rawHex")
+    if (!fields.isNullOrEmpty()) {
+        appendLine("Fields:")
+        fields.forEach { (bit, value, desc) ->
+            val name = if (desc.isNotBlank()) "  ($desc)" else ""
+            appendLine("  F${bit.toString().padStart(3, '0')} = $value$name")
+        }
+    }
+}.trimEnd()
 
 private fun captureFieldSnapshot(message: Iso8583Data?): List<Triple<Int, String, String>> {
     if (message == null) return emptyList()
@@ -2184,12 +2211,15 @@ private fun TransactionHistoryItem(
     copiedKey: String?,
     onCopy: (key: String, value: String) -> Unit,
 ) {
-    val timeStr = remember(entry.timestamp) {
-        val sdf = java.text.SimpleDateFormat("HH:mm:ss")
+    val dateTimeStr = remember(entry.timestamp) {
+        val sdf = java.text.SimpleDateFormat("dd MMM yyyy HH:mm:ss")
         sdf.format(java.util.Date(entry.timestamp))
     }
+    val responseCode = remember(entry.responseFields) { responseCodeOf(entry.responseFields) }
+    val approved = responseCode == "00"
     val statusColor = when {
         entry.error != null -> MaterialTheme.colors.error
+        responseCode != null && !approved -> Color(0xFFC62828)   // declined — show the actual RC
         entry.responseRawHex != null -> Color(0xFF2E7D32)
         else -> Color(0xFFF57F17)
     }
@@ -2237,8 +2267,26 @@ private fun TransactionHistoryItem(
                 color = MaterialTheme.colors.onSurface.copy(alpha = 0.55f),
                 modifier = Modifier.weight(1f),
             )
+            // Response code (DE 39) badge in the collapsed row
+            if (responseCode != null) {
+                val rcColor = if (approved) Color(0xFF2E7D32) else Color(0xFFC62828)
+                Surface(
+                    shape = RoundedCornerShape(4.dp),
+                    color = rcColor.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, rcColor.copy(alpha = 0.4f)),
+                ) {
+                    Text(
+                        text = "RC $responseCode",
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace,
+                        color = rcColor,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                    )
+                }
+            }
             Text(
-                text = timeStr,
+                text = dateTimeStr,
                 fontSize = 10.sp,
                 color = MaterialTheme.colors.onSurface.copy(alpha = 0.5f),
                 fontFamily = FontFamily.Monospace,
@@ -2270,10 +2318,12 @@ private fun TransactionHistoryItem(
                 HistorySection(
                     title = "Request",
                     titleColor = MaterialTheme.colors.primary,
+                    mti = entry.requestMti,
                     rawHex = entry.requestRawHex,
                     rawHexCopyKey = "${entry.id}-req-raw",
                     fields = entry.requestFields,
                     fieldsCopyPrefix = "${entry.id}-req-f",
+                    copyAllKey = "${entry.id}-req-all",
                     copiedKey = copiedKey,
                     onCopy = onCopy,
                 )
@@ -2281,10 +2331,12 @@ private fun TransactionHistoryItem(
                 HistorySection(
                     title = "Response",
                     titleColor = Color(0xFF2E7D32),
+                    mti = entry.responseMti,
                     rawHex = entry.responseRawHex ?: "",
                     rawHexCopyKey = "${entry.id}-resp-raw",
                     fields = entry.responseFields ?: emptyList(),
                     fieldsCopyPrefix = "${entry.id}-resp-f",
+                    copyAllKey = "${entry.id}-resp-all",
                     copiedKey = copiedKey,
                     onCopy = onCopy,
                     emptyText = if (entry.responseRawHex == null)
@@ -2300,10 +2352,12 @@ private fun TransactionHistoryItem(
 private fun HistorySection(
     title: String,
     titleColor: Color,
+    mti: String?,
     rawHex: String,
     rawHexCopyKey: String,
     fields: List<Triple<Int, String, String>>,
     fieldsCopyPrefix: String,
+    copyAllKey: String,
     copiedKey: String?,
     onCopy: (key: String, value: String) -> Unit,
     emptyText: String? = null,
@@ -2322,12 +2376,44 @@ private fun HistorySection(
             .padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.caption,
-            fontWeight = FontWeight.Bold,
-            color = titleColor,
-        )
+        // Title row with a "Copy all" action that grabs MTI + hex + every field at once.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.caption,
+                fontWeight = FontWeight.Bold,
+                color = titleColor,
+                modifier = Modifier.weight(1f),
+            )
+            if (emptyText == null && (rawHex.isNotBlank() || fields.isNotEmpty())) {
+                val copied = copiedKey == copyAllKey
+                TextButton(
+                    onClick = {
+                        onCopy(copyAllKey, formatSectionForCopy(title, mti, rawHex, fields))
+                    },
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                    modifier = Modifier.height(24.dp),
+                ) {
+                    Icon(
+                        imageVector = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
+                        contentDescription = "Copy entire $title",
+                        tint = if (copied) Color(0xFF2E7D32) else titleColor,
+                        modifier = Modifier.size(12.dp),
+                    )
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        text = if (copied) "Copied" else "Copy all",
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (copied) Color(0xFF2E7D32) else titleColor,
+                    )
+                }
+            }
+        }
 
         if (emptyText != null) {
             Text(

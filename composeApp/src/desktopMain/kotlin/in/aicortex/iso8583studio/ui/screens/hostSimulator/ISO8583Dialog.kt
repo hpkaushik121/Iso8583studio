@@ -685,7 +685,10 @@ private fun AddFieldDialog(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = "${attr.typeAtribute} · max ${attr.maxLength} · ${attr.lengthAttribute}",
+                                                // BINARY is entered as hex text: an N-byte field takes 2*N hex chars.
+                                                text = if (attr.typeAtribute.name == "BINARY")
+                                                    "${attr.typeAtribute} · max ${attr.maxLength * 2} hex · ${attr.lengthAttribute}"
+                                                else "${attr.typeAtribute} · max ${attr.maxLength} · ${attr.lengthAttribute}",
                                                 style = MaterialTheme.typography.caption,
                                                 color = MaterialTheme.colors.onSurface.copy(alpha = 0.5f)
                                             )
@@ -808,7 +811,11 @@ internal fun Iso8583FieldRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${bitAttribute.typeAtribute} · max ${bitAttribute.maxLength}",
+                // BINARY carries raw bytes but is entered as hex text, so an N-byte field
+                // accepts 2*N hex characters. Show the hex-character count so users enter the full value.
+                text = if (bitAttribute.typeAtribute.name == "BINARY")
+                    "${bitAttribute.typeAtribute} · max ${bitAttribute.maxLength * 2} hex"
+                else "${bitAttribute.typeAtribute} · max ${bitAttribute.maxLength}",
                 style = MaterialTheme.typography.caption,
                 color = MaterialTheme.colors.onSurface.copy(alpha = 0.45f),
                 maxLines = 1
