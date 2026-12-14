@@ -56,6 +56,13 @@ import `in`.aicortex.iso8583studio.ui.screens.generic.HashCalculatorScreen
 import `in`.aicortex.iso8583studio.ui.screens.generic.MessageParserScreen
 import `in`.aicortex.iso8583studio.ui.screens.generic.PinBlockGeneralScreen
 import `in`.aicortex.iso8583studio.ui.screens.generic.Track2Screen
+import `in`.aicortex.iso8583studio.ui.screens.generic.Asn1DecoderScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.BitwiseCalculatorScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.EmvTagDecoderScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.JulianDateScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.PosDataDecoderScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.TestCardGeneratorScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.ThreeDsDecoderScreen
 import `in`.aicortex.iso8583studio.ui.screens.hostSimulator.HostSimulatorScreen
 import `in`.aicortex.iso8583studio.ui.screens.hsmCommand.HsmCommandScreen
 import `in`.aicortex.iso8583studio.ui.screens.hsmSimulator.HsmSimulatorScreen
@@ -370,6 +377,62 @@ sealed class Destination : Screen {
                 onError = appState.value.resultDialogInterface!!,
                 onBack = { navigationController.goBack() }
             )
+        }
+    }
+
+    object TestCardGenerator : Screen {
+        @Composable
+        override fun Content() {
+            val navigationController = rememberNavigationController(LocalNavigator.currentOrThrow)
+            TestCardGeneratorScreen { navigationController.goBack() }
+        }
+    }
+
+    object ThreeDsDecoder : Screen {
+        @Composable
+        override fun Content() {
+            val navigationController = rememberNavigationController(LocalNavigator.currentOrThrow)
+            ThreeDsDecoderScreen { navigationController.goBack() }
+        }
+    }
+
+    object EmvTagDecoder : Screen {
+        @Composable
+        override fun Content() {
+            val navigationController = rememberNavigationController(LocalNavigator.currentOrThrow)
+            EmvTagDecoderScreen(onBack = { navigationController.goBack() })
+        }
+    }
+
+    object PosDataDecoder : Screen {
+        @Composable
+        override fun Content() {
+            val navigationController = rememberNavigationController(LocalNavigator.currentOrThrow)
+            PosDataDecoderScreen(onBack = { navigationController.goBack() })
+        }
+    }
+
+    object Asn1Decoder : Screen {
+        @Composable
+        override fun Content() {
+            val navigationController = rememberNavigationController(LocalNavigator.currentOrThrow)
+            Asn1DecoderScreen { navigationController.goBack() }
+        }
+    }
+
+    object JulianDate : Screen {
+        @Composable
+        override fun Content() {
+            val navigationController = rememberNavigationController(LocalNavigator.currentOrThrow)
+            JulianDateScreen { navigationController.goBack() }
+        }
+    }
+
+    object BitwiseCalculator : Screen {
+        @Composable
+        override fun Content() {
+            val navigationController = rememberNavigationController(LocalNavigator.currentOrThrow)
+            BitwiseCalculatorScreen { navigationController.goBack() }
         }
     }
 

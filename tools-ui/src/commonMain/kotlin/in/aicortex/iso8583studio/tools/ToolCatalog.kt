@@ -98,6 +98,17 @@ import `in`.aicortex.iso8583studio.ui.screens.payments.macAlgorithms.TDESCBCMACS
 import `in`.aicortex.iso8583studio.ui.screens.rsader.RsaDerKeyScreen
 import `in`.aicortex.iso8583studio.ui.screens.thaleskeys.ThalesKeysScreen
 import `in`.aicortex.iso8583studio.ui.screens.tr31keyblock.Tr31KeyBlockScreen
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Functions
+import androidx.compose.material.icons.filled.PointOfSale
+import `in`.aicortex.iso8583studio.ui.screens.generic.Asn1DecoderScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.BitwiseCalculatorScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.EmvTagDecoderScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.JulianDateScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.PosDataDecoderScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.TestCardGeneratorScreen
+import `in`.aicortex.iso8583studio.ui.screens.generic.ThreeDsDecoderScreen
 
 /** The eight tool hubs of iso8583.studio; [slug] is the hub's URL segment under /tools/. */
 enum class ToolCategory(val slug: String, val label: String, val description: String) {
@@ -152,6 +163,13 @@ object ToolCatalog {
         WebTool("emv-data-parser", "EMV_DATA_PARSER", "EMV Data Parser", "EMV data structure parser", ToolCategory.EMV, Icons.Default.DataObject, webReady = true) { EmvDataParserScreen(it) },
         WebTool("emv-tag-dictionary", "EMV_TAG_DICTIONARY", "EMV Tag Dictionary", "EMV tag reference", ToolCategory.EMV, Icons.Default.Book, webReady = true) { EmvTagDictionaryScreen(it) },
         WebTool("apdu-response-query", "APDU_RESPONSE_QUERY", "APDU Response Query", "APDU response code lookup", ToolCategory.EMV, Icons.Default.Search, webReady = true) { ApduResponseQueryScreen(it) },
+        WebTool("emv-tag-decoder", "EMV_TAG_DECODER", "EMV Tag Decoder", "TVR, TSI, AIP, CVM, TTQ and CTQ bit by bit", ToolCategory.EMV, Icons.Default.DataObject, webReady = true) { EmvTagDecoderScreen(it) },
+        WebTool("tvr-decoder", null, "TVR Decoder", "Terminal Verification Results (tag 95)", ToolCategory.EMV, Icons.Default.DataObject, webReady = true) { EmvTagDecoderScreen(it, "95") },
+        WebTool("tsi-decoder", null, "TSI Decoder", "Transaction Status Information (tag 9B)", ToolCategory.EMV, Icons.Default.DataObject, webReady = true) { EmvTagDecoderScreen(it, "9B") },
+        WebTool("aip-decoder", null, "AIP Decoder", "Application Interchange Profile (tag 82)", ToolCategory.EMV, Icons.Default.DataObject, webReady = true) { EmvTagDecoderScreen(it, "82") },
+        WebTool("terminal-capabilities-decoder", null, "Terminal Capabilities Decoder", "Tags 9F33 and 9F40", ToolCategory.EMV, Icons.Default.DataObject, webReady = true) { EmvTagDecoderScreen(it, "9F33") },
+        WebTool("cvm-list-decoder", null, "CVM List Decoder", "CVM List (8E) and CVM Results (9F34)", ToolCategory.EMV, Icons.Default.DataObject, webReady = true) { EmvTagDecoderScreen(it, "8E") },
+        WebTool("ttq-decoder", null, "TTQ / CTQ Decoder", "Visa Terminal and Card Transaction Qualifiers (9F66, 9F6C)", ToolCategory.EMV, Icons.Default.DataObject, webReady = true) { EmvTagDecoderScreen(it, "9F66") },
 
         // ---- Cryptographic Tools -------------------------------------------------------
         WebTool("aes-calculator", "AES_CALCULATOR", "AES Calculator", "AES encryption/decryption", ToolCategory.CIPHER, Icons.Default.Lock, webReady = true) { AesCalculatorScreen(it) },
@@ -173,6 +191,7 @@ object ToolCatalog {
         WebTool("tr31-key-blocks", "TR31_KEY_BLOCKS", "TR-31 Key Blocks", "ANSI TR-31 key blocks", ToolCategory.KEYS, Icons.Default.ViewModule, webReady = true) { Tr31KeyBlockScreen(it) },
         WebTool("ssl-certificate", "SSL_CERTIFICATE", "SSL Certificate", "SSL/TLS utilities", ToolCategory.KEYS, Icons.Default.Note, webReady = true) { SslUtilityScreen(it) },
         WebTool("rsa-der-keys", "RSA_DER_KEYS", "RSA DER Keys", "RSA DER format", ToolCategory.KEYS, Icons.Default.Code, webReady = true) { RsaDerKeyScreen(it) },
+        WebTool("asn1-decoder", "ASN1_DECODER", "ASN.1 Decoder", "DER and PEM structures as a tree", ToolCategory.KEYS, Icons.Default.AccountTree, webReady = true) { Asn1DecoderScreen(it) },
 
         // ---- Payment Utilities ---------------------------------------------------------
         WebTool("pin-block-calculator", "PIN_BLOCK_GENERAL", "PIN Block Calculator", "Encoding and Decoding PIN Blocks", ToolCategory.PIN, Icons.Default.Pin, webReady = true) { PinBlockGeneralScreen(it) },
@@ -183,11 +202,16 @@ object ToolCatalog {
         WebTool("as2805-calculator", "AS2805_CALCULATOR", "AS2805 Calculator", "Australian payment standard", ToolCategory.PIN, Icons.Default.LocationOn, referenceImpl = true) { As2805CalculatorScreen(it) },
         WebTool("bitmap-calculator", "BITMAP_CALCULATOR", "Bitmap Calculator", "ISO8583 bitmap utilities", ToolCategory.PIN, Icons.Default.GridOn, webReady = true) { BitmapScreen(it) },
         WebTool("mdc-hash", "MDC_HASH", "MDC Hash Calculator", "MDC (Modification Detection Code) Hash Calculator", ToolCategory.PIN, Icons.Default.Password, webReady = true) { MDCHashScreen(it) },
+        WebTool("pos-data-decoder", "POS_DATA_DECODER", "POS Data Decoder", "ISO 8583 DE 22, Mastercard IPM DE 22 and CIS DE 61", ToolCategory.PIN, Icons.Default.PointOfSale, webReady = true) { PosDataDecoderScreen(it) },
+        WebTool("mastercard-de22-decoder", null, "Mastercard IPM DE 22 Decoder", "Point-of-service data, clearing", ToolCategory.PIN, Icons.Default.PointOfSale, webReady = true) { PosDataDecoderScreen(it, 1) },
+        WebTool("mastercard-de61-decoder", null, "Mastercard DE 61 Decoder", "Point-of-service data, authorization", ToolCategory.PIN, Icons.Default.PointOfSale, webReady = true) { PosDataDecoderScreen(it, 2) },
 
         // ---- Card Validation -----------------------------------------------------------
         WebTool("cvv-calculator", "CVV_CALCULATOR", "CVV Calculator", "Card Verification Value", ToolCategory.CARD_VALIDATION, Icons.Default.Password, webReady = true) { CvvCalculatorScreen(it) },
         WebTool("amex-csc", "AMEX_CSC", "AMEX CSC", "American Express CSC", ToolCategory.CARD_VALIDATION, Icons.Default.CreditCard, referenceImpl = true) { AmexCvvScreen(it) },
         WebTool("mastercard-cvc3", "MASTERCARD_CSC", "MasterCard CVC", "Master Card CVC3", ToolCategory.CARD_VALIDATION, Icons.Default.Style, webReady = true) { CVC3Screen(it) },
+        WebTool("test-card-generator", "TEST_CARD_GENERATOR", "Test Card Generator", "Luhn-valid test card numbers by scheme or BIN", ToolCategory.CARD_VALIDATION, Icons.Default.CreditCard, webReady = true) { TestCardGeneratorScreen(it) },
+        WebTool("cavv-aav-decoder", "CAVV_AAV_DECODER", "CAVV / AAV Decoder", "3-D Secure CAVV and SPA AAV fields", ToolCategory.CARD_VALIDATION, Icons.Default.VerifiedUser, webReady = true) { ThreeDsDecoderScreen(it) },
 
         // ---- DUKPT ---------------------------------------------------------------------
         WebTool("dukpt-iso-9797", "DUKPT_ISO_9797", "DUKPT ISO 9797", "Derived unique key per transaction (ISO 9797)", ToolCategory.DUKPT, Icons.Default.VpnKey, webReady = true) { DukptIso9797Screen(it) },
@@ -209,6 +233,8 @@ object ToolCatalog {
         WebTool("character-encoder", "CHARACTER_ENCODER", "Character Encoder", "Character encoding utilities", ToolCategory.CONVERTERS, Icons.Default.TextFields, webReady = true) { CharacterEncodingScreen(it) },
         WebTool("check-digit", "CHECK_DIGIT", "Check Digit", "Luhn and other algorithms", ToolCategory.CONVERTERS, Icons.Default.CheckCircle, webReady = true) { CheckDigitScreen(it) },
         WebTool("track2-codec", "TRACK2_CODEC", "Track 2 Codec", "Encode / decode Track 2 (ASCII & EMV Tag 57)", ToolCategory.CONVERTERS, Icons.Default.CreditCard, webReady = true) { Track2Screen(it) },
+        WebTool("julian-date", "JULIAN_DATE", "Julian Date Converter", "YDDD / YYDDD and ISO 8583 date fields", ToolCategory.CONVERTERS, Icons.Default.CalendarMonth, webReady = true) { JulianDateScreen(it) },
+        WebTool("bitwise-calculator", "BITWISE_CALCULATOR", "Bitwise Calculator", "AND, OR, XOR, NOT, shift and rotate on hex", ToolCategory.CONVERTERS, Icons.Default.Functions, webReady = true) { BitwiseCalculatorScreen(it) },
     )
 
     val webReady: List<WebTool> get() = all.filter { it.webReady }
