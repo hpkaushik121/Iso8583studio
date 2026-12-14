@@ -5,6 +5,7 @@ import {
   ArtName, SolArt, SolBenefit, SolBenefits, SolBento, SolClose, SolHero, SolLive, SolMark, SolStrip, solCycle,
 } from '../solutions';
 import { SitePage } from './site-page';
+import { KERNEL_FAQ as FAQ } from './faq.data';
 import { LeadForm } from '../shared/lead-form';
 
 interface Service { n: string; kicker: string; img: ArtName; title: string; desc: string; items: string[]; }
@@ -34,14 +35,6 @@ const BENEFITS: SolBenefit[] = [
   ['06', 'Development support', 'Keep the platform maintainable through security patches, operating-system updates and ongoing engineering.'],
 ];
 
-const FAQ: AccordionItem[] = [
-  { q: 'What does an engagement usually start from?', a: 'A board and a target product. We work through bring-up of the interfaces that matter first — card reader, contactless controller, PIN pad, printer — then build the platform around them.' },
-  { q: 'Do you build the Android platform itself?', a: 'Yes. Device-specific AOSP builds, HAL and HIDL/AIDL work, SELinux policy, platform services and device lockdown for a payment terminal rather than a general-purpose phone.' },
-  { q: 'Can you work with our existing kernel tree?', a: 'That is the common case. We take the vendor tree, add or maintain the peripheral drivers, and adapt power management and real-time behaviour to the timing budgets a transaction needs.' },
-  { q: 'How does this relate to EMV certification?', a: 'Kernel engineering and certification usually run together: the L2 kernel and the platform it sits on are developed here, then taken through pre-certification and lab submission on the EMV certification service.' },
-  { q: 'What about secure boot, TEE and key injection?', a: 'We integrate secure boot, TrustZone and trusted execution, protected storage, key provisioning and attestation, and align the design with payment hardware security requirements such as PCI PTS.' },
-  { q: 'What do we get at the end?', a: 'A maintainable platform: source, build configuration, driver and integration documentation, plus ongoing support for security patches, OS updates and the next hardware revision.' },
-];
 
 const MARKS: SolMark[] = [
   ['device-mobile', 'Android'], ['cpu', 'ARM'], ['hard-drive', 'Linux'], ['broadcast', 'NFC'],

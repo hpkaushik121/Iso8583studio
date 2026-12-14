@@ -14,6 +14,7 @@ import { HomeJourney } from '../home/journey';
 import { HomePrismBeam } from '../home/prism-beam';
 import { HomeScrollDots } from '../home/scroll-dots';
 import { SitePage } from './site-page';
+import { HOME_FAQ as FAQ } from './faq.data';
 import { ProReserve } from '../pro/pro-reserve';
 
 /**
@@ -78,15 +79,6 @@ const SOLUTIONS = [
   { icon: 'cpu', title: 'Kernel Development', desc: 'EMV L2 kernel engineering for terminals, from contact to contactless.', link: '/kernel' },
 ];
 
-const FAQ: AccordionItem[] = [
-  { q: 'What is ISO8583Studio?', a: 'A desktop workbench for payment engineers: nine simulators — five shipping (host, HSM, HSM command console, POS, APDU) and four in development (switch, issuer, ATM, ECR) — and 64 tools for ISO 8583, EMV, PIN, MAC and key work. Installers for Windows and macOS, build from source on Linux, free and open source under the GNU AGPL v3.' },
-  { q: 'Can I test ISO 8583 transactions without a production host?', a: 'Yes. Stand up an authorization host on your laptop, script any MTI and response code, and run a full 0200 → 0210 flow with no bank connection, no lab booking and no scheme contact.' },
-  { q: 'Do I need a real payShield HSM to test PIN blocks and MACs?', a: 'No. The HSM Simulator implements payShield 10K host commands for key management, PIN block translation and ISO 9797 MAC verification, and implements the 41 host commands documented on the HSM Simulator page.' },
-  { q: 'Does it help with EMV L2/L3 certification?', a: 'That is what it is built for. Drive APDU dialogues command by command, work through certification test cases, validate cryptograms and capture logs — so you cut lab time and re-submission cycles before you book a slot.' },
-  { q: 'Which protocols and message formats are supported?', a: 'Binary ISO 8583, hexadecimal, JSON, XML, key-value and YAML mapping, carried over TCP/IP, RS232, REST or dial-up — mapped on the way in and out.' },
-  { q: 'Can I run the simulators in CI?', a: 'Yes. Cloud Simulators expose hosted host and HSM endpoints so pipelines and distributed teams point at a stable URL instead of standing up an environment per branch.' },
-  { q: 'Is ISO8583Studio really free?', a: 'The desktop studio is free and open source under the GNU AGPL v3 — no trial, no seat limit. Pro adds hosted endpoints, a higher CPS ceiling, the full algorithm set and priority support.' },
-];
 
 /** Radius of the pointer's pool of light on the world map, in px. */
 const LIGHT_RADIUS = 210;
@@ -110,9 +102,9 @@ const LIGHT_RADIUS = 210;
       </div>
 
       <div class="hp-hero-copy">
-        <span class="lit-capsule hp-hero-stat ds-fade" [style.--d]="250">9 simulators<span class="hp-hero-stat-rule" aria-hidden="true"></span>64 tools</span>
-        <h1 class="ds-in"><ui-words text="The payment engineer's workbench" [base]="350" /></h1>
-        <p class="hp-hero-line ds-fade" [style.--d]="900">Every field. Every bit. Nothing hidden.</p>
+        <span class="lit-capsule hp-hero-stat ds-fade" [style.--d]="250">5 simulators shipping<span class="hp-hero-stat-rule" aria-hidden="true"></span>64 tools</span>
+        <h1 class="ds-in"><ui-words text="ISO 8583 Simulator, HSM Emulator & EMV Tools for Payment Testing" [base]="350" /></h1>
+        <p class="hp-hero-line ds-fade" [style.--d]="900">The payment engineer's workbench. Every field. Every bit. Nothing hidden.</p>
         <p class="hp-hero-sub ds-fade" [style.--d]="1100">Develop, test and certify ISO 8583 integrations without a production host, HSM or card in sight.</p>
         <div class="hero-ctas ds-fade" [style.--d]="1300">
           <a class="btn btn--primary btn--glow" [href]="releases">Download Studio<ui-icon name="arrow-up-right" [size]="16" /></a>

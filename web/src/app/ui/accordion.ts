@@ -22,11 +22,15 @@ let nextId = 0;
     @for (item of items(); track item.q; let i = $index) {
       <div class="accordion-row" [class.is-open]="open() === i" [class.ds-item]="stagger() > 0"
            [style.--d]="stagger() > 0 ? base() + i * stagger() : null">
-        <button class="accordion-q" type="button" [attr.aria-expanded]="open() === i"
-                [attr.aria-controls]="uid + '-' + i" (click)="toggle(i)">
-          {{ item.q }}
-          <span class="accordion-caret" aria-hidden="true"><ui-icon name="arrow-down" [size]="14" /></span>
-        </button>
+        <!-- A real heading around the disclosure button, so the question is in the
+             document outline for crawlers and screen-reader heading navigation. -->
+        <h3 class="accordion-h">
+          <button class="accordion-q" type="button" [attr.aria-expanded]="open() === i"
+                  [attr.aria-controls]="uid + '-' + i" (click)="toggle(i)">
+            {{ item.q }}
+            <span class="accordion-caret" aria-hidden="true"><ui-icon name="arrow-down" [size]="14" /></span>
+          </button>
+        </h3>
         <div class="accordion-a" role="region" [id]="uid + '-' + i">
           <div><p>{{ item.a }}</p></div>
         </div>

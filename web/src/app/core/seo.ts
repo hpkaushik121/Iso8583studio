@@ -2,10 +2,17 @@ import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
+import { pageDates } from '../content/page-dates';
 
 export const SITE_ORIGIN = 'https://iso8583.studio';
 export const SITE_NAME = 'ISO8583Studio';
+/** The author meta every page carries unless its route names a person. */
+export const SITE_AUTHOR = 'ISO8583Studio';
+export const SITE_EMAIL = 'admin@iso8583.studio';
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/images/app.png`;
+
+/** A question and its answer, as the FAQ accordions carry them. */
+export interface FaqItem { q: string; a: string; }
 
 /** Per-route SEO metadata, carried on the route's `data.seo`. */
 export interface PageSeo {
@@ -34,12 +41,36 @@ export const PUBLISHER = {
   name: 'AiCortex Solutions',
   url: `${SITE_ORIGIN}/`,
   logo: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/images/app.png`, width: 512, height: 512 },
+  email: SITE_EMAIL,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer support',
+    email: SITE_EMAIL,
+    url: `${SITE_ORIGIN}/contact`,
+    availableLanguage: 'en',
+  },
   sameAs: [
     'https://github.com/hpkaushik121/Iso8583studio',
     'https://www.linkedin.com/company/iso8583-studio',
     'https://medium.com/@iso8583.studio',
   ],
 };
+
+/** A schema.org FAQPage from the questions a page shows in its accordion. The
+ *  visible text and the structured text are the same array, so they cannot
+ *  disagree. Google no longer draws FAQ rich results for sites like this one;
+ *  the block is for Bing and the AI engines, which quote it. */
+export function faqJsonLd(items: readonly FaqItem[]): unknown {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((i) => ({
+      '@type': 'Question',
+      name: i.q,
+      acceptedAnswer: { '@type': 'Answer', text: i.a },
+    })),
+  };
+}
 
 /** Visible breadcrumb labels, keyed by path. Every simulator, tool and docs
  *  page renders `Home / Documentation / <label>`; author pages render
@@ -58,12 +89,14 @@ const CRUMB_LABELS: Record<string, string> = {
   '/simulator/issuer': 'Issuer System', '/simulator/payment-switch': 'Switch Simulator', '/simulator/pos': 'POS Simulator',
   '/tools/card-validation': 'Card Validation', '/tools/cipher-tools': 'Cryptographic Tools',
   '/tools/dukpt-tools': 'DUKPT Tools', '/tools/emv-tools': 'EMV Tools', '/tools/key-tools': 'Key Management Tools',
-  '/tools/mac-tools': 'MAC Tools', '/tools/pin-tools': 'Payment Utilities', '/tools/utility-tools': 'Data Converters',
+  '/tools/mac-tools': 'MAC Tools', '/tools/pin-tools': 'PIN Block & Payment Utilities', '/tools/utility-tools': 'Data Converters',
   '/tools/app': 'Tools in the browser',
 };
 
 const DOC_PREFIX = /^\/(simulator|tools|docs)\//;
 const SERVICE_PATHS = new Set(['/emv-certification', '/middleware', '/kernel', '/cloud-simulators']);
+/** Index pages that list other pages. */
+const HUB_PATHS = new Set(['/docs', '/simulator', '/tools/app']);
 
 function breadcrumbList(path: string): unknown | undefined {
   if (path === '/' || path.startsWith('/blogs/')) return undefined;
@@ -112,7 +145,47 @@ function defaultJsonLd(seo: PageSeo): unknown | undefined {
       areaServed: 'Worldwide',
     };
   }
-  return undefined;
+  // Everything else is a plain page (contact, legal) or a hub (docs, simulators):
+  // a WebPage block gives it a name, a description and, through withDates, the
+  // content dates the sitemap's <lastmod> is read from.
+  return {
+    '@context': 'https://schema.org',
+    '@type': HUB_PATHS.has(seo.path) ? 'CollectionPage' : 'WebPage',
+    name: seo.title.replace(/\s*[-|—]\s*ISO8583Studio.*$/, ''),
+    description: seo.description,
+    url,
+    inLanguage: 'en',
+    isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+    publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+  };
+}
+
+const typeOf = (block: unknown): string | undefined =>
+  block && typeof block === 'object' ? (block as { '@type'?: string })['@type'] : undefined;
+
+/** Block types that stand for the page itself; one of these makes the default block redundant. */
+const PAGE_TYPES = new Set(['TechArticle', 'Article', 'Service', 'SoftwareApplication', 'WebApplication', 'AboutPage', 'ProfilePage', 'WebPage', 'CollectionPage', 'Blog', 'BlogPosting']);
+/** Block types about the page's content, which carry its content dates. */
+const DATED_TYPES = new Set([...PAGE_TYPES, 'FAQPage', 'HowTo']);
+
+/** Adds datePublished/dateModified from git history (content/page-dates.ts) to
+ *  a block about this page, unless the block already states them (blog posts
+ *  do, from their front matter). Walks into an `@graph`. The sitemap's
+ *  <lastmod> is read from these fields by tools/postbuild.mjs. */
+function withDates(block: unknown, path: string): unknown {
+  const dates = pageDates(path);
+  if (!dates || !block || typeof block !== 'object') return block;
+  const b = block as Record<string, unknown>;
+  if (Array.isArray(b['@graph'])) {
+    return { ...b, '@graph': (b['@graph'] as unknown[]).map((g) => withDates(g, path)) };
+  }
+  const type = typeOf(b);
+  if (!type || !DATED_TYPES.has(type)) return block;
+  return {
+    ...b,
+    datePublished: b['datePublished'] ?? dates.published,
+    dateModified: b['dateModified'] ?? dates.modified,
+  };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -151,7 +224,7 @@ export class SeoService {
     // 'index, follow' themselves still get it.
     const robots = seo.robots ?? 'index, follow';
     this.setName('robots', /noindex|max-image-preview/.test(robots) ? robots : `${robots}, max-image-preview:large`);
-    this.setName('author', seo.author);
+    this.setName('author', seo.author ?? SITE_AUTHOR);
 
     this.setProperty('og:type', seo.ogType ?? 'website');
     this.setProperty('og:url', url);
@@ -159,16 +232,26 @@ export class SeoService {
     this.setProperty('og:description', description);
     this.setProperty('og:image', image);
     this.setProperty('og:site_name', SITE_NAME);
+    this.setProperty('og:locale', 'en_US');
 
     this.setName('twitter:card', 'summary_large_image');
+    this.setName('twitter:url', url);
     this.setName('twitter:title', seo.title);
     this.setName('twitter:description', description);
     this.setName('twitter:image', image);
 
     this.setCanonical(url);
     const own = seo.jsonLd === undefined ? [] : Array.isArray(seo.jsonLd) ? seo.jsonLd : [seo.jsonLd];
-    const fallback = own.length ? [] : [defaultJsonLd(seo)];
-    const blocks = [...own, ...fallback, breadcrumbList(seo.path)].filter((b) => b !== undefined);
+    // The default TechArticle/Service still joins a page whose own blocks only
+    // add to it (a FAQPage, a HowTo); it steps aside when the page already
+    // describes itself with a block of its own (a SoftwareApplication, say).
+    const fallback = defaultJsonLd(seo);
+    const described = own.some((b) => PAGE_TYPES.has(typeOf(b) ?? '') || (b && typeof b === 'object' && '@graph' in (b as object)));
+    const blocks = [
+      ...own,
+      ...(fallback && !described ? [fallback] : []),
+      breadcrumbList(seo.path),
+    ].filter((b) => b !== undefined).map((b) => withDates(b, seo.path));
     this.setJsonLd(blocks.length ? blocks : undefined);
   }
 

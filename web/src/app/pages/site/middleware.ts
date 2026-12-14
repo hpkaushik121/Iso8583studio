@@ -5,6 +5,7 @@ import {
   ArtName, SolArt, SolBenefit, SolBenefits, SolBento, SolClose, SolHero, SolLive, SolMark, SolStrip, solCycle,
 } from '../solutions';
 import { SitePage } from './site-page';
+import { MIDDLEWARE_FAQ as FAQ } from './faq.data';
 import { LeadForm } from '../shared/lead-form';
 
 interface Service { n: string; kicker: string; img: ArtName; title: string; desc: string; items: string[]; }
@@ -37,14 +38,6 @@ const BENEFITS: SolBenefit[] = [
   ['06', 'Operational efficiency', 'Manage store-and-forward, automatic reversals and connection recovery within one layer.'],
 ];
 
-const FAQ: AccordionItem[] = [
-  { q: 'What sits inside the middleware layer?', a: 'Three building blocks: a bridge for protocol translation, an orchestrator for routing policy and transaction lifecycle, and an integration hub that holds the provider connections. Channels talk to one interface; provider specifics stay behind it.' },
-  { q: 'How are routing decisions configured?', a: 'As rules over the request: BIN, amount, currency, scheme or provider availability, with an explicit priority order. The selected route, the rule that matched and the resulting format are all visible in the transaction trace.' },
-  { q: 'Which formats and transports are supported?', a: 'Binary ISO 8583 and its dialects, JSON, XML and REST, carried over the transports each provider requires — mapped on the way in and on the way out.' },
-  { q: 'What happens when a provider times out?', a: 'The orchestrator owns retries, automatic reversals, store-and-forward and connection recovery, so a provider outage becomes a routing decision rather than a channel-side failure.' },
-  { q: 'How much visibility do operators get?', a: 'Field-level views of every message with formatted and raw data side by side, correlated across hops, plus throughput, approval-rate and latency percentiles per route.' },
-  { q: 'Is this the same engine as the Studio simulators?', a: 'Yes. The middleware is built on the Studio engine, so the same message parsing, cryptographic tooling and traces you use for testing carry into the production switch layer.' },
-];
 
 const MARKS: SolMark[] = [
   ['arrows-left-right', 'Switch'], ['git-branch', 'Routing'], ['swap', 'Translate'], ['broadcast', 'Host'],

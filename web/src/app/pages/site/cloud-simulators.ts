@@ -6,6 +6,7 @@ import {
   ArtName, SolArt, SolBenefit, SolBenefits, SolBento, SolClose, SolHero, SolLive, SolMark, SolStrip, solCycle,
 } from '../solutions';
 import { SitePage } from './site-page';
+import { CLOUD_SIMULATORS_FAQ as FAQ } from './faq.data';
 import { LeadForm } from '../shared/lead-form';
 
 interface EcoNode { key: string; img: ArtName; label: string; }
@@ -65,14 +66,6 @@ const BENEFITS: SolBenefit[] = [
   ['06', 'Hard-to-reproduce cases', 'Introduce timeouts, partial responses and malformed fields before those failures reach production.'],
 ];
 
-const FAQ: AccordionItem[] = [
-  { q: 'What runs in the cloud, and what runs locally?', a: 'The same simulators ship in the desktop Studio and as hosted endpoints. Locally they run on your machine for development; hosted, they give pipelines and distributed teams a stable URL instead of an environment per branch.' },
-  { q: 'Can I drive the simulators from CI?', a: 'Yes. Provisioning and control interfaces are documented, and simulator runs can be scripted from command-line workflows, so repeatable payment checks become part of every build.' },
-  { q: 'Which simulators are included?', a: 'Host, HSM, POS, APDU / card, acquirer and issuer — exercised individually or connected for an end-to-end chain from terminal to authorization decision.' },
-  { q: 'Is any real card or production data involved?', a: 'No. Hosted environments run on synthetic card, track, amount and EMV data, isolated from production rails.' },
-  { q: 'Can I reproduce timeouts and malformed responses?', a: 'That is the point of a simulator. Custom responses, response-window expiry, partial responses and malformed fields are all configurable, so those branches get exercised before production does.' },
-  { q: 'How do I get endpoints for my team?', a: 'Hosted endpoints come with Pro. Tell us the simulators and the volume you need and we will provision the environment; the desktop Studio stays free and open source under the GNU AGPL v3.' },
-];
 
 const MARKS: SolMark[] = [
   ['broadcast', 'Host'], ['key', 'HSM'], ['credit-card', 'POS'], ['sim-card', 'Card'],

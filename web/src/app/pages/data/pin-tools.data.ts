@@ -279,12 +279,12 @@ const TIPS: string[] = [
 
 export const PIN_TOOLS_GUIDE: ToolGuideData = {
   slug: 'pin-tools',
-  crumb: 'Payment Utilities',
+  crumb: 'PIN Block & Payment Utilities',
   meta: 'PIN blocks · DUKPT · MACs · CVC3 · bitmaps',
-  title: 'Payment Utilities',
+  title: 'PIN Block & Payment Utilities',
   lede: 'PIN block encoding across the ISO 9564 formats and OEM variants, AES-encrypted PIN blocks, TPK-to-ZPK translation and DUKPT PIN encryption — alongside the AS2805, DUKPT, card-verification, MAC and bitmap utilities in the same group. Each tool validates inputs in real time and logs every operation for audit.',
   hub: {
-    title: 'Payment Utilities',
+    title: 'PIN Block & Payment Utilities',
     sub: 'Payment processing and validation utilities',
     tools: HUB,
     stages: HUB_STAGES,

@@ -48,6 +48,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history: tools/build-page-dates.mjs dates every page from the
+          # commits that touched its source files. A shallow clone would date
+          # them all to this deploy, which is the failure it exists to avoid.
+          fetch-depth: 0
 
       # The calculators run in the browser as a Kotlin/Wasm build of the same tool screens
       # the desktop app uses (:tools-ui). The bundle lands in web/public/app, which Angular
@@ -131,6 +136,20 @@ jobs:
         with:
           path: './web/dist/iso8583-studio/browser'
 
+      # For the IndexNow job after the deploy: the sitemap just built and the
+      # one live right now, captured before the deploy replaces it. Saved under
+      # a different name so it is never served; the Pages artifact was uploaded
+      # above, before this file existed.
+      - name: Keep the new and the live sitemap
+        run: |
+          curl -sfL https://iso8583.studio/sitemap.xml -o dist/iso8583-studio/browser/sitemap.live.xml || echo "no live sitemap"
+          mkdir -p ../sitemaps && cp dist/iso8583-studio/browser/sitemap.xml ../sitemaps/ && cp dist/iso8583-studio/browser/sitemap.live.xml ../sitemaps/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sitemaps
+          path: ./sitemaps
+          retention-days: 1
+
   deploy:
     needs: build
     environment:
@@ -141,3 +160,28 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Tell Bing, Yandex and DuckDuckGo which URLs changed, the moment they are
+  # live. Diffs the sitemap just deployed against the one that was live before
+  # it; nothing changed, nothing sent. Never fails the deploy.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch the new and the pre-deploy sitemap
+        uses: actions/download-artifact@v4
+        with:
+          name: sitemaps
+          path: ./web/dist/iso8583-studio/browser
+      - name: Submit changed URLs
+        run: node tools/indexnow.mjs

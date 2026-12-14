@@ -43,3 +43,32 @@ Allow: /
 
 User-agent: Google-Extended
 Allow: /
+
+# Further AI search and training crawlers, named so a later per-bot rule has a
+# group to land in. All allowed today, like the groups above.
+User-agent: CCBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: YandexBot
+Allow: /
