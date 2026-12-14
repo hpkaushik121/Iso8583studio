@@ -34,7 +34,7 @@ const ASSET_BASE = `${EXTERNAL.repo}/releases/download/${RELEASE}`;
   template: `
     <div class="dx-page">
       <app-guide-hero heading="Download ISO8583Studio" [crumbs]="crumbs" meta="macOS · Windows · Linux from source" [dots]="true"
-                      lede="Free and open source under the AGPL v3. Five shipping simulators (host, Thales payShield HSM, HSM console, POS, APDU), four more in development, and 64 tools for ISO 8583, EMV, PIN, DUKPT, MAC and key operations — pick your platform and start testing.">
+                      lede="Free and open source under the AGPL v3. Five shipping simulators (host, Thales payShield HSM, HSM console, POS, APDU), four more in development, and 70+ tools for ISO 8583, EMV, PIN, DUKPT, MAC and key operations — pick your platform and start testing.">
         <a class="btn btn--secondary" [routerLink]="[]" fragment="installers">Pick your platform<ui-icon name="arrow-down" [size]="16" /></a>
       </app-guide-hero>
 
@@ -154,7 +154,7 @@ export class DownloadPage {
 
   protected readonly inside: GuideFeature[] = [
     { icon: 'plugs-connected', name: 'Simulators', desc: 'Host, HSM (payShield-compatible), POS, APDU and more: server, client and proxy modes over TCP/IP, RS232 and REST.' },
-    { icon: 'wrench', name: '64 tools', desc: 'EMV tag & cryptogram tools, PIN block and PVV calculators, DUKPT and TR-31 key tools, MAC generation, converters and validators.' },
+    { icon: 'wrench', name: '70+ tools', desc: 'EMV tag & cryptogram tools, PIN block and PVV calculators, DUKPT and TR-31 key tools, MAC generation, converters and validators.' },
     { icon: 'shield-check', name: 'Local and offline', desc: 'Your keys and test data never leave your machine.' },
   ];
 

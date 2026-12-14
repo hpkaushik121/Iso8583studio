@@ -82,6 +82,7 @@ const TOOLS: HubTool[] = [
   { id: 'emv-parser', stage: 3, icon: 'tree-structure', app: 'emv-data-parser', name: 'EMV Data Parser', desc: 'Decode TLV, TVR, TSI, AIP, Visa and Mastercard CVR, and Issuer Application Data.' },
   { id: 'tag-dictionary', stage: 3, icon: 'book-open', app: 'emv-tag-dictionary', name: 'EMV Tag Dictionary', desc: 'Look up any EMV tag by number, name or description, filtered by kernel.' },
   { id: 'apdu', stage: 3, icon: 'magnifying-glass', app: 'apdu-response-query', name: 'APDU Response Query', desc: 'What a status word means, including 63Cx retry counters and the EMV-specific cases.' },
+  { id: 'tag-decoder', stage: 3, icon: 'binary', app: 'emv-tag-decoder', name: 'EMV Tag Decoder', desc: 'TVR, TSI, AIP, terminal capabilities, CVM list and results, TTQ and CTQ decoded bit by bit.' },
 ];
 const STAGES: HubStage[] = [['01', 'Offline authentication', 'SDA · DDA'], ['02', 'Cryptogram calculators', 'EMV 4.1 · 4.2 · M/Chip · VSDC'], ['03', 'After authorisation', 'Secure messaging · CAP · HCE'], ['04', 'Parsing & reference', 'ATR · TLV · tags · status words']];
 
@@ -159,6 +160,17 @@ function partBlocks(part: RawPart): ToolBlock[] {
   return blocks;
 }
 
+/** The EMV Tag Decoder has no glass panel yet, so its section is written out rather than mapped from parts. */
+const TAG_DECODER_SECTION: ToolGuideData['sections'][number] = {
+  id: 'tag-decoder', title: 'EMV Tag Decoder', icon: 'binary', eyebrow: stageTag(STAGES, 3),
+  intro: 'The bit-field tags on their own: TVR (95), TSI (9B), AIP (82), terminal capabilities (9F33, 9F40), application usage control (9F07), the CVM list and results (8E, 9F34) and the Visa TTQ and CTQ (9F66, 9F6C). Pick the tag, paste the value, and every bit is listed with its meaning — set bits first, then the whole map.',
+  blocks: [
+    { t: 'h3', x: 'Inputs' },
+    { t: 'bullets', items: [['Tag', 'Drop-down of the supported tags; a sample value is filled in for each.'], ['Value (hex)', 'The tag value alone, as a log prints it or as field 55 carries it. The length is checked against the tag.']] },
+    { t: 'p', x: 'Button: **Decode**. Each tag also has its own page in the browser app — [TVR](/tools/app/tvr-decoder), [TSI](/tools/app/tsi-decoder), [AIP](/tools/app/aip-decoder), [terminal capabilities](/tools/app/terminal-capabilities-decoder), [CVM list and results](/tools/app/cvm-list-decoder), [TTQ and CTQ](/tools/app/ttq-decoder) — so a search for one of them lands on the right decoder.' },
+  ],
+};
+
 export const EMV_TOOLS_GUIDE: ToolGuideData = {
   slug: 'emv-tools',
   crumb: 'EMV Tools',
@@ -192,14 +204,14 @@ export const EMV_TOOLS_GUIDE: ToolGuideData = {
     lede: 'Every tool in this group, in the order an EMV transaction reaches them — each card links to the detailed reference below.',
     cards: TOOLS.map((tool) => ({ id: tool.id, icon: tool.icon, name: tool.name, desc: tool.desc, tag: stageTag(STAGES, tool.stage) })),
   },
-  sections: SECTIONS.map((section) => ({
+  sections: [...SECTIONS.map((section) => ({
     id: section.id,
     title: section.title,
     icon: TOOLS.find((tool) => tool.id === section.id)?.icon || 'circle',
     eyebrow: stageTag(STAGES, section.stage),
     intro: section.intro,
     blocks: section.parts.flatMap(partBlocks),
-  })),
+  })), TAG_DECODER_SECTION],
   tips: TIPS,
   cta: {
     heading: 'Try it on your own transactions',

@@ -14,7 +14,7 @@ export const siteRoutes: Routes = [
     resolve: { styles: styleBundles('home') },
     data: { seo: {
       "title": "ISO 8583 Simulator, HSM Emulator & EMV Tools | ISO8583Studio",
-      "description": "Free ISO8583 simulator suite: host, Thales payShield HSM, POS and APDU simulators plus 64 EMV, PIN block, DUKPT and key tools for Visa, Mastercard, ATM and POS testing.",
+      "description": "Free ISO8583 simulator suite: host, Thales payShield HSM, POS and APDU simulators plus 70+ EMV, PIN block, DUKPT and key tools for Visa, Mastercard, ATM and POS testing.",
       "keywords": "ISO8583 simulator, ISO 8583 simulator, ISO 8583 Studio, payment testing tool, host simulator, HSM simulator, Thales payShield emulator, POS simulator, ATM simulator, EMV tools, PIN block calculator, DUKPT calculator, card payment testing, Visa MasterCard testing, payment regression testing, free ISO8583 software",
       "path": "/",
       "ogType": "website",
@@ -57,7 +57,7 @@ export const siteRoutes: Routes = [
             "@type": "SoftwareApplication",
             "@id": "https://iso8583.studio/#software",
             "name": "ISO8583Studio",
-            "description": "Free ISO 8583 simulator suite for payment engineers: five shipping simulators (host, Thales payShield HSM, HSM command console, POS, APDU), four in development, and 64 tools for EMV, PIN block, DUKPT, MAC and key operations.",
+            "description": "Free ISO 8583 simulator suite for payment engineers: five shipping simulators (host, Thales payShield HSM, HSM command console, POS, APDU), four in development, and 70+ tools for EMV, PIN block, DUKPT, MAC and key operations.",
             "url": "https://iso8583.studio/",
             "image": "https://iso8583.studio/images/img.png",
             "applicationCategory": "DeveloperApplication",
@@ -230,7 +230,7 @@ export const siteRoutes: Routes = [
     resolve: { styles: styleBundles('guide', 'docs', 'longform') },
     data: { seo: {
       "title": "Download Free ISO8583 Simulator (Windows, macOS) | ISO8583Studio",
-      "description": "Free ISO8583 simulator download for Windows and macOS: host, payShield HSM, POS, APDU, ATM and switch simulators plus 64 PIN block, DUKPT, TR-31, EMV, CVV and MAC tools.",
+      "description": "Free ISO8583 simulator download for Windows and macOS: host, payShield HSM, POS, APDU, ATM and switch simulators plus 70+ PIN block, DUKPT, TR-31, EMV, CVV and MAC tools.",
       "keywords": "download ISO8583 simulator, ISO 8583 simulator download, download host simulator, download HSM simulator, download Thales payShield simulator, download POS simulator, download ATM simulator, download APDU simulator, download payment switch simulator, download PIN block calculator, download DUKPT tool, download EMV tool, ISO8583 tools download, free payment simulator Windows macOS",
       "path": "/download",
       "ogType": "website",

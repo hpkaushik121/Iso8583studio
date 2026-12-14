@@ -102,7 +102,7 @@ const LIGHT_RADIUS = 210;
       </div>
 
       <div class="hp-hero-copy">
-        <span class="lit-capsule hp-hero-stat ds-fade" [style.--d]="250">5 simulators shipping<span class="hp-hero-stat-rule" aria-hidden="true"></span>64 tools</span>
+        <span class="lit-capsule hp-hero-stat ds-fade" [style.--d]="250">5 simulators shipping<span class="hp-hero-stat-rule" aria-hidden="true"></span>70+ tools</span>
         <h1 class="ds-in"><ui-words text="ISO 8583 Simulator, HSM Emulator & EMV Tools for Payment Testing" [base]="350" /></h1>
         <p class="hp-hero-line ds-fade" [style.--d]="900">The payment engineer's workbench. Every field. Every bit. Nothing hidden.</p>
         <p class="hp-hero-sub ds-fade" [style.--d]="1100">Develop, test and certify ISO 8583 integrations without a production host, HSM or card in sight.</p>
@@ -239,7 +239,7 @@ const LIGHT_RADIUS = 210;
 
         <div class="hp-bento hp-bento--3 ds-item" [style.--d]="1270" [style.--at]="'74% 104%'">
           <div class="hp-bento-head">
-            <h3>64 tools, six disciplines</h3>
+            <h3>70+ tools, six disciplines</h3>
             <p>The same categories as the studio sidebar — every tool documented, every workflow covered.</p>
           </div>
           <div class="hp-bento-body">

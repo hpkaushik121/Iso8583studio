@@ -51,6 +51,8 @@ const TOOLS: RawTool[] = [
   { id: 'encoding', stage: 1, icon: 'text-t', app: 'character-encoder', name: 'Character Encoder', desc: 'Convert between binary, hexadecimal, EBCDIC, ATM decimal, ASCII and Unicode encodings.' },
   { id: 'check-digit', stage: 2, icon: 'check-circle', badge: 'Popular', app: 'check-digit', name: 'Check Digit Calculator', desc: 'Generate or validate Luhn, Verhoeff, Damm, Mod 11, Mod 97 and IBAN check digits.' },
   { id: 'track2', stage: 2, icon: 'credit-card', badge: 'New', app: 'track2-codec', name: 'Track 2 Codec', desc: 'Build Track 2 from its parts, or decode any of its three shapes.' },
+  { id: 'julian', stage: 1, icon: 'clock-counter-clockwise', app: 'julian-date', name: 'Julian Date Converter', desc: 'YDDD and YYDDD ordinal dates and every ISO 8583 date field, both ways.' },
+  { id: 'bitwise', stage: 1, icon: 'swap', app: 'bitwise-calculator', name: 'Bitwise Calculator', desc: 'AND, OR, XOR, NOT, shift and rotate on hex strings of any length.' },
 ];
 const STAGES: HubStage[] = [['01', 'Text-safe encodings', 'Base64 · Base94'], ['02', 'Wire representations', 'BCD · binary · hex · ASCII'], ['03', 'Card data', 'Luhn · Track 2 / tag 57']];
 const SHAPES: [string, string, string][] = [
@@ -100,6 +102,16 @@ const SECTIONS: RawSection[] = [
     { t: 'p', x: 'Paste the record in **any** of its shapes — the tool detects which one it is rather than asking you. The form lists all three:' },
     { t: 'bullets', items: [['ASCII raw', 'with the `;` start sentinel and `?` end sentinel.'], ['ASCII, no sentinels', 'PAN, `=`, then the rest.'], ['BCD / hex (Tag 57)', 'packed, with `D` as the field separator and a trailing `F` pad.']] },
     { t: 'code', lines: ['ASCII raw:          ;' + T2.pan + '=' + T2.exp + T2.svc + T2.dd + '?', 'ASCII no sentinels: ' + T2.pan + '=' + T2.exp + T2.svc + T2.dd, 'BCD/Hex (Tag 57):   ' + T2_HEX] },
+  ] },
+  { id: 'julian', stage: 1, title: 'Julian Date Converter', intro: 'The ordinal dates clearing files and host logs use — YDDD, YYDDD and YYYYDDD — converted to and from calendar dates, with every ISO 8583 date form (DE 13 MMDD, DE 14 YYMM, DE 73 YYMMDD, tag 9A) shown for the same day.', blocks: [
+    { t: 'h3', x: 'Inputs' },
+    { t: 'bullets', items: [['Direction', 'Calendar date to Julian, or Julian to calendar.'], ['Date', '`YYYY-MM-DD` one way; `YDDD`, `YYDDD` or `YYYYDDD` the other, with the century and decade taken from today.']] },
+    { t: 'p', x: 'Button: **Convert**. Runs in the browser at [/tools/app/julian-date](/tools/app/julian-date).' },
+  ] },
+  { id: 'bitwise', stage: 1, title: 'Bitwise Calculator', intro: 'AND, OR, XOR, NOT, shift and rotate on hex strings of any length — the arithmetic behind key variants, LMK variants, DUKPT masks and the PIN block XOR.', blocks: [
+    { t: 'h3', x: 'Inputs' },
+    { t: 'bullets', items: [['Operand A, Operand B', 'Hex of any length; a shorter operand is zero-extended on the left.'], ['Operation', 'AND, OR, XOR, NOT A, shift left or right, rotate left or right.'], ['Bits', 'For the shifts and rotates.']] },
+    { t: 'p', x: 'Button: **Calculate**. The result is shown in hex and binary with the number of set bits. Runs in the browser at [/tools/app/bitwise-calculator](/tools/app/bitwise-calculator).' },
   ] },
 ];
 

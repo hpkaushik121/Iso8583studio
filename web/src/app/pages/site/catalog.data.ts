@@ -5,7 +5,7 @@ import { TOOLS_APP_CATEGORIES, TOOLS_APP_TOOLS, ToolsAppCategory, headlineKeywor
 /**
  * The full desktop inventory, for the download page: every simulator and every
  * tool the installer carries, by name, so a search for "download <any of them>"
- * has a page to land on. The 48 web-ready tools come from tools-app.data.ts;
+ * has a page to land on. The web-ready tools come from tools-app.data.ts;
  * the rest run only in the desktop app and are listed here against the guide
  * page that documents them (composeApp/…/ui/navigation/Destination.kt is the
  * registry they mirror).
@@ -45,7 +45,7 @@ export interface CatalogToolRow {
   phrase: string;
   /** Its own page when web-ready, else the guide that documents it. */
   link: string;
-  /** True for the 48 tools that also run in the browser. */
+  /** True for the tools that also run in the browser. */
   web: boolean;
 }
 

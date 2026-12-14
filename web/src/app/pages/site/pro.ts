@@ -21,7 +21,7 @@ interface Addition { icon: string; title: string; body: string; tint?: 'teal' | 
 const TIERS: Tier[] = [
   {
     kind: 'free', name: 'Free', height: 64,
-    text: 'All 9 simulators, all 64 tools, standard algorithms, throttled cryptographic throughput, '
+    text: 'All 9 simulators, all 70+ tools, standard algorithms, throttled cryptographic throughput, '
       + 'local configs, manual test runs, community support on GitHub.',
   },
   {

@@ -110,7 +110,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
       <section lfSection id="tools" heading="Tool references" [count]="count(tools().length)" [hold]="false"
                [hidden]="!tools().length"
-               sub="Category references for the 64 tools in the studio: calculators and codecs, grouped by family. The number is how many tools that reference covers.">
+               sub="Category references for the 70+ tools in the studio: calculators and codecs, grouped by family. The number is how many tools that reference covers.">
         <div class="lf-tiles">
           @for (t of tools(); track t.title; let i = $index) {
             <div class="lf-tile-cell ds-item" [style.--d]="240 + i * 60">
