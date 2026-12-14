@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -25,8 +26,8 @@ import androidx.compose.foundation.HorizontalScrollbar
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material.Icon
@@ -40,6 +41,7 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.FilterList
@@ -77,14 +79,11 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import `in`.aicortex.iso8583studio.logging.LogHistory
 import `in`.aicortex.iso8583studio.logging.LogLineRenderer
 import `in`.aicortex.iso8583studio.logging.LogRows
-import `in`.aicortex.iso8583studio.logging.RenderedLine
 import `in`.aicortex.iso8583studio.logging.SpanRole
-import `in`.aicortex.iso8583studio.logging.rememberLogRows
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -214,11 +213,26 @@ internal fun LogPanelWithAutoScroll(
     var isAutoScrollEnabled by remember { mutableStateOf(true) }
     var showFilterMenu by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
-    val listState = rememberLazyListState()
+    val scrollState = rememberScrollState()
 
-    // Rows come from the on-disk index when one exists, so the scrollbar spans the whole retained
-    // history rather than just what is still in memory.
-    val rows = rememberLogRows(history, logEntries, selectedLogTypes, liveEntryCap)
+    // The panel renders the bounded in-memory tail (the live buffer, capped at
+    // AppSettings.maxLiveLogEntries), NOT the on-disk window cache. The on-disk reader is lazy and
+    // windowed — it only keeps the rows near the viewport decoded — which is incompatible with text
+    // selection: a single selectable surface needs every line it shows resident at once, and
+    // SelectionContainer over a virtualized list crashes when a selection reaches a disposed row.
+    // The full history is still written to disk by the service and stays intact; this view just
+    // shows the most recent N entries, which is what the user can select and copy. `rows` here is
+    // complete and synchronous, so rowAt never returns null for an in-range index.
+    val rendered = remember(logEntries.size, logEntries.lastOrNull()?.id, selectedLogTypes) {
+        logEntries.asSequence()
+            .filter { it.type in selectedLogTypes }
+            .flatMap { LogLineRenderer.render(it).asSequence() }
+            .toList()
+    }
+    val truncated = liveEntryCap > 0 && logEntries.size >= liveEntryCap
+    val rows = remember(rendered, truncated) {
+        LogRows(rendered.size, truncated) { rendered.getOrNull(it) }
+    }
 
     // Coarse key: stat-ing the segments on every appended row would be pointless syscall traffic.
     val historyBytes = remember(history, rows.count / 512) {
@@ -226,19 +240,20 @@ internal fun LogPanelWithAutoScroll(
             ?: logEntries.sumOf { it.message.length.toLong() }
     }
 
-    // Follow the tail while pinned to the bottom. scrollToItem, not animateScrollTo: rows arrive
-    // every flush interval and an animation would restart before it ever finished.
-    LaunchedEffect(rows.count, isAutoScrollEnabled) {
+    // Follow the tail while pinned to the bottom. Keyed on maxValue so that every time the content
+    // grows taller (a flush appended lines) we snap to the new bottom. scrollTo, not animateScrollTo:
+    // rows arrive every flush interval and an animation would restart before it ever finished.
+    LaunchedEffect(scrollState.maxValue, isAutoScrollEnabled) {
         if (isAutoScrollEnabled && rows.count > 0) {
-            listState.scrollToItem(rows.count - 1)
+            scrollState.scrollTo(scrollState.maxValue)
         }
     }
 
-    // Leaving the bottom stops the follow; returning to it resumes.
+    // Leaving the bottom stops the follow; returning to it resumes. A few px of slack absorbs the
+    // sub-pixel gap between where a scroll lands and the true maximum.
     val isAtBottom by remember {
         derivedStateOf {
-            val last = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-            rows.count == 0 || last >= rows.count - 2
+            rows.count == 0 || scrollState.value >= scrollState.maxValue - 4
         }
     }
 
@@ -246,8 +261,8 @@ internal fun LogPanelWithAutoScroll(
     // effect fires once on first composition, when nothing has been laid out yet and isAtBottom is
     // still false, and the view stops following the tail the moment it opens.
     var hasScrolled by remember { mutableStateOf(false) }
-    LaunchedEffect(listState.isScrollInProgress) {
-        if (listState.isScrollInProgress) {
+    LaunchedEffect(scrollState.isScrollInProgress) {
+        if (scrollState.isScrollInProgress) {
             hasScrolled = true
         } else if (hasScrolled) {
             isAutoScrollEnabled = isAtBottom
@@ -418,7 +433,7 @@ internal fun LogPanelWithAutoScroll(
                     // If enabling auto-scroll, immediately jump to the newest row
                     if (isAutoScrollEnabled && rows.count > 0) {
                         coroutineScope.launch {
-                            listState.scrollToItem(rows.count - 1)
+                            scrollState.scrollTo(scrollState.maxValue)
                         }
                     }
                 }
@@ -455,6 +470,33 @@ internal fun LogPanelWithAutoScroll(
             }
 
             Spacer(modifier = Modifier.width(8.dp))
+
+            // Copy logs button. Replaces the drag-to-select-and-copy that a SelectionContainer used
+            // to provide (removed because it crashes over a virtualized, streaming LazyColumn).
+            // Grabs the whole buffer in one shot, flattening each row's spans back to plain text.
+            val clipboardManager = LocalClipboardManager.current
+            IconButton(
+                onClick = {
+                    val text = buildString {
+                        for (i in 0 until rows.count) {
+                            val line = rows.rowAt(i) ?: continue
+                            line.spans.forEach { append(it.text) }
+                            append('\n')
+                        }
+                    }
+                    clipboardManager.setText(AnnotatedString(text))
+                },
+                enabled = rows.count > 0
+            ) {
+                Icon(
+                    imageVector = Icons.Default.ContentCopy,
+                    contentDescription = "Copy logs",
+                    tint = if (rows.count > 0)
+                        MaterialTheme.colors.primary
+                    else
+                        MaterialTheme.colors.onSurface.copy(alpha = 0.3f)
+                )
+            }
 
             // Clear logs button. When the panel renders from disk, clearing only the in-memory
             // list would look like nothing happened — the purge has to reach the files.
@@ -498,11 +540,13 @@ internal fun LogPanelWithAutoScroll(
             } else {
                 Column(modifier = Modifier.fillMaxSize()) {
                     // Truncation is never silent. Only reachable with no log file configured — with
-                    // one, trimmed entries are still on disk and still scrolled to.
+                    // The panel shows the bounded live tail. With a log file configured the older
+                    // entries are still on disk (use Copy, or open the file); without one they are gone.
                     if (rows.truncatedBefore) {
                         Text(
                             text = "Showing the most recent $liveEntryCap entries " +
-                                "(no log file configured, so older entries were not retained)",
+                                if (history != null) "(older entries are kept in the log file)"
+                                else "(no log file configured, so older entries were not retained)",
                             style = MaterialTheme.typography.caption,
                             color = WarningYellow,
                             modifier = Modifier
@@ -511,9 +555,9 @@ internal fun LogPanelWithAutoScroll(
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                         )
                     }
-                    VirtualizedLogList(
+                    SelectableLogList(
                         rows = rows,
-                        listState = listState,
+                        scrollState = scrollState,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -663,80 +707,80 @@ private fun formatBytes(bytes: Long): String {
 }
 
 /**
- * The log surface: one fixed-height row per rendered line, virtualized.
+ * The log surface: the whole (bounded) tail rendered as ONE selectable text block.
  *
- * Uniform row height is deliberate. It lets `LazyColumn` compute total content height from the row
- * count alone, so the scrollbar thumb is exact and a fling to an arbitrary position resolves in one
- * index lookup instead of a measure pass over everything before it. It also means a row that has not
- * been decoded yet can be drawn as blank space of identical height — the list never reflows around a
- * cache miss.
+ * This is deliberately not virtualized. Compose text selection does not work over a `LazyColumn`:
+ * selecting — or shift-extending — to a row that has scrolled off-screen references a selectable the
+ * list has disposed, and `SelectionManager` crashes with "Cannot find value for key N". A single
+ * `Text` inside a `SelectionContainer`, by contrast, supports the full gesture set: drag with
+ * auto-scroll, shift-click to extend, and select-all-to-here. The cost is that every shown line is
+ * laid out at once, which is why the caller feeds this the bounded live tail
+ * (`AppSettings.maxLiveLogEntries`) rather than the entire on-disk history.
  *
- * Horizontal scrolling is shared across rows via a single fixed content width rather than a
- * per-row scroll modifier, which would give each row its own conflicting scroll range. Because the
- * panel is monospaced, that width is derived from the longest visible line's character count and is
- * only ever allowed to grow, so it does not twitch while scrolling.
+ * `softWrap = false` keeps each entry on its own line and lets the horizontal scrollbar reveal long
+ * lines, matching the old per-row behaviour.
  */
 @Composable
-private fun VirtualizedLogList(
+private fun SelectableLogList(
     rows: LogRows,
-    listState: androidx.compose.foundation.lazy.LazyListState,
+    scrollState: ScrollState,
     modifier: Modifier = Modifier
 ) {
     val style = MaterialTheme.typography.body2.copy(
         fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
     )
-    val density = LocalDensity.current
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val onSurface = MaterialTheme.colors.onSurface
 
-    val charWidthPx = remember(style) {
-        measurer.measure(AnnotatedString("0".repeat(100)), style).size.width / 100f
-    }
-    val rowHeight: Dp = remember(style, density) {
-        with(density) { (style.fontSize.toPx() * 1.5f).toDp() }
-    }
-
-    val visibleMaxChars by remember(rows) {
-        derivedStateOf {
-            listState.layoutInfo.visibleItemsInfo.maxOfOrNull { info ->
-                rows.rowAt(info.index)?.let { LogLineRenderer.charLength(it) } ?: 0
-            } ?: 0
+    // One annotated string for the whole tail. Rebuilt only when the rows instance changes (a new
+    // LogRows is produced on every flush) or the theme colour changes — not on scroll.
+    val text = remember(rows, onSurface) {
+        buildAnnotatedString {
+            for (i in 0 until rows.count) {
+                val line = rows.rowAt(i) ?: continue
+                line.spans.forEach { span ->
+                    withStyle(
+                        SpanStyle(
+                            color = when (span.role) {
+                                SpanRole.TIMESTAMP -> onSurface.copy(alpha = 0.7f)
+                                SpanRole.TYPE -> line.type.color
+                                SpanRole.MESSAGE -> onSurface
+                                SpanRole.DETAILS -> onSurface.copy(alpha = 0.8f)
+                            },
+                            fontWeight = if (span.role == SpanRole.TYPE) FontWeight.Bold else null,
+                            fontStyle = if (span.role == SpanRole.DETAILS) {
+                                androidx.compose.ui.text.font.FontStyle.Italic
+                            } else {
+                                null
+                            }
+                        )
+                    ) {
+                        append(span.text)
+                    }
+                }
+                if (i < rows.count - 1) append('\n')
+            }
         }
-    }
-    var maxChars by remember(rows.count == 0) { mutableStateOf(80) }
-    LaunchedEffect(visibleMaxChars) {
-        if (visibleMaxChars > maxChars) maxChars = visibleMaxChars
     }
 
     val hScroll = rememberScrollState()
 
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
-        val viewportWidth = maxWidth
-        val contentWidth = maxOf(viewportWidth, with(density) { (maxChars * charWidthPx).toDp() })
-
-        Box(
+    Box(modifier) {
+        SelectionContainer(
             modifier = Modifier
                 .fillMaxSize()
-                .clipToBounds()
+                .verticalScroll(scrollState)
                 .horizontalScroll(hScroll)
         ) {
-            SelectionContainer {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.width(contentWidth).fillMaxHeight()
-                ) {
-                    items(rows.count) { rowIndex ->
-                        LogRowView(
-                            line = rows.rowAt(rowIndex),
-                            rowHeight = rowHeight,
-                            style = style
-                        )
-                    }
-                }
-            }
+            Text(
+                text = text,
+                style = style,
+                softWrap = false,
+                modifier = Modifier.padding(end = 12.dp, bottom = 12.dp)
+            )
         }
 
         VerticalScrollbar(
-            adapter = rememberScrollbarAdapter(listState),
+            adapter = rememberScrollbarAdapter(scrollState),
             modifier = Modifier.align(Alignment.TopEnd),
             style = themedScrollbarStyle()
         )
@@ -747,50 +791,4 @@ private fun VirtualizedLogList(
             style = themedScrollbarStyle()
         )
     }
-}
-
-@Composable
-private fun LogRowView(
-    line: RenderedLine?,
-    rowHeight: Dp,
-    style: androidx.compose.ui.text.TextStyle
-) {
-    if (line == null) {
-        // Same height as a real row, so a pending decode cannot shift what is on screen.
-        Spacer(modifier = Modifier.height(rowHeight).fillMaxWidth())
-        return
-    }
-
-    val onSurface = MaterialTheme.colors.onSurface
-    val text = buildAnnotatedString {
-        line.spans.forEach { span ->
-            withStyle(
-                SpanStyle(
-                    color = when (span.role) {
-                        SpanRole.TIMESTAMP -> onSurface.copy(alpha = 0.7f)
-                        SpanRole.TYPE -> line.type.color
-                        SpanRole.MESSAGE -> onSurface
-                        SpanRole.DETAILS -> onSurface.copy(alpha = 0.8f)
-                    },
-                    fontWeight = if (span.role == SpanRole.TYPE) FontWeight.Bold else null,
-                    fontStyle = if (span.role == SpanRole.DETAILS) {
-                        androidx.compose.ui.text.font.FontStyle.Italic
-                    } else {
-                        null
-                    }
-                )
-            ) {
-                append(span.text)
-            }
-        }
-    }
-
-    Text(
-        text = text,
-        style = style,
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Clip,
-        modifier = Modifier.height(rowHeight)
-    )
 }
