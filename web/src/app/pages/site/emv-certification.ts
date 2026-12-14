@@ -126,6 +126,15 @@ const SPARKS: [x: string, rise: string][] = [
       </div>
     </section>
 
+    <!-- The enquiry form sits after the first section rather than at the foot: most
+         visitors arrive from an AI answer or a search with a project in hand, and the
+         old position (19 sections down) converted none of them. -->
+    <div class="sol-sec">
+      <app-lead-form surface="emv-certification"
+                     heading="Scope your certification"
+                     lede="Tell us about the terminal, kernel or host project and we will map the route to sign-off." />
+    </div>
+
     <section class="sol-sec" id="process" data-sect="Our Proven Methodology" uiReveal [uiRevealDelay]="250" solLive>
       <ui-section-heading align="left" heading="Six steps to sign-off"
                           sub="The same sequence on every engagement, whether the scope is one contactless kernel or a whole acceptance estate." />
@@ -253,12 +262,6 @@ const SPARKS: [x: string, rise: string][] = [
       <p>Testing with a team, or certifying with a scheme? Pro raises the CPS ceiling, unlocks the full algorithm set and deep simulator tweaks, plus hosted endpoints and priority support.</p>
       <a routerLink="/pro">Register for Pro<ui-icon name="arrow-right" [size]="14" /></a>
     </aside>
-
-    <div class="sol-sec">
-      <app-lead-form surface="emv-certification"
-                     heading="Scope your certification"
-                     lede="Tell us about the terminal, kernel or host project and we will map the route to sign-off." />
-    </div>
 
     <sol-close sect="Ready to certify?" kicker="Your next milestone" cta="Scope your certification"
                text="Tell us about your terminal, kernel or host project. We map the fastest route to certification and where Studio tooling removes lab cycles.">
