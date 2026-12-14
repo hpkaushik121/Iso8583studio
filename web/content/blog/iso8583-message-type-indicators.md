@@ -2,11 +2,11 @@
 title: "ISO 8583 Message Type Indicators (MTI): Structure, Classes, and Common Values"
 description: "Understand ISO 8583 MTI digits: version, class, function, and origin—how to read MTIs and map them to request/response flows in real systems."
 date: "2025-03-01"
-updated: "2026-10-08"
+updated: "2026-12-14"
 tags: [MTI, message type, ISO 8583, authorization, network management]
 category: "ISO8583 Fundamentals"
 author: "Sourabh Kaushik"
-read_time: "4 min read"
+read_time: "5 min read"
 ---
 
 The **Message Type Indicator (MTI)** is the four-digit “header” that tells you what an **ISO 8583** message is trying to do—before you interpret amounts, merchant IDs, or EMV blobs. If the MTI is wrong for your state machine, everything downstream is nonsense: you might parse fields as if they were a request when they are actually a response, or treat a financial message like network management traffic.
@@ -46,20 +46,73 @@ ISO 8583 integrations usually require strict pairing between requests and respon
 
 If your pairing is wrong, “duplicate” or “late response” issues become indistinguishable from host bugs.
 
-## The MTIs you will actually see
+## Complete list of ISO 8583:1987 message type indicators
+
+Every MTI the 1987 edition defines, in the `0xxx` version. Requests end in `0`, repeats in `1`, responses in `0` of the next function digit; advices (`x2x`) tell the other side something already happened and expect only an acknowledgement.
 
 | MTI | Meaning | Reply |
-|-----|---------|-------|
-| `0100` | Authorization request (approval only, no funds movement) | `0110` |
+|---|---|---|
+| `0100` | Authorization request | `0110` |
+| `0101` | Authorization request repeat | `0110` |
+| `0110` | Authorization response | — |
 | `0120` | Authorization advice | `0130` |
-| `0200` | Financial transaction request (authorize and post) | `0210` |
-| `0220` | Financial advice (e.g. offline-approved, forced post) | `0230` |
+| `0121` | Authorization advice repeat | `0130` |
+| `0130` | Authorization advice response | — |
+| `0200` | Financial transaction request | `0210` |
+| `0201` | Financial transaction request repeat | `0210` |
+| `0202` | Financial transaction completion | `0212` |
+| `0203` | Financial completion repeat | `0212` |
+| `0210` | Financial transaction response | — |
+| `0212` | Financial completion response | — |
+| `0220` | Financial advice (offline approval, forced post) | `0230` |
+| `0221` | Financial advice repeat | `0230` |
+| `0230` | Financial advice response | — |
+| `0300` | File action request | `0310` |
+| `0310` | File action response | — |
+| `0320` | File action advice | `0330` |
+| `0330` | File action advice response | — |
 | `0400` | Reversal request | `0410` |
+| `0401` | Reversal request repeat | `0410` |
+| `0410` | Reversal response | — |
 | `0420` | Reversal advice | `0430` |
-| `0500` | Reconciliation / settlement request | `0510` |
-| `0800` | Network management (sign-on, echo test, key exchange) | `0810` |
+| `0421` | Reversal advice repeat | `0430` |
+| `0430` | Reversal advice response | — |
+| `0500` | Reconciliation request | `0510` |
+| `0510` | Reconciliation response | — |
+| `0520` | Reconciliation advice | `0530` |
+| `0521` | Reconciliation advice repeat | `0530` |
+| `0530` | Reconciliation advice response | — |
+| `0600` | Administrative request | `0610` |
+| `0610` | Administrative response | — |
+| `0620` | Administrative advice | `0630` |
+| `0630` | Administrative advice response | — |
+| `0800` | Network management request (sign-on, echo, key exchange) | `0810` |
+| `0801` | Network management request repeat | `0810` |
+| `0810` | Network management response | — |
+| `0820` | Network management advice | `0830` |
+| `0830` | Network management advice response | — |
 
-Networks layer their own rules on top — Mastercard uses `0100/0110` for authorization and `1240` for clearing, Visa restricts which classes a given endpoint may send — but the digit meanings above are the ISO 8583:1987 base and are stable across them. Your implementation guide tells you which of these a given endpoint accepts; it does not redefine what they mean.
+### The 1993 and 2003 equivalents
+
+The second digit keeps its meaning; the first becomes `1` (1993) or `2` (2003), and the fourth digit gains `4` for acquirer-originated and `5` for issuer-originated repeats. The ones that matter in practice:
+
+| MTI | Meaning | Reply |
+|---|---|---|
+| `1100` | Authorization request | `1110` |
+| `1120` | Authorization advice | `1130` |
+| `1200` | Financial request | `1210` |
+| `1220` | Financial advice | `1230` |
+| `1240` | Financial notification (clearing; Mastercard IPM) | — |
+| `1304` | File action request, acquirer | `1314` |
+| `1420` | Reversal advice | `1430` |
+| `1422` | Reversal advice, repeat | `1430` |
+| `1500` | Reconciliation request | `1510` |
+| `1604` | Administrative request | `1614` |
+| `1644` | Administrative notification (Mastercard IPM) | — |
+| `1804` | Network management request, acquirer | `1814` |
+| `1814` | Network management response | — |
+
+Networks layer their own rules on top: Mastercard uses `0100`/`0110` for authorization and `1240` for clearing, Visa restricts which classes a given endpoint may send, domestic switches often use `0200` for everything financial. Your implementation guide tells you which of these a given endpoint accepts; it does not redefine what the digits mean. The [complete list of ISO 8583 data elements](/blogs/iso8583-data-elements-complete-list) shows which fields each class usually carries.
 
 ## MTI + bitmap together: the two-part headline
 

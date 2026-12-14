@@ -2,10 +2,11 @@
 title: "ISO 8583 Processing Codes (Field 3): Transaction Types, Account Types, and Safe Parsing"
 description: "Decode ISO 8583 Field 3 processing codes—transaction types, account types, and common pitfalls—so your host logic matches acquirer expectations."
 date: "2025-03-10"
+updated: "2026-12-14"
 tags: [Field 3, processing code, ISO 8583, transaction type, account type]
 category: "ISO8583 Fundamentals"
 author: "Sourabh Kaushik"
-read_time: "3 min read"
+read_time: "4 min read"
 ---
 
 **Field 3**—the **processing code**—is one of the highest-impact fields in **ISO 8583** because it tells the receiving system *what kind of transaction* you believe you are performing, often down to account-from/account-to semantics. When Field 3 disagrees with other fields (amount signs, amounts in the wrong fields, EMV indicators, token usage), you get confusing declines, partial authorizations, or “successful” responses that do not match reconciliation.
@@ -38,15 +39,50 @@ Teams copy a sample processing code from an old integration without confirming:
 - Whether tokenized flows require different transaction type values
 - Whether refunds/reversals require a matching family of codes
 
-## Typical transaction type examples (illustrative only)
+## The ISO 8583:1987 processing code tables
 
-Because values are network-specific, treat these as **categories of thinking**, not constants:
+Field 3 is six numeric digits: a transaction type (digits 1 to 2), the account type the transaction draws **from** (digits 3 to 4) and the account type it pays **to** (digits 5 to 6). `000000` is a purchase from the default account; `011000` a cash withdrawal from savings; `400020` a transfer into a cheque account; `310000` a balance inquiry.
 
-- **Purchases/goods and services** vs **cash** vs **cashback** components
-- **Refund/credit** behaviors vs **void** behaviors
-- **Balance inquiry** and **PIN change**-like transactions where supported
+### Transaction types
 
-Your implementation guide will list allowed values and prohibited combinations.
+| Digits 1 to 2 | Transaction type |
+|---|---|
+| `00` | Goods and services (purchase) |
+| `01` | Cash withdrawal / cash advance |
+| `02` | Adjustment, debit |
+| `03` | Cheque guarantee |
+| `04` | Cheque verification |
+| `09` | Goods and services with cash disbursement (purchase with cashback) |
+| `10` | Non-cash financial instrument |
+| `11` | Quasi-cash and scrip |
+| `20` | Returns (refund, credit) |
+| `21` | Deposit |
+| `22` | Adjustment, credit |
+| `30` | Available funds inquiry |
+| `31` | Balance inquiry |
+| `40` | Cardholder accounts transfer |
+| `50` | Payment |
+| `70` | PIN change (private-use range, but near-universal) |
+| `72` | PIN unblock (private-use range, common) |
+| `90` | Reserved for private use (90 to 99); mini-statement and loyalty transactions often live here |
+
+Types `05` to `08`, `12` to `19`, `23` to `29`, `32` to `39`, `41` to `49` and `51` to `69` are unassigned in the base standard; the schemes and domestic switches assign them, so the same two digits can mean different things on two hosts. Every value from `70` upward is formally private use.
+
+### Account types
+
+| Digits 3 to 4 and 5 to 6 | Account type |
+|---|---|
+| `00` | Default, unspecified |
+| `10` | Savings account |
+| `20` | Cheque (current) account |
+| `30` | Credit card account |
+| `40` | Universal account |
+| `50` | Investment account |
+| `60` | Reserved for private use (60 to 99) |
+
+The same account table serves both positions. A purchase (`00`) normally carries `0000` for both accounts; an ATM withdrawal says which account was chosen on the keypad; a transfer (`40`) needs both. Where ISO 8583 carries no account selection (most card-present purchases), issuers ignore digits 3 to 6 entirely.
+
+See the [complete list of ISO 8583 data elements](/blogs/iso8583-data-elements-complete-list) for DE 3 next to the amount and currency fields it must agree with.
 
 ## Account type digits: not “decorative”
 

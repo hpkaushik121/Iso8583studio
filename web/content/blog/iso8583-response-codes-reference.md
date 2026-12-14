@@ -2,7 +2,7 @@
 title: "ISO 8583 Response Codes (Field 39): Common Values, Meaning, and Decline Triage"
 description: "A practical guide to ISO 8583 Field 39 response codes—what they mean, how to triage declines, and how to avoid mistaking format errors for issuer decisions."
 date: "2025-03-15"
-updated: "2026-10-08"
+updated: "2026-12-14"
 tags: [Field 39, response code, declines, ISO 8583, troubleshooting]
 category: "ISO8583 Fundamentals"
 author: "Sourabh Kaushik"
@@ -72,33 +72,87 @@ Skipping straight to Field 39 is how teams “fix” issuer policies that were n
 
 When debugging declines, capture correlation identifiers your network uses (examples often include STAN/time components, retrieval references, and network-specific tokens—**per your guide**). If your response cannot be matched to a request, your Field 39 interpretation may be analyzing the wrong transaction entirely.
 
-## The ISO 8583:1987 base response codes
+## The ISO 8583:1987 base response codes, complete list
 
-| Code | Meaning (ISO 8583:1987 base set) | Retry? |
-| --- | --- | --- |
-| `00` | Approved | — |
-| `01` | Refer to card issuer | No |
-| `03` | Invalid merchant | No |
-| `04` | Pick up card | No |
-| `05` | Do not honour (generic issuer decline) | No |
-| `12` | Invalid transaction | No |
-| `13` | Invalid amount | No |
-| `14` | Invalid card number | No |
-| `30` | Format error — the message is malformed; fix your integration | No |
-| `41` | Lost card, pick up | No |
-| `43` | Stolen card, pick up | No |
+Every code the 1987 standard assigns, with the action a terminal or host usually takes. Codes `45` to `50`, `69` to `74` and `76` to `89` are unassigned in the base set; `97` to `99` are reserved, and networks fill all of them with their own meanings.
+
+| Code | Meaning (ISO 8583:1987) | What to do |
+|---|---|---|
+| `00` | Approved | Approved |
+| `01` | Refer to card issuer | Decline |
+| `02` | Refer to card issuer, special condition | Decline |
+| `03` | Invalid merchant | Decline |
+| `04` | Pick up card | Decline, capture card |
+| `05` | Do not honour | Decline |
+| `06` | Error | Check the message or routing |
+| `07` | Pick up card, special condition | Decline, capture card |
+| `08` | Honour with identification | Approved |
+| `09` | Request in progress | Wait |
+| `10` | Approved for partial amount | Approved |
+| `11` | Approved (VIP) | Approved |
+| `12` | Invalid transaction | Check the message or routing |
+| `13` | Invalid amount | Check the message or routing |
+| `14` | Invalid card number | Check the message or routing |
+| `15` | No such issuer | Check the message or routing |
+| `16` | Approved, update track 3 | Approved |
+| `17` | Customer cancellation | Decline |
+| `18` | Customer dispute | Decline |
+| `19` | Re-enter transaction | Re-enter |
+| `20` | Invalid response | Check the message or routing |
+| `21` | No action taken | Check the message or routing |
+| `22` | Suspected malfunction | Check the message or routing |
+| `23` | Unacceptable transaction fee | Check the message or routing |
+| `24` | File update not supported by receiver | Check the message or routing |
+| `25` | Unable to locate record on file | Check the message or routing |
+| `26` | Duplicate file update record, old record replaced | Check the message or routing |
+| `27` | File update field edit error | Check the message or routing |
+| `28` | File update file locked out | Check the message or routing |
+| `29` | File update not successful, contact acquirer | Check the message or routing |
+| `30` | Format error | Check the message or routing |
+| `31` | Bank not supported by switch | Check the message or routing |
+| `32` | Completed partially | Approved |
+| `33` | Expired card, pick up | Decline, capture card |
+| `34` | Suspected fraud, pick up | Decline, capture card |
+| `35` | Card acceptor contact acquirer, pick up | Decline, capture card |
+| `36` | Restricted card, pick up | Decline, capture card |
+| `37` | Card acceptor call acquirer security, pick up | Decline, capture card |
+| `38` | Allowable PIN tries exceeded, pick up | Decline, capture card |
+| `39` | No credit account | Decline |
+| `40` | Requested function not supported | Check the message or routing |
+| `41` | Lost card, pick up | Decline, capture card |
+| `42` | No universal account | Decline |
+| `43` | Stolen card, pick up | Decline, capture card |
+| `44` | No investment account | Decline |
 | `51` | Insufficient funds | Later |
-| `54` | Expired card | No |
-| `55` | Incorrect PIN | Re-prompt |
-| `57` | Transaction not permitted to cardholder | No |
+| `52` | No chequing account | Decline |
+| `53` | No savings account | Decline |
+| `54` | Expired card | Decline |
+| `55` | Incorrect PIN | Re-prompt PIN |
+| `56` | No card record | Check the message or routing |
+| `57` | Transaction not permitted to cardholder | Decline |
+| `58` | Transaction not permitted to terminal | Check the message or routing |
+| `59` | Suspected fraud | Decline |
+| `60` | Card acceptor contact acquirer | Decline |
 | `61` | Exceeds withdrawal amount limit | Later |
+| `62` | Restricted card | Decline |
+| `63` | Security violation | Decline |
+| `64` | Original amount incorrect | Check the message or routing |
 | `65` | Exceeds withdrawal frequency limit | Later |
+| `66` | Card acceptor call acquirer's security department | Decline |
+| `67` | Hard capture, pick up | Decline, capture card |
+| `68` | Response received too late | Retry |
+| `75` | Allowable number of PIN tries exceeded | Decline |
+| `90` | Cutoff is in process | Retry after cutoff |
 | `91` | Issuer or switch inoperative | Retry |
+| `92` | Financial institution or intermediate network facility cannot be found for routing | Check the message or routing |
+| `93` | Transaction cannot be completed, violation of law | Check the message or routing |
+| `94` | Duplicate transmission | Do not retry |
+| `95` | Reconcile error | Check the message or routing |
 | `96` | System malfunction | Retry |
 
-`00` is the only unconditional approval in the base set. `30` and `96` point at your integration or the network, not the cardholder — treat them as defects, not declines.
+The approvals are `00`, `08`, `10`, `11`, `16` and `32`, and only `00` is unconditional: `10` and `32` carry a different amount in DE 4 or DE 95, `08` wants identification, `16` tells an ATM to rewrite track 3. The pick-up family (`04`, `07`, `33` to `38`, `41`, `43`, `67`) asks the terminal to retain the card. `30`, `12`, `13`, `14`, `40`, `58` and `92` to `96` point at the message, the terminal or the network rather than the cardholder: they are defects to fix, not declines to report.
 
-**Note:** these are the ISO 8583:1987 base values. Your network's implementation guide is authoritative for the codes it adds or redefines.
+**Note:** your network's implementation guide is authoritative for the codes it adds or redefines (Visa, Mastercard and the domestic switches each extend this list), and for which codes a given endpoint may send. See the [complete list of ISO 8583 data elements](/blogs/iso8583-data-elements-complete-list) for where DE 39 sits and the [MCC list](/blogs/merchant-category-codes-mcc-list) for the category blocks that produce `57` and `62`.
 
 ## When Field 39 lies (indirectly)
 

@@ -77,7 +77,7 @@ const expected = [...EXPECTED_PAGES, ...EXPECTED_BLOG];
 for (const route of expected) {
   if (!routes.has(route)) fail(`route not emitted: ${route}`);
 }
-if (expected.length !== 88) fail(`expected 88 routes, the checker knows about ${expected.length}`);
+if (expected.length !== 95) fail(`expected 95 routes, the checker knows about ${expected.length}`);
 
 // ---- 2/3. internal links resolve, and nothing keeps .html ------------------
 
