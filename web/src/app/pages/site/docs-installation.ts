@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import { SitePage } from './site-page';
 import { UiIcon } from '../../ui';
 import { LONGFORM, LfBadge, LfHighlight, LfTocEntry } from '../shared/longform';
-import { EXTERNAL } from '../../core/site-nav';
+import { INSTALLERS } from '../../core/release';
 
 /** The release the installers are published under. Native installers bundle
  *  their own Java runtime, so a user who downloads one needs no JDK at all. */
-const RELEASE = '1.0.0';
-const ASSET_BASE = `${EXTERNAL.repo}/releases/download/${RELEASE}`;
+const RELEASE = INSTALLERS.version;
+const DMG = INSTALLERS.dmg;
+const EXE = INSTALLERS.exe;
 
 @Component({
   selector: 'page-docs-installation',
@@ -37,7 +38,7 @@ const ASSET_BASE = `${EXTERNAL.repo}/releases/download/${RELEASE}`;
 
       <section lfSection id="windows" n="02" heading="Windows">
         <ol class="lf-steps">
-          <li><strong>Download the installer</strong> — <a href="${ASSET_BASE}/ISO8583Studio-${RELEASE}.exe"><code>ISO8583Studio-${RELEASE}.exe</code></a> (about 190 MB; the runtime is included).</li>
+          <li><strong>Download the installer</strong> — <a href="${EXE.url}"><code>${EXE.file}</code></a> (about ${EXE.sizeLabel}; the runtime is included).</li>
           <li><strong>Run it</strong> — the build is not yet code-signed, so SmartScreen will show <em>Windows protected your PC</em>. Choose <em>More info → Run anyway</em>.</li>
           <li><strong>Allow networking</strong> — approve the Windows Firewall prompt so simulators can open server ports.</li>
         </ol>
@@ -45,7 +46,7 @@ const ASSET_BASE = `${EXTERNAL.repo}/releases/download/${RELEASE}`;
 
       <section lfSection id="macos" n="03" heading="macOS">
         <ol class="lf-steps">
-          <li><strong>Download the disk image</strong> — <a href="${ASSET_BASE}/ISO8583Studio-${RELEASE}.dmg"><code>ISO8583Studio-${RELEASE}.dmg</code></a> (about 200 MB; the runtime is included).</li>
+          <li><strong>Download the disk image</strong> — <a href="${DMG.url}"><code>${DMG.file}</code></a> (about ${DMG.sizeLabel}; the runtime is included).</li>
           <li><strong>Install</strong> — open the image and drag ISO8583Studio to Applications.</li>
           <li><strong>Gatekeeper</strong> — the build is not yet notarized, so the first launch is blocked. Allow it under <em>System Settings → Privacy &amp; Security</em>, or right-click the app and choose <em>Open</em>.</li>
         </ol>
@@ -53,9 +54,15 @@ const ASSET_BASE = `${EXTERNAL.repo}/releases/download/${RELEASE}`;
 
       <section lfSection id="linux" n="04" heading="Linux">
         <ol class="lf-steps">
+          @if (deb; as pkg) {
+            <li><strong>Download the package</strong> — <a [href]="pkg.url"><code>{{ pkg.file }}</code></a> for Debian and Ubuntu on amd64 (about {{ pkg.sizeLabel }}; the runtime is included).</li>
+            <li><strong>Install it</strong> — <code>sudo dpkg -i {{ pkg.file }}</code>.</li>
+            <li><strong>Other distributions</strong> — install a JDK 17+ and build it yourself; see <a href="/docs/installation#source">Build from Source</a> below.</li>
+          } @else {
           <li><strong>Install a JDK 17+</strong> — Debian/Ubuntu: <code>sudo apt install openjdk-17-jdk git</code> · Fedora: <code>sudo dnf install java-17-openjdk-devel git</code>.</li>
           <li><strong>Build it</strong> — there is no prebuilt Linux package yet. Clone the repository and run <code>./gradlew :composeApp:packageDeb</code> for a <code>.deb</code>, or <code>./gradlew run</code> to launch it directly — see <a href="/docs/installation#source">Build from Source</a> below.</li>
           <li><strong>Install the package</strong> — <code>sudo dpkg -i composeApp/build/compose/binaries/main/deb/*.deb</code>.</li>
+          }
         </ol>
       </section>
 
@@ -118,17 +125,21 @@ const ASSET_BASE = `${EXTERNAL.repo}/releases/download/${RELEASE}`;
   `,
 })
 export class DocsInstallationPage {
+  /** The Linux package, once a release ships one. */
+  protected readonly deb = INSTALLERS.deb;
   protected readonly crumbs = [
     { label: 'Home', link: '/' }, { label: 'Documentation', link: '/docs' }, { label: 'Installation' },
   ];
   protected readonly badge: LfBadge = { tone: 'teal', label: 'AGPL v3' };
   protected readonly meta = [
-    ['Installers', `v${RELEASE} · Windows · macOS`], ['Linux', 'build from source'], ['To build', 'JDK 17+'],
+    ['Installers', `v${RELEASE} · Windows · macOS`], ['Linux', INSTALLERS.deb ? '.deb · or build from source' : 'build from source'], ['To build', 'JDK 17+'],
   ] as const;
   protected readonly highlights: LfHighlight[] = [
     { icon: 'windows-logo', tone: 'blue', title: 'Windows', body: 'Download the .exe installer and run it — the Java runtime is bundled. Windows 10+.' },
     { icon: 'apple-logo', tone: 'blue', title: 'macOS', body: 'Download the .dmg and drag to Applications. Gatekeeper asks once on first launch. macOS 10.14+.' },
-    { icon: 'linux-logo', tone: 'teal', title: 'Linux', body: 'No prebuilt package yet: install JDK 17+, clone, and build a .deb with one Gradle task. Ubuntu 18.04+.' },
+    { icon: 'linux-logo', tone: 'teal', title: 'Linux', body: INSTALLERS.deb
+      ? 'Download the .deb for Debian and Ubuntu, or build from source with JDK 17+ on any distribution.'
+      : 'No prebuilt package yet: install JDK 17+, clone, and build a .deb with one Gradle task. Ubuntu 18.04+.' },
   ];
   protected readonly toc: LfTocEntry[] = [
     { id: 'prerequisites', n: '01', label: 'Prerequisites' },

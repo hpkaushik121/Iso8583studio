@@ -3,6 +3,10 @@
 # The build is fully static: every route is prerendered to its own index.html,
 # so crawlers that do not run JavaScript — including the AI crawlers robots.txt
 # allows — receive complete HTML.
+#
+# The same build is also reshaped for Cloudflare Pages and pushed to the
+# `cf-pages` branch (the cf-pages job at the bottom). That job is independent:
+# GitHub Pages deploys the same way whether or not it runs or succeeds.
 name: Deploy site to Pages
 
 on:
@@ -87,6 +91,11 @@ jobs:
       - name: Build
         run: npm run build
         env:
+          # tools/build-release.mjs asks the GitHub API which release the
+          # download page should offer. Unauthenticated calls from a shared
+          # runner address are rate-limited; the job's own read-only token is
+          # not. Without it the script falls back to its last-known release.
+          GITHUB_TOKEN: ${{ github.token }}
           # The pmk_pub_ browser credential. Public by construction — it ships
           # in the page source, and the Origin binding, the self-serve
           # price-point allowlist and the rate limit are what bound it, not
@@ -185,3 +194,74 @@ jobs:
           path: ./web/dist/iso8583-studio/browser
       - name: Submit changed URLs
         run: node tools/indexnow.mjs
+
+  # The Cloudflare Pages copy of the site, with no Cloudflare credential in CI.
+  #
+  # GitHub Pages cannot redirect, so every page answers at /page, /page/ and
+  # /page.html. Cloudflare Pages can: it serves /page and 308s the other two.
+  # It needs a different file layout for that (one <route>.html per route and a
+  # _redirects file), which `HOSTING=cloudflare tools/postbuild.mjs` derives
+  # from the output the build job has already produced, so nothing is built
+  # twice.
+  #
+  # The result is force-pushed, as a single commit, to the orphan branch
+  # `cf-pages` with this job's own GITHUB_TOKEN. A Cloudflare Pages project
+  # connected to this repository through Cloudflare's Git integration deploys
+  # that branch as it is. Project settings: production branch `cf-pages`,
+  # framework preset None, build command empty, build output directory `/`.
+  #
+  # Nothing else depends on this job and it never fails the run: until the
+  # domain's DNS points at Cloudflare, the branch is simply a preview.
+  cf-pages:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    # Only this job may write to the repository, and only to push that branch.
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # The exact files GitHub Pages is about to serve.
+      - name: Fetch the built site
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ./pages-artifact
+      - name: Unpack
+        run: mkdir site && tar -xf pages-artifact/artifact.tar -C site
+      # Flattens <route>/index.html to <route>.html, drops the .html mirrors
+      # and the meta-refresh stubs, writes _redirects and _headers. The tools
+      # use only Node built-ins, so there is no `npm ci` here.
+      - name: Reshape for Cloudflare Pages
+        run: node web/tools/postbuild.mjs "$GITHUB_WORKSPACE/site"
+        env:
+          HOSTING: cloudflare
+      - name: Verify links, redirects and limits
+        run: node web/tools/check-links.mjs "$GITHUB_WORKSPACE/site"
+        env:
+          HOSTING: cloudflare
+      # Cloudflare Pages rejects a deployment containing any file over 25 MiB.
+      - name: Check file sizes
+        run: |
+          big=$(find site -type f -size +25M)
+          if [ -n "$big" ]; then echo "Over Cloudflare Pages' 25 MiB per-file limit:"; echo "$big"; exit 1; fi
+          echo "$(find site -type f | wc -l) files, largest: $(find site -type f -printf '%s %p\n' | sort -rn | head -1)"
+      - name: Push to the cf-pages branch
+        working-directory: site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b cf-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Cloudflare Pages build of ${GITHUB_SHA}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" cf-pages
