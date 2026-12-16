@@ -64,6 +64,7 @@ const SECTIONS: GuideRailItem[] = [
             <a class="btn btn--secondary" [routerLink]="[]" fragment="workflow">Explore the workflow<ui-icon name="arrow-down" [size]="16" /></a>
           </div>
           <p class="sp-hero-note ds-fade" [style.--d]="1350">Concept preview · Not yet available in Studio.</p>
+          <p class="sp-hero-note ds-fade" [style.--d]="1450"><a routerLink="/end-to-end">See the simulators that ship today in one transaction, end to end</a></p>
         </div>
       </div>
     </section>

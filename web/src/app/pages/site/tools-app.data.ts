@@ -241,11 +241,11 @@ export const TOOLS_APP_TOOLS: ToolsAppTool[] = [
     ['Paste PEM (with its -----BEGIN line) or the DER in hex.', 'Click Decode.', 'Read the tree: one line per element with offset, depth, length, tag and a preview of the value.'],
     [q('What is DER?', 'The distinguished encoding rules for ASN.1: a canonical tag-length-value encoding used by X.509 certificates, PKCS keys, CSRs and signatures. BER-TLV in EMV is the same TLV idea with different rules.'), q('Can it decode an EMV CA public key file?', 'If the file is DER, yes; the public key modulus appears as an INTEGER or inside a BIT STRING. EMV certificates on cards are not ASN.1 (they are raw RSA-recovered structures), so use the SDA and DDA tools for those.')]),
   T('pin-block-calculator', 'PIN Block Calculator', 'Encoding and Decoding PIN Blocks', 'PIN',
-    ['PIN block calculator', 'ISO 9564 PIN block', 'PIN block format 0', 'encode PIN block online', 'decode PIN block', 'PIN block format 1 2 3', 'encrypted PIN block 3DES', 'clear PIN block', 'PIN translation', 'PIN from PIN block', 'ISO 9564 format 0 calculator', 'ISO 9564 format 1 calculator', 'ANSI X9.8 PIN block', 'VISA-1 PIN block'],
-    'Build and decode ISO 9564 PIN blocks in formats 0 to 3 from PIN and PAN, and encrypt or decrypt them under a PIN key.',
-    ['Pick the format: ISO-0 (ANSI X9.8), ISO-1, ISO-2 or ISO-3.', 'Enter the PIN and, for the PAN-bound formats, the PAN; the clear PIN block is built.', 'Paste a TPK or ZPK to encrypt it, or paste an encrypted block and the key to recover the PIN.'],
+    ['PIN block calculator', 'ISO 9564 PIN block', 'PIN block format 0', 'encode PIN block online', 'decode PIN block', 'PIN block format 1 2 3', 'clear PIN block', 'PIN block format 4', 'PIN translation', 'PIN from PIN block', 'ISO 9564 format 0 calculator', 'ISO 9564 format 1 calculator', 'ANSI X9.8 PIN block', 'VISA-1 PIN block'],
+    'Build and decode clear ISO 9564 PIN blocks in formats 0 to 4 from PIN and PAN, plus the ANSI X9.8, ECI, IBM and Visa layouts.',
+    ['Pick the format: ISO-0 (ANSI X9.8), ISO-1, ISO-2, ISO-3 or ISO-4.', 'Enter the PIN and, for the PAN-bound formats, the PAN; the clear PIN block is built.', 'To go the other way, open the Decode tab, paste a clear PIN block and the PAN, and read the PIN.'],
     [q('What is an ISO 9564 format 0 PIN block?', 'The most common PIN block, also called ANSI X9.8 or VISA-1: a PIN field (length, PIN, F padding) XORed with the rightmost twelve PAN digits excluding the check digit, then encrypted under the PIN key. Format 1 uses random padding and no PAN; format 3 is format 0 with random padding.'),
-     q('Can I recover a PIN from an encrypted PIN block?', 'Only with the PIN key it was encrypted under. Paste the encrypted block, the key and the PAN and the tool decrypts and strips the formatting. Use test keys here; a live ZPK never belongs in a browser.'),
+     q('Can I recover a PIN from an encrypted PIN block?', 'Only with the PIN key it was encrypted under. This tool works on clear PIN blocks: decrypt the block first (the DES Calculator does single blocks under a test key), then paste the clear block and the PAN here and the tool strips the formatting. Use test keys only; a live ZPK never belongs in a browser.'),
      q('Where is the PIN block translation tool?', 'In the desktop app under PIN Block Translation (AS2805), which re-encrypts a block from a terminal key to a zone key and can change its format on the way. This page covers building and decoding blocks.')]),
   T('pin-block-aes', 'PIN Block(AES) Calculator', 'Encoding and Decoding PIN Blocks using AES', 'PIN',
     ['ISO 9564 format 4 PIN block', 'AES PIN block calculator', 'PIN block format 4', 'AES PIN encryption', 'format 4 PIN block decode', 'AES PEK PIN block', 'PCI PIN format 4', 'AES-128 PIN block'],
@@ -421,6 +421,68 @@ export const toolsAppCategory = (id: string): ToolsAppCategory => TOOLS_APP_CATE
 export const toolsAppTool = (id: string): ToolsAppTool | undefined => TOOLS_APP_TOOLS.find((t) => t.id === id);
 export const toolsAppPath = (id: string): string => `/tools/app/${id}`;
 
+/**
+ * Head copy written by hand for the tools whose search is worth a title of its
+ * own; every other tool gets the generated title and description. Titles stay
+ * within 60 characters and descriptions within 155 (tools/build-reference.mjs
+ * does not check this; `toolsAppSeo` clips a generated description, not these).
+ */
+const SEO_OVERRIDES: Record<string, { title: string; description: string; h1?: string }> = {
+  'emv-4-1-crypto': {
+    title: 'ARQC Calculator Online: EMV ARQC, ARPC, TC | ISO8583Studio',
+    description: 'Free ARQC calculator: derive the UDK and session key, generate or verify ARQC, TC and AAC, and build the ARPC per EMV 4.1 Book 2. Runs in your browser.',
+    h1: 'ARQC Calculator: EMV 4.1 cryptogram, ARPC and session keys',
+  },
+  'dukpt-aes': {
+    title: 'AES DUKPT Calculator Online (X9.24-3) | ISO8583Studio',
+    description: 'Free AES DUKPT calculator: derive the initial key from BDK and KSN, then the PIN, MAC and data working keys. Nothing you enter leaves your browser.',
+    h1: 'AES DUKPT Calculator: ANSI X9.24-3 key derivation',
+  },
+  'tr31-key-blocks': {
+    title: 'TR-31 Key Block Decoder & Encoder Online | ISO8583Studio',
+    description: 'Decode a TR-31 / ANSI X9.143 key block header field by field, or wrap and unwrap keys under a KBPK, versions A to D. Free, runs in your browser.',
+    h1: 'TR-31 Key Block Decoder and Encoder',
+  },
+  'pin-block-calculator': {
+    title: 'PIN Block Calculator: ISO 9564 Format 0-4 | ISO8583Studio',
+    description: 'Free PIN block calculator: build or decode clear ISO 9564 format 0, 1, 2, 3 and 4 PIN blocks from PIN and PAN, plus ANSI, IBM and Visa layouts. In-browser.',
+    h1: 'PIN Block Calculator: encode and decode ISO 9564 PIN blocks',
+  },
+  'emv-tag-decoder': {
+    title: 'EMV Tag Decoder: TVR, TSI, AIP, CVM, TTQ | ISO8583Studio',
+    description: 'Decode EMV bit-field tags online: TVR (95), TSI (9B), AIP (82), terminal capabilities (9F33), CVM list and results, TTQ and CTQ, with every bit named.',
+  },
+  'emv-data-parser': {
+    title: 'EMV TLV Parser Online: Decode Field 55 | ISO8583Studio',
+    description: 'Free EMV TLV parser: paste BER-TLV from field 55, a GPO or READ RECORD response and get every tag, length and value named. Runs in your browser.',
+    h1: 'EMV TLV Parser: decode field 55 and card responses',
+  },
+  'cvv-calculator': {
+    title: 'CVV Calculator Online: CVV, CVV2, iCVV | ISO8583Studio',
+    description: 'Free CVV calculator for issuer testing: generate or verify CVV, CVV2/CVC2 and iCVV from PAN, expiry, service code and a CVK pair. Runs in your browser.',
+  },
+  'bitmap-calculator': {
+    title: 'ISO 8583 Bitmap Calculator & Decoder Online | ISO8583Studio',
+    description: 'Decode an ISO 8583 primary or secondary bitmap into the fields present, or tick fields to build the hex bitmap. Free, in your browser.',
+    h1: 'ISO 8583 Bitmap Calculator and Decoder',
+  },
+};
+
+/** The H1 of a tool's page. */
+export const toolsAppHeading = (tool: ToolsAppTool): string => SEO_OVERRIDES[tool.id]?.h1 ?? `${tool.label}: ${tool.desc}`;
+
+/** A generated description within 155 characters: the blurb, cut at a word when it runs long, and where it runs. */
+function shortDescription(tool: ToolsAppTool): string {
+  const tail = ' Free, in your browser.';
+  const max = 155 - tail.length;
+  let body = tool.blurb;
+  if (body.length > max) {
+    const first = body.split(/(?<=\.)\s/)[0];
+    body = first.length <= max ? first : `${first.slice(0, first.lastIndexOf(' ', max - 1)).replace(/[,;:(]$/, '').replace(/\s+\S*\($/, '')}.`;
+  }
+  return body + tail;
+}
+
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 const words = (s: string) => new Set(norm(s).split(' ').filter(Boolean));
@@ -479,8 +541,8 @@ export function toolsAppSeo(tool: ToolsAppTool): PageSeo {
   const kw = headlineKeyword(tool);
   const name = `${tool.label} — ${kw}`;
   return {
-    title: `${tool.label}: ${online(kw)}, free | ISO8583Studio`,
-    description: `${tool.blurb} Free ${toolNoun(tool)} in your browser: nothing you enter leaves the page.`,
+    title: SEO_OVERRIDES[tool.id]?.title ?? `${tool.label}: ${online(kw)}, free | ISO8583Studio`,
+    description: SEO_OVERRIDES[tool.id]?.description ?? shortDescription(tool),
     keywords: [...tool.keywords, online(kw), `${tool.label.toLowerCase()} online`, 'EMV ISO8583 payment tools', 'payment cryptography tool', 'ISO8583Studio'].join(', '),
     path,
     ogType: 'website',

@@ -1,18 +1,22 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { UiIcon } from '../../ui';
+import { catalogCountIn, catalogToolCount, catalogToolsLabel, simulatorCounts } from '../site/catalog.data';
 
+const SIMULATOR_COUNT = simulatorCounts().total;
+
+/** Counted from the catalog (site/catalog.data.ts), like the home page's own figures. */
 const CATEGORIES: [icon: string, name: string, count: string][] = [
-  ['wifi-high', 'Payment Simulators', '9 tools'],
-  ['credit-card', 'EMV & Card Tools', '12 tools'],
-  ['key', 'Cryptographic Tools', '7 tools'],
-  ['key', 'Key Management', '10 tools'],
-  ['credit-card', 'Payment Utilities', '21 tools'],
-  ['crop', 'Data Converters', '6 tools'],
+  ['wifi-high', 'Payment Simulators', `${SIMULATOR_COUNT} tools`],
+  ['credit-card', 'EMV & Card Tools', `${catalogCountIn('EMV')} tools`],
+  ['key', 'Cryptographic Tools', `${catalogCountIn('CIPHER')} tools`],
+  ['key', 'Key Management', `${catalogCountIn('KEYS')} tools`],
+  ['credit-card', 'Payment Utilities', `${catalogCountIn('PIN', 'CARD_VALIDATION', 'DUKPT', 'MAC')} tools`],
+  ['crop', 'Data Converters', `${catalogCountIn('CONVERTERS')} tools`],
 ];
 
 const STATS: [icon: string, value: string, label: string][] = [
-  ['wrench', '64', 'Tools'],
-  ['wifi-high', '9', 'Simulators'],
+  ['wrench', String(catalogToolCount()), 'Tools'],
+  ['wifi-high', String(SIMULATOR_COUNT), 'Simulators'],
   ['shield', '15+', 'HSM Vendors'],
   ['seal-check', '100%', 'ISO Compliant'],
 ];
@@ -35,7 +39,9 @@ const TOOLS: [icon: string, name: string, desc: string][] = [
 /**
  * The ISO8583Studio home screen, rebuilt in DOM to fill the hero frame in
  * place of a screenshot: sidebar categories, the stat row, the Quick Access
- * grid and the card the payment journey later lifts out of it.
+ * grid and the What's New note. (The sample payment card and the quote that
+ * used to sit beside the note were decoration and are gone; the journey's
+ * engine treats the card as optional and starts from its first stage.)
  *
  * It is authored on a 1160px canvas (600px once the frame is under 560px) and
  * every length is a multiple of --u, a container-query unit equal to one
@@ -81,13 +87,13 @@ const TOOLS: [icon: string, name: string, desc: string][] = [
               </div>
             </div>
             <div class="hd-head-r">
-              <div class="hd-search hd-wide"><ui-icon name="magnifying-glass" /><span>Search across all 70+ tools…</span></div>
+              <div class="hd-search hd-wide"><ui-icon name="magnifying-glass" /><span>Search across all {{ toolsLabel }} tools…</span></div>
               <span class="hd-version">v1.0.14</span>
             </div>
           </div>
 
           <div class="hd-search hd-narrow ds-layer" [style.--d]="delay() + 160">
-            <ui-icon name="magnifying-glass" /><span>Search across all 70+ tools…</span>
+            <ui-icon name="magnifying-glass" /><span>Search across all {{ toolsLabel }} tools…</span>
           </div>
 
           <div class="hd-stats">
@@ -105,7 +111,7 @@ const TOOLS: [icon: string, name: string, desc: string][] = [
                 <div class="hd-quick-title">Quick Access</div>
                 <div class="hd-quick-sub">Your most frequently used tools</div>
               </div>
-              <span class="hd-label">70+ tools</span>
+              <span class="hd-label">{{ toolsLabel }} tools</span>
             </div>
             <div class="hd-tools">
               @for (t of tools; track t[1]; let i = $index) {
@@ -120,19 +126,7 @@ const TOOLS: [icon: string, name: string, desc: string][] = [
               }
             </div>
             <div class="hd-foot">
-              <div class="hero-card-view ds-tile" [style.--d]="delay() + 1450">
-                <div class="hero-card-face">
-                  <div class="hd-card-row"><span class="hd-card-kind">DEBIT</span><ui-icon name="wifi-high" /></div>
-                  <div class="hd-card-pan"><span class="hd-card-chip"></span><span>•••• 4242</span></div>
-                  <div class="hd-card-row hd-card-row--end"><span class="hd-card-exp">09/29</span><ui-icon name="credit-card" /></div>
-                </div>
-                <span class="hero-departed-note"></span>
-              </div>
-              <div class="hd-sunk hd-note ds-tile" [style.--d]="delay() + 1500">
-                <div class="hd-label hd-label--teal">Daily Wisdom</div>
-                <div class="hd-note-text hd-note-text--quote">“The best payment experience is the one you don't notice.”</div>
-              </div>
-              <div class="hd-sunk hd-note hd-wide ds-tile" [style.--d]="delay() + 1600">
+              <div class="hd-sunk hd-note hd-wide ds-tile" [style.--d]="delay() + 1500">
                 <div class="hd-label">What's New</div>
                 <div class="hd-note-text">v1.0.14 is out — check the latest additions.</div>
               </div>
@@ -150,4 +144,5 @@ export class HomeHeroDashboard {
   protected readonly categories = CATEGORIES;
   protected readonly stats = STATS;
   protected readonly tools = TOOLS;
+  protected readonly toolsLabel = catalogToolsLabel();
 }

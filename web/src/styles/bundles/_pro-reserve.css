@@ -48,9 +48,6 @@
 .rsv-fan-top { display: flex; align-items: flex-start; justify-content: space-between; color: var(--faint); }
 .rsv-fan-top .ui-icon { transform: rotate(90deg); }
 .rsv-fan-disc { width: 36px; height: 36px; border-radius: var(--r-pill); background: rgba(151, 168, 214, .1); }
-.rsv-fan-amount { color: var(--muted); font-family: var(--mono); font-size: var(--fs-2xl); font-weight: var(--fw-medium); }
-.rsv-fan-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--faint); font-size: var(--fs-sm); }
-.rsv-fan-pill { padding: 4px 10px; border: 1px solid var(--line2); border-radius: var(--r-pill); background: var(--surface); font-size: var(--fs-2xs); }
 
 /* ---- The card ---------------------------------------------------------- */
 

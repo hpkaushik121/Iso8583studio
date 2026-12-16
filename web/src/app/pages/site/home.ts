@@ -15,6 +15,9 @@ import { HomePrismBeam } from '../home/prism-beam';
 import { HomeScrollDots } from '../home/scroll-dots';
 import { SitePage } from './site-page';
 import { HOME_FAQ as FAQ } from './faq.data';
+import {
+  browserToolCount, catalogCountIn, catalogToolCount, catalogToolsLabel, simulatorCounts,
+} from './catalog.data';
 import { ProReserve } from '../pro/pro-reserve';
 
 /**
@@ -62,15 +65,24 @@ const KEYS: [tag: string, label: string, hex: string][] = [
 
 const KEY_TAGS = ['TR-31', 'Thales', 'Futurex', 'KCV', 'Shares'];
 
-/** The six disciplines of the studio sidebar; the longest bar is the largest count. */
-const CATEGORIES = [
-  { name: 'Payment Simulators', n: 9, link: '/simulator' },
-  { name: 'EMV & Card Tools', n: 12, link: '/tools/emv-tools' },
-  { name: 'Cryptographic Tools', n: 7, link: '/tools/cipher-tools' },
-  { name: 'Key Management', n: 10, link: '/tools/key-tools' },
-  { name: 'Payment Utilities', n: 21, link: '/tools/pin-tools' },
-  { name: 'Data Converters', n: 6, link: '/tools/utility-tools' },
-].map((c) => ({ ...c, width: `${Math.round((c.n / 21) * 100)}%` }));
+const SIM_COUNTS = simulatorCounts();
+
+/**
+ * The six disciplines of the studio sidebar, counted from the catalog
+ * (catalog.data.ts) so they add up to the total the page quotes; the longest
+ * bar is the largest count. Payment Utilities is the sidebar's group for PIN,
+ * card validation, DUKPT and MAC.
+ */
+const CATEGORY_COUNTS = [
+  { name: 'Payment Simulators', n: SIM_COUNTS.total, link: '/simulator' },
+  { name: 'EMV & Card Tools', n: catalogCountIn('EMV'), link: '/tools/emv-tools' },
+  { name: 'Cryptographic Tools', n: catalogCountIn('CIPHER'), link: '/tools/cipher-tools' },
+  { name: 'Key Management', n: catalogCountIn('KEYS'), link: '/tools/key-tools' },
+  { name: 'Payment Utilities', n: catalogCountIn('PIN', 'CARD_VALIDATION', 'DUKPT', 'MAC'), link: '/tools/pin-tools' },
+  { name: 'Data Converters', n: catalogCountIn('CONVERTERS'), link: '/tools/utility-tools' },
+];
+const CATEGORY_MAX = Math.max(...CATEGORY_COUNTS.map((c) => c.n));
+const CATEGORIES = CATEGORY_COUNTS.map((c) => ({ ...c, width: `${Math.round((c.n / CATEGORY_MAX) * 100)}%` }));
 
 const SOLUTIONS = [
   { icon: 'certificate', title: 'EMV Certification', desc: 'End-to-end L1/L2/L3 and scheme certification, from test plans to sign-off.', link: '/emv-certification' },
@@ -102,13 +114,13 @@ const LIGHT_RADIUS = 210;
       </div>
 
       <div class="hp-hero-copy">
-        <span class="lit-capsule hp-hero-stat ds-fade" [style.--d]="250">5 simulators shipping<span class="hp-hero-stat-rule" aria-hidden="true"></span>70+ tools</span>
+        <span class="lit-capsule hp-hero-stat ds-fade" [style.--d]="250">{{ sims.shipping }} simulators shipping, {{ sims.dev }} in development<span class="hp-hero-stat-rule" aria-hidden="true"></span>{{ toolsLabel }} tools</span>
         <h1 class="ds-in"><ui-words text="ISO 8583 Simulator, HSM Emulator & EMV Tools for Payment Testing" [base]="350" /></h1>
         <p class="hp-hero-line ds-fade" [style.--d]="900">The payment engineer's workbench. Every field. Every bit. Nothing hidden.</p>
-        <p class="hp-hero-sub ds-fade" [style.--d]="1100">Develop, test and certify ISO 8583 integrations without a production host, HSM or card in sight.</p>
+        <p class="hp-hero-sub ds-fade" [style.--d]="1100">One lab for the whole transaction: card (APDU), POS, ISO 8583 host and payShield HSM, on your machine or in your browser.</p>
         <div class="hero-ctas ds-fade" [style.--d]="1300">
           <a class="btn btn--primary btn--glow" [href]="releases">Download Studio<ui-icon name="arrow-up-right" [size]="16" /></a>
-          <a class="btn btn--ghost" routerLink="/" fragment="toolbox">Browse the tools</a>
+          <a class="btn btn--ghost" routerLink="/tools/app">Run {{ browserTools }} tools in your browser, no install</a>
         </div>
       </div>
 
@@ -124,7 +136,7 @@ const LIGHT_RADIUS = 210;
 
     <div class="hp-strip" uiReveal>
       <div class="ds-hold">
-        <p class="hp-strip-caption">Nine simulators — five shipping, four in development · open source under AGPL v3</p>
+        <p class="hp-strip-caption">{{ sims.total }} simulators: {{ sims.shipping }} shipping, {{ sims.dev }} in development · open source under AGPL v3</p>
         <div class="hp-marquee" id="simGrid">
           <div class="hp-marquee-track ds-marquee">
             @for (s of simulators; track s.short) {
@@ -239,14 +251,14 @@ const LIGHT_RADIUS = 210;
 
         <div class="hp-bento hp-bento--3 ds-item" [style.--d]="1270" [style.--at]="'74% 104%'">
           <div class="hp-bento-head">
-            <h3>70+ tools, six disciplines</h3>
+            <h3>{{ toolsLabel }} tools, six disciplines</h3>
             <p>The same categories as the studio sidebar — every tool documented, every workflow covered.</p>
           </div>
           <div class="hp-bento-body">
             <div class="hp-count">
               <div class="hp-count-top">
-                <strong>64</strong>
-                <span>tools shipped<br>in the studio</span>
+                <strong>{{ toolsTotal }}</strong>
+                <span>tools in the studio<br>{{ browserTools }} also run in your browser</span>
               </div>
               <div class="hp-cats">
                 @for (c of categories; track c.name) {
@@ -318,6 +330,11 @@ export class HomePage {
   protected readonly keys = KEYS;
   protected readonly keyTags = KEY_TAGS;
   protected readonly categories = CATEGORIES;
+  /** Counts the page quotes, all read from the catalog (catalog.data.ts). */
+  protected readonly sims = SIM_COUNTS;
+  protected readonly toolsTotal = catalogToolCount();
+  protected readonly toolsLabel = catalogToolsLabel();
+  protected readonly browserTools = browserToolCount();
   protected readonly solutions = SOLUTIONS;
   protected readonly faq = FAQ;
   protected readonly ctaTitle = 'Download the studio.\nSend your first 0200.';

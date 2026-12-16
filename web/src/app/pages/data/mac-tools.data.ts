@@ -11,6 +11,15 @@ export const MAC_TOOLS_GUIDE: RefGuide = {
   title: 'MAC Tools',
   lede: 'Generate and verify Message Authentication Codes used across payment systems — HMAC, the six ISO/IEC 9797-1 algorithms, ANSI X9.9 / X9.19, and TDES CBC-MAC. Each tool offers hex inputs, configurable padding, a truncation length, and a step-by-step audit log.',
   browse: 'hmac',
+  browser: [
+    { app: 'iso-9797-1-mac', name: 'ISO/IEC 9797-1 MAC' },
+    { app: 'ansi-x9-9-x9-19-mac', name: 'ANSI X9.9 & X9.19 MAC' },
+    { app: 'as2805-4-1-mac', name: 'AS2805.4.1 MAC' },
+    { app: 'tdes-cbc-mac', name: 'TDES-CBC MAC' },
+    { app: 'hmac', name: 'HMAC' },
+    { app: 'cmac', name: 'CMAC' },
+    { app: 'retail-mac', name: 'Retail MAC' },
+  ],
   sections: [
     {
       id: 'overview', title: 'Introduction', rail: 'Introduction', icon: 'book-open',
@@ -38,7 +47,7 @@ export const MAC_TOOLS_GUIDE: RefGuide = {
       ],
     },
     {
-      id: 'hmac', title: 'HMAC Calculator', rail: 'HMAC', icon: 'hash',
+      id: 'hmac', app: 'hmac', title: 'HMAC Calculator', rail: 'HMAC', icon: 'hash',
       intro: 'Hash-based MAC defined by RFC 2104.',
       blocks: [
         shot('mac-hmac', 1498, 1144, 749, 'HMAC Calculator',
@@ -80,7 +89,7 @@ export const MAC_TOOLS_GUIDE: RefGuide = {
       ],
     },
     {
-      id: 'tdes-cbc', title: 'TDES CBC-MAC Calculator', rail: 'TDES CBC-MAC', icon: 'stack',
+      id: 'tdes-cbc', app: 'tdes-cbc-mac', title: 'TDES CBC-MAC Calculator', rail: 'TDES CBC-MAC', icon: 'stack',
       intro: 'Triple-DES CBC-MAC: encrypt the message under TDES in CBC mode and take the last block as the MAC. Common in legacy ISO 8583 implementations.',
       blocks: [
         shot('mac-tdes-cbc', 1498, 1150, 749, 'TDES CBC-MAC Calculator',
@@ -102,7 +111,7 @@ export const MAC_TOOLS_GUIDE: RefGuide = {
       ],
     },
     {
-      id: 'ansi-mac', title: 'ANSI X9.9 / X9.19 MAC Calculator', rail: 'ANSI X9.9 / X9.19', icon: 'seal-check',
+      id: 'ansi-mac', app: 'ansi-x9-9-x9-19-mac', title: 'ANSI X9.9 / X9.19 MAC Calculator', rail: 'ANSI X9.9 / X9.19', icon: 'seal-check',
       intro: 'One tool covers both ANSI schemes: **X9.9** (wholesale) and **X9.19** (retail), selected from the MAC Algorithm drop-down. X9.19 runs single-DES CBC-MAC across the message with a final 3DES “finalize” step over the last block, which makes it equivalent to ISO 9797-1 Algorithm 3.',
       blocks: [
         shot('mac-ansi-x9-9-x9-19', 1500, 992, 750, 'ANSI X9.9 / X9.19 MAC Calculator',
@@ -131,7 +140,7 @@ export const MAC_TOOLS_GUIDE: RefGuide = {
       ],
     },
     {
-      id: 'iso9797', title: 'ISO 9797 MAC Calculator', rail: 'ISO 9797', icon: 'list-numbers',
+      id: 'iso9797', app: 'iso-9797-1-mac', title: 'ISO 9797 MAC Calculator', rail: 'ISO 9797', icon: 'list-numbers',
       intro: 'ISO/IEC 9797-1 standardises six MAC algorithms over block ciphers. The calculator exposes each variant by tab.',
       blocks: [
         shot('mac-iso9797-1', 1500, 1142, 750, 'ISO 9797 MAC Calculator',

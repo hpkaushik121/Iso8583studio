@@ -196,6 +196,7 @@ export class SgShots implements OnDestroy {
       <app-hero-video gdHeroBg [clips]="[g.video.clip]" [poster]="g.video.poster" [layout]="g.video.layout ?? 'cover'" />
       <a class="btn btn--primary btn--glow" [href]="releases">Download Studio<ui-icon name="arrow-up-right" [size]="16" /></a>
       <a class="btn btn--secondary" [routerLink]="[]" fragment="tabs">Browse the tabs<ui-icon name="arrow-down" [size]="16" /></a>
+      <a class="btn btn--ghost" routerLink="/end-to-end">See the whole transaction, end to end<ui-icon name="arrow-right" [size]="16" /></a>
     </app-guide-hero>
 
     <app-guide-layout [rail]="rail()" badge="Simulator guide" status="Beta">

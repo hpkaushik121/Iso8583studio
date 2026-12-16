@@ -14,6 +14,10 @@ export const DUKPT_TOOLS_GUIDE: RefGuide = {
   title: 'DUKPT Tools',
   lede: 'Derived Unique Key Per Transaction (DUKPT) is the standard mechanism for protecting card data and PINs at the point of sale. ISO8583Studio includes calculators for both DUKPT AES (ANSI X9.24-3) and DUKPT ISO 9797 / 3DES (ANSI X9.24-1).',
   browse: 'iso9797-overview',
+  browser: [
+    { app: 'dukpt-iso-9797', name: 'DUKPT ISO 9797 (3DES)' },
+    { app: 'dukpt-aes', name: 'DUKPT AES' },
+  ],
   sections: [
     {
       id: 'overview', title: 'What is DUKPT?', rail: 'What is DUKPT?', icon: 'book-open',
@@ -51,7 +55,7 @@ export const DUKPT_TOOLS_GUIDE: RefGuide = {
       ],
     },
     {
-      id: 'iso9797-overview', title: 'DUKPT ISO 9797 (3DES) Tool', rail: 'ISO 9797 (3DES) tool', icon: 'tree-structure',
+      id: 'iso9797-overview', app: 'dukpt-iso-9797', title: 'DUKPT ISO 9797 (3DES) Tool', rail: 'ISO 9797 (3DES) tool', icon: 'tree-structure',
       intro: 'The DUKPT ISO 9797 calculator implements ANSI X9.24-1 with 3DES. It is split across **five tabs** — two derivation tabs that produce working keys, and three operation tabs that consume those keys.',
       blocks: [
         { t: 'h3', x: 'Tabs (5)' },
@@ -150,7 +154,7 @@ export const DUKPT_TOOLS_GUIDE: RefGuide = {
       ],
     },
     {
-      id: 'iso9797-data', title: 'DUKPT Data Tab', rail: 'DUKPT Data', icon: 'lock-key', eyebrow: ISO,
+      id: 'iso9797-data', app: 'dukpt-iso-9797', title: 'DUKPT Data Tab', rail: 'DUKPT Data', icon: 'lock-key', eyebrow: ISO,
       intro: 'Encrypt or decrypt sensitive data fields (track 2, EMV data) with a derived key.',
       blocks: [
         shot('dukpt-data', 1506, 1128, 753, 'DUKPT Data Tab',
@@ -171,7 +175,7 @@ export const DUKPT_TOOLS_GUIDE: RefGuide = {
       ],
     },
     {
-      id: 'aes-overview', title: 'DUKPT AES Tool', rail: 'DUKPT AES tool', icon: 'shield-check',
+      id: 'aes-overview', app: 'dukpt-aes', title: 'DUKPT AES Tool', rail: 'DUKPT AES tool', icon: 'shield-check',
       intro: 'Implements ANSI X9.24-3 with AES. Four tabs split derivation from operations.',
       blocks: [
         { t: 'h3', x: 'Tabs (4)' },
@@ -186,7 +190,7 @@ export const DUKPT_TOOLS_GUIDE: RefGuide = {
       ],
     },
     {
-      id: 'aes-derive', title: 'Key Derivation Tab', rail: 'Key Derivation', icon: 'flow-arrow', eyebrow: AES,
+      id: 'aes-derive', app: 'dukpt-aes', title: 'Key Derivation Tab', rail: 'Key Derivation', icon: 'flow-arrow', eyebrow: AES,
       blocks: [
         shot('dukpt-aes-key-derivation', 1600, 976, 1510, 'Key Derivation Tab',
           'DUKPT AES Utilities on the Key Derivation tab with BDK as the input key designation, AES-128 initial and working key types, and BDK / IK and KSN fields, beside the activity log'),

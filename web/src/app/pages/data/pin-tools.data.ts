@@ -27,6 +27,8 @@ interface RawSection {
   rail?: string;
   intro?: string;
   blocks: ToolBlock[];
+  /** The tool's slug in the browser app, where the section's id is not a hub tile's. */
+  app?: string;
 }
 
 // Luhn-valid PAN whose rightmost 12 digits (check digit excluded) are 123456789012 — the doc's worked ISO-0 example
@@ -135,7 +137,7 @@ const SECTIONS: RawSection[] = [
     { t: 'table', head: ['Format', 'Source', 'PAN-bound?', 'Notes'], cols: '96px 200px 96px minmax(0,1fr)', rows: [['**ISO-0**', 'ISO 9564-1', 'Yes', 'PIN XOR PAN. Most common in legacy systems. Equivalent to ANSI X9.8.'], ['**ISO-1**', 'ISO 9564-1', 'No', 'PIN + random padding. Used when PAN is not available.'], ['**ISO-2**', 'ISO 9564-1', 'No', 'PIN + `F` padding. EMV ICC offline PIN.'], ['**ISO-3**', 'ISO 9564-1', 'Yes', 'Like ISO-0 but with random fill nibbles instead of zeros.'], ['**ISO-4**', 'ISO 9564-1 (2017)', 'Yes', '16-byte block; AES-only. Currently mandated for new deployments.'], ['**OEM-1**', 'Diebold / Docutel / NCR', 'Varies', 'Vendor-specific historical formats — rarely needed for new work.'], ['**ECI 1-4**', 'Eurocheque / EFT', 'Varies', 'European legacy variants.']] },
     { t: 'note', tone: 'teal', icon: 'check-circle', title: 'Use ISO-4 for new work', x: 'If you have flexibility, target ISO Format 4 with AES — it’s the only format approved for new PCI-PIN evaluations.' },
   ] },
-  { id: 'pin-block', where: 'Tool · Encode & Decode tabs', icon: 'keyboard', title: 'PIN Block Calculator', intro: 'The PIN Block Calculator builds a formatted PIN block, or recovers the PIN from one. The format is picked once from the **PIN block format** drop-down at the top of the screen; **Encode** and **Decode** sit below it as a tab pair, so the same format applies in both directions.', blocks: [
+  { id: 'pin-block', app: 'pin-block-calculator', where: 'Tool · Encode & Decode tabs', icon: 'keyboard', title: 'PIN Block Calculator', intro: 'The PIN Block Calculator builds a formatted PIN block, or recovers the PIN from one. The format is picked once from the **PIN block format** drop-down at the top of the screen; **Encode** and **Decode** sit below it as a tab pair, so the same format applies in both directions.', blocks: [
     panel('pin-encode', 'Format 0 (ISO-0) selected in the PIN block format drop-down, the Encode tab active, and PAN and PIN fields above the Encode button'),
     { t: 'h3', x: 'Inputs' },
     { t: 'bullets', items: [['PIN block format', 'Drop-down covering the ISO 9564 formats and the OEM / ECI variants. `Format 0 (ISO-0)` is the default.'], ['PAN', 'Only the PAN-bound formats ask for it; the field reads *PAN is required for this format* when the current selection needs one.'], ['PIN', '4–12 numeric digits.']] },
@@ -158,7 +160,7 @@ const SECTIONS: RawSection[] = [
     { t: 'h3', x: 'OEM-1 / ECI' },
     { t: 'p', x: 'Reserved for compatibility with legacy ATM and POS networks. The exact layout differs per vendor; the calculator labels each tab with the vendor name.' },
   ] },
-  { id: 'aes-pin', where: 'Tool · Encode & Decode buttons', icon: 'dots-nine', rail: 'AES PIN Block (ISO-4)', title: 'AES PIN Block (ISO-4) Calculator', intro: 'The PIN Block (AES) tool focuses on the modern ISO Format 4 design. One form covers both directions — **Encode** and **Decode** are buttons rather than tabs, and the middle field changes meaning between them.', blocks: [
+  { id: 'aes-pin', app: 'pin-block-aes', where: 'Tool · Encode & Decode buttons', icon: 'dots-nine', rail: 'AES PIN Block (ISO-4)', title: 'AES PIN Block (ISO-4) Calculator', intro: 'The PIN Block (AES) tool focuses on the modern ISO Format 4 design. One form covers both directions — **Encode** and **Decode** are buttons rather than tabs, and the middle field changes meaning between them.', blocks: [
     panel('aes-pin', 'a 32-hex Key field, the combined PIN (Encode) / PIN Block (Decode) field, a PAN field, and Encode and Decode buttons'),
     { t: 'h3', x: 'Inputs' },
     { t: 'bullets', items: [['Key', '32 hex chars (AES-128).'], ['PIN (Encode) / PIN Block (Decode)', 'One field serving both directions: the PIN going in, the encrypted block coming back out.'], ['PAN', 'Required for the PAN block XOR step.']] },
@@ -318,6 +320,7 @@ export const PIN_TOOLS_GUIDE: ToolGuideData = {
     eyebrow: section.where,
     intro: section.intro,
     blocks: section.blocks,
+    app: section.app,
   })),
   tips: TIPS,
   cta: {

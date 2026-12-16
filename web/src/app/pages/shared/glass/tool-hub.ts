@@ -2,7 +2,7 @@ import {
   ChangeDetectionStrategy, Component, ElementRef, OnDestroy, PLATFORM_ID, afterNextRender,
   computed, inject, input, signal,
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { UiIcon } from '../../../ui';
 import { HubStage, HubTool } from './glass-model';
 import { GlassTicker } from './glass-ticker';
@@ -57,6 +57,11 @@ function lastRowSpan(i: number, total: number, columns: number): number {
  * size container: the drawing is 1160 design units wide (600, without the
  * sidebar, when the frame is under 560px) and scales in CSS alone.
  *
+ * A tile whose tool has an `app` slug is an anchor to /tools/app/<app> — the
+ * whole tile, with "Open in browser" drawn as its button. It carries
+ * .hub-app-link, data-tool and data-surface="hub_tile", which analytics
+ * reports as tool_launch_click.
+ *
  * Prerendered with the third tool highlighted — the state reduced motion
  * keeps. In the browser the highlight advances every 1.7s while the hub is on
  * screen, driven by the shared GlassTicker.
@@ -65,7 +70,7 @@ function lastRowSpan(i: number, total: number, columns: number): number {
  */
 @Component({
   selector: 'app-tool-hub',
-  imports: [UiIcon],
+  imports: [NgTemplateOutlet, UiIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'th', role: 'img', '[attr.aria-label]': 'aria()', '[class.th--live]': 'live()' },
   template: `
@@ -113,19 +118,30 @@ function lastRowSpan(i: number, total: number, columns: number): number {
           </div>
           <div class="th-grid" [style.--gc]="columns()" [style.--gcn]="narrowColumns()">
             @for (tool of tools(); track tool.id; let i = $index) {
-              <div class="th-tile ds-tile" [class.on]="at() === i" [style.--d]="delay() + 800 + i * 60"
+              <!-- A tool that runs in the browser is one link, tile and all; the rest stay drawings. -->
+              @if (tool.app) {
+                <a class="th-tile th-tile--app ds-tile hub-app-link" href="/tools/app/{{ tool.app }}"
+                   [attr.data-tool]="tool.app" data-surface="hub_tile"
+                   [class.on]="at() === i" [style.--d]="delay() + 800 + i * 60"
                    [style.--span]="span(i, columns())" [style.--spann]="span(i, narrowColumns())">
-                <div class="th-tile-top">
-                  <ui-icon [name]="tool.icon" />
-                  <span class="th-tile-name">{{ tool.name }}</span>
-                  <span class="th-tile-n">{{ stages()[tool.stage][0] }}</span>
+                  <ng-container [ngTemplateOutlet]="face" [ngTemplateOutletContext]="{ $implicit: tool }" />
+                  <span class="th-tile-app">Open in browser <ui-icon name="arrow-up-right" /></span>
+                </a>
+              } @else {
+                <div class="th-tile ds-tile" [class.on]="at() === i" [style.--d]="delay() + 800 + i * 60"
+                     [style.--span]="span(i, columns())" [style.--spann]="span(i, narrowColumns())">
+                  <ng-container [ngTemplateOutlet]="face" [ngTemplateOutletContext]="{ $implicit: tool }" />
                 </div>
-                @if (!dense()) { <div class="th-tile-desc">{{ tool.desc }}</div> }
-                @if (tool.app) {
-                  <a class="th-tile-app hub-app-link" href="/tools/app/{{ tool.app }}" [attr.data-tool]="tool.app">Open in browser <ui-icon name="arrow-up-right" /></a>
-                }
-              </div>
+              }
             }
+            <ng-template #face let-tool>
+              <span class="th-tile-top">
+                <ui-icon [name]="tool.icon" />
+                <span class="th-tile-name">{{ tool.name }}</span>
+                <span class="th-tile-n">{{ stages()[tool.stage][0] }}</span>
+              </span>
+              @if (!dense()) { <span class="th-tile-desc">{{ tool.desc }}</span> }
+            </ng-template>
           </div>
           <div class="th-foot">
             <div class="th-note ds-tile" [style.--d]="delay() + 1450">

@@ -181,6 +181,10 @@ export class AnalyticsService {
       return { group: 'docs_tool', id: seg[1] };
     }
 
+    if (seg[0] === 'reference') {
+      return { group: 'reference', id: seg.length <= 2 ? seg[1] || 'index' : `${seg[1]}/${slug}` };
+    }
+
     if (seg[0] === 'about' || seg[0] === 'authors') return { group: 'about', id: slug };
     if (/^(privacy-policy|terms-and-conditions)$/.test(slug)) return { group: 'legal', id: slug };
     if (SOLUTION_PAGES.includes(seg[0])) return { group: 'solution', id: seg[0] };
@@ -345,7 +349,7 @@ export class AnalyticsService {
    * booleans and durations only.
    */
   reportToolEvent(name: string, params: Record<string, unknown> = {}): void {
-    if (!/^(calculation_run|tool_open|tool_close|app_ready|app_error)$/.test(name)) return;
+    if (!/^(calculation_run|tool_open|tool_close|app_ready|app_error|example_load|share_link_copy)$/.test(name)) return;
     const clean: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(params)) {
       if (!/^[a-z_]{1,32}$/.test(k)) continue;
@@ -577,6 +581,8 @@ export class AnalyticsService {
       if (appLink) {
         this.track('tool_launch_click', {
           app_tool: appLink.getAttribute('data-tool') ?? '',
+          // Where on the page the link sits: top_strip, hub_tile, section_cta, …
+          link_surface: appLink.getAttribute('data-surface') ?? '',
           link_url: url,
         });
         return;
@@ -791,7 +797,16 @@ export class AnalyticsService {
 
   /** The enquiry actually left the browser. The lead conversion. */
   reportLead(surface: string): void {
-    this.track('generate_lead', { cta_location: surface });
+    // lead_surface repeats cta_location under the name the lead reports use.
+    this.track('generate_lead', { cta_location: surface, lead_surface: surface });
+  }
+
+  /**
+   * A question in a page's FAQ accordion was opened. The question rides on
+   * link_text and its position on section_index, both registered dimensions.
+   */
+  reportFaqOpen(index: number, question: string): void {
+    this.track('faq_open', { section_index: index + 1, link_text: this.trim100(question) });
   }
 
   /**

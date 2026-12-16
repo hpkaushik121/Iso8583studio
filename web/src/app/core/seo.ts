@@ -82,6 +82,7 @@ const CRUMB_LABELS: Record<string, string> = {
   '/docs': 'Documentation', '/download': 'Download', '/emv-certification': 'EMV Certification',
   '/kernel': 'Kernel Development', '/middleware': 'Payment Middleware', '/privacy-policy': 'Privacy Policy',
   '/pro': 'Pro', '/terms-and-conditions': 'Terms and Conditions',
+  '/end-to-end': 'End to End', '/compare': 'Compare',
   '/docs/contributing': 'How to Contribute', '/docs/installation': 'Installation', '/docs/versions': 'Versions',
   '/simulator': 'Payment Simulators', '/simulator/apdu': 'APDU Simulator', '/simulator/atm': 'ATM Simulator',
   '/simulator/ecr': 'ECR Simulator', '/simulator/host': 'Host Simulator',

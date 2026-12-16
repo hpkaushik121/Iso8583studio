@@ -34,6 +34,7 @@ import { SitePage } from './site-page';
       <app-hero-video gdHeroBg [clips]="g.clips" [poster]="g.poster" [style.--d]="500" />
       <a class="btn btn--primary btn--glow" [href]="releases">Download Studio<ui-icon name="arrow-up-right" [size]="16" /></a>
       <a class="btn btn--secondary" [routerLink]="[]" fragment="commands">{{ g.browse }}<ui-icon name="arrow-down" [size]="16" /></a>
+      <a class="btn btn--ghost" routerLink="/end-to-end">See the whole transaction, end to end<ui-icon name="arrow-right" [size]="16" /></a>
     </app-guide-hero>
 
     <app-guide-layout [rail]="rail" badge="Simulator guide" status="Beta">

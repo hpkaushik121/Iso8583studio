@@ -24,34 +24,29 @@ type Phase = 'form' | 'processing' | 'confirming' | 'paid' | 'failed' | 'cancell
 /**
  * One payment card of the fan behind the Pro card, as the design's CardStack
  * lays them out: pairs either side of the centre, each pair turned further and
- * pushed further out, and the odd card straight up behind the rest.
+ * pushed further out, and the odd card straight up behind the rest. The cards
+ * are blank shapes: they carry no sample balances or account names.
  * `dx`/`dy` in px, `rot` in degrees, `o` the opacity once open, `i` the order
  * the fan opens in.
  */
-interface FanCard { i: number; step: number; dx: number; dy: number; rot: number; o: number; amount: string; label: string; }
-
-const FACES: [string, string][] = [
-  ['$17,463.00', 'Savings'], ['€8,650.00', 'Settlement'], ['$48,650.00', 'Operations'],
-  ['£20,650.00', 'Reserve'], ['$385,430.00', 'Treasury'],
-];
+interface FanCard { i: number; step: number; dx: number; dy: number; rot: number; o: number; }
 
 /** CardStack defaults from the design: 5 cards, 8° first turn, +6° per step, 20° cap, 132px step. */
 function fan(count = 5, angle = 8, spreadStep = 6, maxAngle = 20, turn = 90, offset = 132): FanCard[] {
   const cards: FanCard[] = [];
   const pairs = Math.floor(count / 2);
-  const face = (i: number) => FACES[i % FACES.length];
   for (let i = 0; i < pairs * 2; i++) {
     const side = i % 2 === 0 ? -1 : 1;
     const step = Math.floor(i / 2) + 1;
     cards.push({
       i, step, dx: side * offset * step, dy: (step - 1) * 16,
       rot: turn + side * Math.min(angle + (step - 1) * spreadStep, maxAngle),
-      o: Math.max(0.34, 0.8 - (step - 1) * 0.2), amount: face(i)[0], label: face(i)[1],
+      o: Math.max(0.34, 0.8 - (step - 1) * 0.2),
     });
   }
   if (count % 2) {
     const i = count - 1;
-    cards.push({ i, step: pairs + 1, dx: 0, dy: -pairs * 10, rot: turn, o: Math.max(0.34, 0.8 - pairs * 0.2), amount: face(i)[0], label: face(i)[1] });
+    cards.push({ i, step: pairs + 1, dx: 0, dy: -pairs * 10, rot: turn, o: Math.max(0.34, 0.8 - pairs * 0.2) });
   }
   // Outermost first, so the nearest cards paint on top.
   return cards.sort((a, b) => b.step - a.step);
@@ -96,10 +91,6 @@ function fan(count = 5, angle = 8, spreadStep = 6, maxAngle = 20, turn = 90, off
              [style.--rot]="card.rot" [style.--o]="card.o" [style.--fd]="card.i * 70">
           <div class="rsv-fan-face">
             <div class="rsv-fan-top"><span class="rsv-fan-disc"></span><ui-icon name="wifi-high" [size]="22" /></div>
-            <div>
-              <div class="rsv-fan-amount">{{ card.amount }}</div>
-              <div class="rsv-fan-row"><span>{{ card.label }}</span><span class="rsv-fan-pill">Active</span></div>
-            </div>
           </div>
         </div>
       }

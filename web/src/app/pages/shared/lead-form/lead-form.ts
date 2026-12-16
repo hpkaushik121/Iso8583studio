@@ -1,6 +1,6 @@
 import {
   ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, PLATFORM_ID, afterNextRender, inject,
-  input, signal, viewChild,
+  input, output, signal, viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { AnalyticsService } from '../../../core/analytics';
@@ -33,6 +33,11 @@ const PENDING_KEY = 'iso8583_enquiry_pending';
  * submission is counted when it leaves, and the lead is counted only once the
  * visitor comes back from Web3Forms having had it accepted.
  *
+ * `variant="updates"` is the same form asking for an email address and nothing
+ * else — the release-notes sign-up on the download page. It posts to the same
+ * endpoint, returns the same way and reports the same funnel under its own
+ * surface.
+ *
  * New Relic gets the funnel and none of the submitted fields. Those are a
  * lead, not a diagnostic — they go to the inbox, where someone can reply. The
  * GA4 layer is kept clear of them too.
@@ -56,22 +61,28 @@ const PENDING_KEY = 'iso8583_enquiry_pending';
       @switch (state()) {
         @case ('sent') {
           <div class="lead-box lead-box--ok" role="status">
-            <span class="lead-box-title"><ui-icon name="check-circle" [size]="20" />Thanks — that's with us</span>
-            <span class="lead-box-text">We answer engagement enquiries within one business week, usually sooner.</span>
+            @if (updates()) {
+              <span class="lead-box-title"><ui-icon name="check-circle" [size]="20" />Thanks — you are on the list</span>
+              <span class="lead-box-text">We will email you when a release ships.</span>
+            } @else {
+              <span class="lead-box-title"><ui-icon name="check-circle" [size]="20" />Thanks — that's with us</span>
+              <span class="lead-box-text">We answer engagement enquiries within one business week, usually sooner.</span>
+            }
           </div>
         }
         @case ('offline') {
           <div class="lead-box lead-box--off" role="status">
             <span class="lead-box-title"><ui-icon name="envelope-simple" [size]="20" />Write to us directly</span>
             <span class="lead-box-text">
-              The enquiry form is not connected yet. Email
+              The form is not connected yet. Email
               <a href="mailto:{{ inbox }}">{{ inbox }}</a> and we will pick it up.
             </span>
           </div>
         }
         @default {
+          <!-- focusin: form_start is the first field focused, not the first key. -->
           <form class="lead-fields" method="POST" [action]="endpoint" novalidate
-                (submit)="onSubmit($event)">
+                (focusin)="started()" (submit)="onSubmit($event)">
             <input type="hidden" name="access_key" [value]="key">
             <input type="hidden" name="from_name" value="ISO8583Studio website">
             <input type="hidden" name="interest" [value]="surface()">
@@ -90,17 +101,21 @@ const PENDING_KEY = 'iso8583_enquiry_pending';
               </label>
             </div>
 
-            <label class="lead-field" [class.is-invalid]="invalid().includes('name')">
-              <span class="lead-label">Name</span>
-              <input #name type="text" name="name" autocomplete="name" maxlength="80"
-                     placeholder="Your name" (input)="started()">
-            </label>
+            @if (!updates()) {
+              <label class="lead-field" [class.is-invalid]="invalid().includes('name')">
+                <span class="lead-label">Name</span>
+                <input #name type="text" name="name" autocomplete="name" maxlength="80"
+                       placeholder="Your name" (input)="started()">
+              </label>
+            }
 
-            <label class="lead-field" [class.is-invalid]="invalid().includes('email')">
-              <span class="lead-label">Work email</span>
+            <label class="lead-field" [class.lead-field--wide]="updates()" [class.is-invalid]="invalid().includes('email')">
+              <span class="lead-label">{{ updates() ? 'Email' : 'Work email' }}</span>
               <input #email type="email" name="email" autocomplete="email" maxlength="100"
                      placeholder="you&#64;company.com" (input)="started()">
             </label>
+
+            @if (!updates()) {
 
             <label class="lead-field" [class.is-invalid]="invalid().includes('company')">
               <span class="lead-label">Company</span>
@@ -119,14 +134,15 @@ const PENDING_KEY = 'iso8583_enquiry_pending';
               <textarea name="message" rows="4" maxlength="4000" (input)="started()"
                         placeholder="The integration, the certification scope, or the problem you are trying to test."></textarea>
             </label>
+            }
 
             @if (error(); as e) { <p class="lead-err" role="alert">{{ e }}</p> }
 
             <div class="lead-actions">
               <button class="btn btn--primary btn--glow" type="submit">
-                Send enquiry<ui-icon name="arrow-right" [size]="16" />
+                {{ updates() ? 'Email me release notes' : 'Send enquiry' }}<ui-icon name="arrow-right" [size]="16" />
               </button>
-              <span class="lead-fineprint">Goes straight to a human. No newsletter, no sharing.</span>
+              <span class="lead-fineprint">{{ updates() ? 'Optional. Release notes and new simulators only, no sharing.' : 'Goes straight to a human. No newsletter, no sharing.' }}</span>
             </div>
           </form>
         }
@@ -141,6 +157,12 @@ export class LeadForm {
   readonly lede = input('Tell us what you are building and we will come back with specifics, not a brochure.');
   /** Id on the wrapper, so a page rail or a CTA can link straight to it. */
   readonly anchor = input('enquiry');
+  /** 'updates' asks for an email address only: the release-notes sign-up. */
+  readonly variant = input<'enquiry' | 'updates'>('enquiry');
+  /** The submission came back accepted (the same moment generate_lead is reported). */
+  readonly delivered = output<void>();
+
+  protected updates(): boolean { return this.variant() === 'updates'; }
 
   private readonly analytics = inject(AnalyticsService);
   private readonly obs = inject(Observability);
@@ -193,6 +215,7 @@ export class LeadForm {
     if (pending !== this.surface()) return;
 
     this.state.set('sent');
+    this.delivered.emit();
     this.analytics.reportLead(this.surface());
     this.obs.action('lead_submit_delivered', { surface: this.surface() });
   }
@@ -213,10 +236,11 @@ export class LeadForm {
     const email = this.emailEl()?.nativeElement.value.trim() ?? '';
     const company = this.companyEl()?.nativeElement.value.trim() ?? '';
 
+    const updates = this.updates();
     const missing: string[] = [];
-    if (!name) missing.push('name');
+    if (!updates && !name) missing.push('name');
     if (!EMAIL.test(email)) missing.push('email');
-    if (!company) missing.push('company');
+    if (!updates && !company) missing.push('company');
 
     if (missing.length) {
       event.preventDefault();
@@ -225,6 +249,7 @@ export class LeadForm {
         missing.includes('email') && missing.length > 1
           ? 'We need your name, company and a valid work email to reply.'
         : missing.length > 1 ? 'Add your name and company so we know who we are talking to.'
+        : updates ? 'That email does not look right — release notes go to this address.'
         : missing[0] === 'email' ? 'That email does not look right — we reply to this address.'
         : missing[0] === 'company' ? 'Add your company so we know who we are talking to.'
         : 'Add your name so we know who we are talking to.');
@@ -243,7 +268,11 @@ export class LeadForm {
     // Web3Forms' own thank-you page instead of coming back here.
     const win = this.doc.defaultView;
     const subject = this.subjectEl()?.nativeElement;
-    if (subject) subject.value = `Enquiry from ${company} — ${this.surface()}`;
+    if (subject) {
+      subject.value = updates
+        ? `Release notes sign-up — ${this.surface()}`
+        : `Enquiry from ${company} — ${this.surface()}`;
+    }
     // So that replying in the inbox answers the person who wrote, not the form.
     const replyto = this.replytoEl()?.nativeElement;
     if (replyto) replyto.value = email;
