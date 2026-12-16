@@ -1,5 +1,10 @@
 package `in`.aicortex.iso8583studio.ui.screens.payments.dukpt
 
+import `in`.aicortex.iso8583studio.samples.BindToolFields
+import `in`.aicortex.iso8583studio.samples.LocalToolInputs
+import `in`.aicortex.iso8583studio.samples.ToolInputs
+import `in`.aicortex.iso8583studio.samples.rememberToolTab
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolTab
@@ -356,44 +361,59 @@ enum class DUKPTAESTabs(val title: String, val icon: ImageVector) {
     DUKPT_DATA("DUKPT Data", Icons.Default.SyncAlt)
 }
 
-private class AesKeyDerivationState {
-    var selectedInputKeyDesignation by mutableStateOf("BDK")
-    var selectedInitialKeyType by mutableStateOf("AES-128")
-    var selectedWorkingKeyType by mutableStateOf("AES-128")
-    var bdk by mutableStateOf("")
-    var ksn by mutableStateOf("")
+private val INPUT_KEY_DESIGNATIONS = listOf("BDK", "IK")
+private val INITIAL_KEY_TYPES = listOf("AES-128", "AES-192", "AES-256")
+private val WORKING_KEY_TYPES = listOf("2TDEA", "3TDEA", "AES-128", "AES-192", "AES-256")
+private val DATA_TYPES = listOf("ASCII", "Hexadecimal")
+
+// [inputs] is null on desktop, where every field starts from the default beside it; the browser
+// shell passes the tool's example or a shared link (keys in ToolSamples).
+private class AesKeyDerivationState(inputs: ToolInputs?) {
+    var selectedInputKeyDesignation by mutableStateOf(inputs?.choice("designation", INPUT_KEY_DESIGNATIONS, "BDK") ?: "BDK")
+    var selectedInitialKeyType by mutableStateOf(inputs?.choice("initialKeyType", INITIAL_KEY_TYPES, "AES-128") ?: "AES-128")
+    var selectedWorkingKeyType by mutableStateOf(inputs?.choice("workingKeyType", WORKING_KEY_TYPES, "AES-128") ?: "AES-128")
+    var bdk by mutableStateOf(inputs?.initial("bdk") ?: "")
+    var ksn by mutableStateOf(inputs?.initial("ksn") ?: "")
     var isLoading by mutableStateOf(false)
 }
 
-private class AesPinState {
-    var pek by mutableStateOf("")
-    var pinBlock by mutableStateOf("")
+private class AesPinState(inputs: ToolInputs?) {
+    var pek by mutableStateOf(inputs?.initial("pin.pek") ?: "")
+    var pinBlock by mutableStateOf(inputs?.initial("pin.pinBlock") ?: "")
     var isLoading by mutableStateOf(false)
 }
 
-private class AesMacState {
-    var macKey by mutableStateOf("")
-    var data by mutableStateOf("")
+private class AesMacState(inputs: ToolInputs?) {
+    var macKey by mutableStateOf(inputs?.initial("mac.key") ?: "")
+    var data by mutableStateOf(inputs?.initial("mac.data") ?: "")
     var isLoading by mutableStateOf(false)
 }
 
-private class AesDataState {
-    var dek by mutableStateOf("")
-    var selectedDataType by mutableStateOf("ASCII")
-    var data by mutableStateOf("")
+private class AesDataState(inputs: ToolInputs?) {
+    var dek by mutableStateOf(inputs?.initial("data.dek") ?: "")
+    var selectedDataType by mutableStateOf(inputs?.choice("data.type", DATA_TYPES, "ASCII") ?: "ASCII")
+    var data by mutableStateOf(inputs?.initial("data.data") ?: "")
     var isLoading by mutableStateOf(false)
 }
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun DUKPTAESScreen(onBack: () -> Unit) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
     val tabList = DUKPTAESTabs.values().toList()
+    var selectedTabIndex by rememberToolTab(tabList.size)
     val selectedTab = tabList[selectedTabIndex]
-    val keyDerivState = remember { AesKeyDerivationState() }
-    val pinState = remember { AesPinState() }
-    val macState = remember { AesMacState() }
-    val dataState = remember { AesDataState() }
+    val inputs = LocalToolInputs.current
+    val keyDerivState = remember { AesKeyDerivationState(inputs) }
+    val pinState = remember { AesPinState(inputs) }
+    val macState = remember { AesMacState(inputs) }
+    val dataState = remember { AesDataState(inputs) }
+    BindToolFields(
+        "designation" to { keyDerivState.selectedInputKeyDesignation }, "initialKeyType" to { keyDerivState.selectedInitialKeyType },
+        "workingKeyType" to { keyDerivState.selectedWorkingKeyType }, "bdk" to { keyDerivState.bdk }, "ksn" to { keyDerivState.ksn },
+        "pin.pek" to { pinState.pek }, "pin.pinBlock" to { pinState.pinBlock },
+        "mac.key" to { macState.macKey }, "mac.data" to { macState.data },
+        "data.dek" to { dataState.dek }, "data.type" to { dataState.selectedDataType }, "data.data" to { dataState.data },
+    )
 
     val body: @Composable () -> Unit = {
                     AnimatedContent(

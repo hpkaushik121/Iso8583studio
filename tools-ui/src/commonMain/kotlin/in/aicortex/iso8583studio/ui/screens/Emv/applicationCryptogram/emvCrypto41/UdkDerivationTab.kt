@@ -1,5 +1,8 @@
 package `in`.aicortex.iso8583studio.ui.screens.Emv.applicationCryptogram.emvCrypto41
 
+import `in`.aicortex.iso8583studio.samples.rememberToolEnum
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import ai.cortex.core.ValidationState
@@ -52,11 +55,11 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun UdkDerivationTab(calculatorLogManager: CalculatorLogManager, calculatorTab: CalculatorTab) {
-    var mdk by remember { mutableStateOf("0123456789ABCDEF0123456789ABCDEF") }
-    var pan by remember { mutableStateOf("43219876543210987") }
-    var panSeq by remember { mutableStateOf("00") }
-    var derivationOption by remember { mutableStateOf(UdkDerivationType.OPTION_A) }
-    var keyParity by remember { mutableStateOf(KeyParity.ODD) }
+    var mdk by rememberToolField("udk.mdk", "0123456789ABCDEF0123456789ABCDEF")
+    var pan by rememberToolField("udk.pan", "43219876543210987")
+    var panSeq by rememberToolField("udk.panSeq", "00")
+    var derivationOption by rememberToolEnum("udk.option", UdkDerivationType.values().toList(), UdkDerivationType.OPTION_A)
+    var keyParity by rememberToolEnum("udk.parity", KeyParity.values().toList(), KeyParity.ODD)
     var isLoading by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }
 

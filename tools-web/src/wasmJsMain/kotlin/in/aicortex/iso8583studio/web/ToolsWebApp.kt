@@ -16,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,6 +27,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import `in`.aicortex.iso8583studio.analytics.Analytics
 import `in`.aicortex.iso8583studio.platform.epochMillis
+import `in`.aicortex.iso8583studio.samples.LocalToolInputs
+import `in`.aicortex.iso8583studio.samples.ToolInputs
+import `in`.aicortex.iso8583studio.samples.ToolSamples
+import `in`.aicortex.iso8583studio.samples.ToolShare
 import `in`.aicortex.iso8583studio.tools.ToolCatalog
 import `in`.aicortex.iso8583studio.tools.ToolCategory
 import `in`.aicortex.iso8583studio.tools.WebTool
@@ -41,16 +46,20 @@ import kotlinx.browser.window
 import org.w3c.dom.events.Event
 
 /**
- * The browser shell: a hash router (`#/`, `#/c/<category-slug>`, `#/<tool-id>`) so the site's
- * pages can deep-link straight into a calculator, with the category tree beside both the hub and
- * an open tool from 900dp and reachable through a drawer below that.
+ * The browser shell: a hash router (`#/`, `#/c/<category-slug>`, `#/<tool-id>`,
+ * `#/<tool-id>?s=<share payload>`) so the site's pages can deep-link straight into a calculator,
+ * optionally with its fields filled in (the payload is described on ToolSamples), with the
+ * category tree beside both the hub and an open tool from 900dp and reachable through a drawer
+ * below that.
  */
 @Composable
 fun ToolsWebApp() {
-    var route by remember { mutableStateOf(WebBridge.currentHash()) }
+    var rawHash by remember { mutableStateOf(WebBridge.rawHash()) }
+    val route = WebBridge.routeOf(rawHash)
+    val share = WebBridge.shareOf(rawHash)
 
     DisposableEffect(Unit) {
-        val listener: (Event) -> Unit = { route = WebBridge.currentHash() }
+        val listener: (Event) -> Unit = { rawHash = WebBridge.rawHash() }
         window.addEventListener("hashchange", listener)
         onDispose { window.removeEventListener("hashchange", listener) }
     }
@@ -71,7 +80,7 @@ fun ToolsWebApp() {
     GlassTheme(fonts) {
         CompositionLocalProvider(LocalToolChrome provides GlassChrome) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colors.background) {
-                Shell(route, tool, category, ::navigate)
+                Shell(route, tool, category, share, ::navigate)
             }
         }
     }
@@ -80,7 +89,7 @@ fun ToolsWebApp() {
 private const val TREE_PREF = "tools.tree"
 
 @Composable
-private fun Shell(route: String, tool: WebTool?, category: ToolCategory?, navigate: (String?) -> Unit) {
+private fun Shell(route: String, tool: WebTool?, category: ToolCategory?, share: String?, navigate: (String?) -> Unit) {
     val c = Glass.colors
     val routeCategory = tool?.category ?: category
     var expanded by remember { mutableStateOf(setOfNotNull(routeCategory)) }
@@ -127,7 +136,7 @@ private fun Shell(route: String, tool: WebTool?, category: ToolCategory?, naviga
                     if (tool == null) {
                         ToolHub(category = category, onCategory = { navigate(it?.let { c -> "c/${c.slug}" }) }, onOpen = { navigate(it.id) }, wide = treeBeside)
                     } else {
-                        ToolHost(tool, onBack = { navigate(null) })
+                        ToolHost(tool, share, onBack = { navigate(null) })
                     }
                 }
             }
@@ -141,15 +150,26 @@ private fun Shell(route: String, tool: WebTool?, category: ToolCategory?, naviga
     }
 }
 
+/**
+ * An open tool. Its form starts from the tool's example (ToolSamples), with the fields of a
+ * `?s=` share payload laid over it; "Load example" drops the payload and starts the form again.
+ */
 @Composable
-private fun ToolHost(tool: WebTool, onBack: () -> Unit) {
+private fun ToolHost(tool: WebTool, share: String?, onBack: () -> Unit) {
     val openedAt = remember(tool.id) { epochMillis() }
     DisposableEffect(tool.id) {
         Analytics.toolOpened(tool.id, tool.label, tool.category.name)
         onDispose { Analytics.toolClosed(tool.id, (epochMillis() - openedAt) / 1000) }
     }
-    // The chrome draws the title row, badge and the reference-implementation banner from this.
-    CompositionLocalProvider(LocalToolContext provides tool) {
-        Box(modifier = Modifier.fillMaxSize()) { tool.content(onBack) }
+    val sample = ToolSamples.forTool(tool.id)
+    // 0 is the form as the tool opened; each "Load example" moves on to a fresh one.
+    var reloads by remember(tool.id, share) { mutableStateOf(0) }
+    val inputs = remember(tool.id, share, reloads) { ToolInputs.open(tool.id, if (reloads == 0) share?.let { ToolShare.decode(it) } else null) }
+    val session = remember(inputs) { if (sample == null) null else ToolSession(inputs, loadExample = { reloads++ }) }
+    LaunchedEffect(inputs) { if (inputs.example) WebBridge.postExampleLoad(tool.id, automatic = reloads == 0) }
+    // The chrome draws the title row, badge, example row and the reference-implementation banner from these.
+    CompositionLocalProvider(LocalToolContext provides tool, LocalToolInputs provides inputs, LocalToolSession provides session) {
+        // Keyed on the inputs so a new set starts every field of the screen again.
+        key(inputs) { Box(modifier = Modifier.fillMaxSize()) { tool.content(onBack) } }
     }
 }

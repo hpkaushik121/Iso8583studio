@@ -1,5 +1,7 @@
 package `in`.aicortex.iso8583studio.ui.screens.Emv.applicationCryptogram.emvCrypto41
 
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import io.cryptocalc.emv.EmvAc
@@ -47,9 +49,9 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun ArpcTab(calculatorLogManager: CalculatorLogManager,calculatorTab: CalculatorTab) {
-    var sessionKey by remember { mutableStateOf("022551C4FDF76E45988089BA31DC077C") }
-    var transactionCryptogram by remember { mutableStateOf("92791D36B5CC31B5") }
-    var responseCode by remember { mutableStateOf("Y3") }
+    var sessionKey by rememberToolField("arpc.sessionKey", "022551C4FDF76E45988089BA31DC077C")
+    var transactionCryptogram by rememberToolField("arpc.cryptogram", "92791D36B5CC31B5")
+    var responseCode by rememberToolField("arpc.responseCode", "Y3")
     var arpcMethod by remember { mutableStateOf(CryptogramType.ARPC.methods[0]) }
     var isLoading by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }

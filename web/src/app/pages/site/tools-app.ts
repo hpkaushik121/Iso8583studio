@@ -8,8 +8,9 @@ import { Router, RouterLink } from '@angular/router';
 import { SitePage } from './site-page';
 import {
   TOOLS_APP_CATEGORIES, TOOLS_APP_TOOLS, ToolsAppTool, relatedTools, toolNoun, toolsAppCategory, toolsAppPath,
-  toolsAppSeo, toolsAppTool,
+  toolsAppHeading, toolsAppSeo, toolsAppTool,
 } from './tools-app.data';
+import { TOOLS_APP_VARIANTS, ToolsAppVariant, toolsAppVariant, toolsAppVariantPath, toolsAppVariantSeo, toolsAppVariantShare } from './tools-app.variants';
 import { UiAccordion, UiIcon, UiIconButton } from '../../ui';
 import { AnalyticsService } from '../../core/analytics';
 
@@ -24,7 +25,14 @@ interface ToolMessage {
 }
 
 /** A GA4 event name the app may ask this page to report; anything else is dropped. */
-const EVENT_TYPES = new Set(['calculation_run', 'tool_open', 'tool_close', 'app_ready', 'app_error']);
+const EVENT_TYPES = new Set(['calculation_run', 'tool_open', 'tool_close', 'app_ready', 'app_error', 'example_load', 'share_link_copy']);
+/**
+ * The share payload of a page hash `#/<tool>?s=<base64url>` (a tool's inputs, read only by the
+ * app in the frame and never sent anywhere), or '' when the hash carries none.
+ */
+const sharePayload = (hash: string): string => /\?s=([A-Za-z0-9_-]+)$/.exec(hash)?.[1] ?? '';
+/** The route part of a page hash: a tool id or `c/<category>`, without the leading `#/` or a share payload. */
+const hashRoute = (hash: string): string => hash.replace(/^#\/?/, '').split('?')[0];
 const HEADER_KEY = 'ta-header';
 
 /**
@@ -63,11 +71,16 @@ const HEADER_KEY = 'ta-header';
             <p class="ta-eyebrow">Tools · in the browser</p>
             <!-- On a tool's own page the H1 names that tool; the hub keeps the generic heading. -->
             <h1 class="ta-title">{{ heading() }}</h1>
-            <p class="ta-lede">
-              The same DES/3DES, DUKPT, TR-31, key-component, PIN-block and EMV tools as the desktop
-              app, compiled to WebAssembly from the same Kotlin code. Keys and card data stay on this page:
-              nothing you type is sent anywhere.
-            </p>
+            <p class="ta-local"><ui-icon name="shield-check" [size]="14" />100% client-side, no data leaves your browser</p>
+            @if (variant(); as v) {
+              <p class="ta-lede">{{ v.intro }}</p>
+            } @else {
+              <p class="ta-lede">
+                The same DES/3DES, DUKPT, TR-31, key-component, PIN-block and EMV tools as the desktop
+                app, compiled to WebAssembly from the same Kotlin code. Keys and card data stay on this page:
+                nothing you type is sent anywhere.
+              </p>
+            }
           </div>
           <div class="ta-head-side">
             <ng-container *ngTemplateOutlet="controls" />
@@ -148,7 +161,17 @@ const HEADER_KEY = 'ta-header';
       <section class="ta-about">
         <div class="ta-about-in">
           <p class="ta-eyebrow">{{ pageCategory()!.label }}</p>
-          <h2 class="ta-about-title">What is the {{ t.label }}?</h2>
+          @if (variant(); as v) {
+            <h2 class="ta-about-title">{{ v.aboutTitle }}</h2>
+            @for (p of v.about; track $index) { <p class="ta-about-blurb">{{ p }}</p> }
+            <p class="ta-about-links">
+              @for (o of variants(); track o.slug) {
+                <a [routerLink]="variantPath(o)">{{ o.h1.split(' PIN Block')[0] }}</a><span aria-hidden="true">·</span>
+              }
+              <a [routerLink]="toolPath(t.id)">All PIN block formats</a>
+            </p>
+          }
+          <h2 class="ta-about-title">{{ aboutHeading() }}</h2>
           <p class="ta-about-blurb">{{ t.blurb }} Free {{ noun() }} in your browser: nothing you enter leaves the page.</p>
           <p class="ta-about-known">Also searched for as</p>
           <ul class="ta-keywords">
@@ -371,7 +394,14 @@ export class ToolsAppPage {
   /** What the open tool is called in a sentence ("3DES calculator"), as the description says it. */
   protected readonly noun = computed(() => { const t = this.pageTool(); return t ? toolNoun(t) : ''; });
   /** The H1: the tool on its own page, the generic line on the hub. */
-  protected readonly heading = computed(() => { const t = this.pageTool(); return t ? `${t.label}: ${t.desc}` : 'Payment cryptography calculators, no install'; });
+  protected readonly heading = computed(() => { const t = this.pageTool(); return this.variant()?.h1 ?? (t ? toolsAppHeading(t) : 'Payment cryptography calculators, no install'); });
+  /** The mode page this is (/tools/app/<tool>/<slug>), while its tool is the one open. */
+  protected readonly variant = signal<ToolsAppVariant | undefined>(undefined);
+  /** The other mode pages of the open tool, for the links under a mode page's copy. */
+  protected readonly variants = computed(() => { const v = this.variant(); return v ? TOOLS_APP_VARIANTS.filter((o) => o.tool === v.tool && o.slug !== v.slug) : []; });
+  protected variantPath(v: ToolsAppVariant): string { return toolsAppVariantPath(v); }
+  /** Heading of the tool's general copy: "ARQC calculator: what it does". */
+  protected readonly aboutHeading = computed(() => { const n = this.noun(); return n ? `${n.charAt(0).toUpperCase()}${n.slice(1)}: what it does` : ''; });
   protected toolPath(id: string): string { return toolsAppPath(id); }
   protected toolsIn(category: string): ToolsAppTool[] { return TOOLS_APP_TOOLS.filter((t) => t.category === category); }
   protected readonly status = computed<'ready' | 'loading' | 'unsupported'>(() => this.unsupported() ? 'unsupported' : this.ready() ? 'ready' : 'loading');
@@ -391,11 +421,17 @@ export class ToolsAppPage {
   constructor() {
     const browser = isPlatformBrowser(this.platformId);
     // The page's own path names the tool (/tools/app/<id>); a hash (#<id>, #c/<slug>) is the older link form.
-    const fromPath = /^\/tools\/app\/([a-z0-9-]+)/.exec(inject(Router).url)?.[1] ?? '';
-    const initial = fromPath || (browser ? location.hash.replace(/^#\/?/, '') : '');
+    const url = inject(Router).url;
+    const fromPath = /^\/tools\/app\/([a-z0-9-]+)/.exec(url)?.[1] ?? '';
+    const variant = toolsAppVariant(url);
+    this.variant.set(variant);
+    const initial = fromPath || (browser ? hashRoute(location.hash) : '');
+    // A share link (#/<tool>?s=...) hands its payload to the frame when it names the tool being opened.
+    // A mode page (/tools/app/pin-block-calculator/iso-0) opens the tool with its own preset unless a share link says otherwise.
+    const share = (browser && initial && hashRoute(location.hash) === initial ? sharePayload(location.hash) : '') || (variant ? toolsAppVariantShare(variant) : '');
     this.route.set(initial);
     // Same-origin, fixed prefix and a slug that only ever reaches the hash: safe to trust.
-    this.frameSrc = this.sanitizer.bypassSecurityTrustResourceUrl(initial ? `/app/#/${initial}` : '/app/');
+    this.frameSrc = this.sanitizer.bypassSecurityTrustResourceUrl(initial ? `/app/#/${initial}${share ? `?s=${share}` : ''}` : '/app/');
     if (browser) {
       try { this.compact.set(localStorage.getItem(HEADER_KEY) === 'compact'); } catch { /* storage blocked */ }
     }
@@ -408,7 +444,8 @@ export class ToolsAppPage {
   }
 
   protected copyLink(): void {
-    const url = `${location.origin}${toolsAppPath(this.tool())}`;
+    const v = this.variant();
+    const url = `${location.origin}${v && v.tool === this.tool() ? toolsAppVariantPath(v) : toolsAppPath(this.tool())}`;
     const done = () => {
       this.toast.set(url);
       if (this.toastTimer) clearTimeout(this.toastTimer);
@@ -455,16 +492,22 @@ export class ToolsAppPage {
     const tell = (msg: Record<string, unknown>) =>
       frame.contentWindow?.postMessage({ source: 'iso8583-site', ...msg }, location.origin);
     const pushHash = () => {
-      const tool = /^\/tools\/app\/([a-z0-9-]+)/.exec(location.pathname)?.[1] ?? location.hash.replace(/^#\/?/, '');
+      const tool = /^\/tools\/app\/([a-z0-9-]+)/.exec(location.pathname)?.[1] ?? hashRoute(location.hash);
       this.route.set(tool);
-      tell({ type: 'navigate', tool });
+      // The share payload rides along only when the hash names this tool; without one the app keeps what it has.
+      tell({ type: 'navigate', tool, share: tool && hashRoute(location.hash) === tool ? sharePayload(location.hash) : '' });
     };
     // The address bar follows the app: a tool gets its own path, a category the hash, home neither.
     const reflect = (tool: string) => {
-      const target = tool && !tool.startsWith('c/') ? toolsAppPath(tool) : `/tools/app${tool ? `#${tool}` : ''}`;
+      // A share link's fragment stays in the address bar for as long as its own tool is the one open.
+      const kept = tool && !tool.startsWith('c/') && hashRoute(location.hash) === tool && sharePayload(location.hash) ? location.hash : '';
+      // A mode page keeps its own path and title for as long as its tool is the one open.
+      const variant = this.variant()?.tool === tool ? this.variant() : undefined;
+      if (!variant) this.variant.set(undefined);
+      const target = (variant ? toolsAppVariantPath(variant) : tool && !tool.startsWith('c/') ? toolsAppPath(tool) : `/tools/app${tool ? `#${tool}` : ''}`) + kept;
       if (`${location.pathname}${location.hash}` !== target) history.replaceState(history.state, '', `${target.split('#')[0]}${location.search}${target.includes('#') ? `#${target.split('#')[1]}` : ''}`);
       const entry = toolsAppTool(tool);
-      document.title = entry ? toolsAppSeo(entry).title : 'Payment Crypto Calculators in Your Browser - ISO8583Studio';
+      document.title = variant ? toolsAppVariantSeo(variant).title : entry ? toolsAppSeo(entry).title : 'Payment Crypto Calculators in Your Browser - ISO8583Studio';
     };
 
     const onMessage = (ev: MessageEvent<ToolMessage>) => {

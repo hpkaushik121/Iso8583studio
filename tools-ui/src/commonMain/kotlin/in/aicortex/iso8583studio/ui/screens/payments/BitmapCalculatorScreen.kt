@@ -1,5 +1,8 @@
 package `in`.aicortex.iso8583studio.ui.screens.payments
 
+import `in`.aicortex.iso8583studio.samples.BindToolFields
+import `in`.aicortex.iso8583studio.samples.LocalToolInputs
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolScreenSpec
@@ -62,8 +65,14 @@ fun BitmapScreen(
     
     onBack: () -> Unit
 ) {
-    val bits = remember { mutableStateListOf<Boolean>().apply { addAll(List(128) { false }) } }
+    val inputs = LocalToolInputs.current
+    val bits = remember {
+        // The browser opens on an example or a shared bitmap; the desktop app starts empty.
+        val preset = inputs?.initial("bitmap")?.let { runCatching { BitmapHelper.fromHex(it) }.getOrNull() }
+        mutableStateListOf<Boolean>().apply { addAll(preset ?: List(128) { false }) }
+    }
     val hexBitmap by remember { derivedStateOf { BitmapHelper.toHex(bits) } }
+    BindToolFields("bitmap" to { hexBitmap })
     val clipboard = LocalClipboardManager.current
     var pasteHex by remember { mutableStateOf("") }
     var pasteError by remember { mutableStateOf<String?>(null) }
