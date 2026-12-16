@@ -3,6 +3,7 @@ title: "MAC Calculation for Payments: ISO 9797-1, ANSI X9.9/X9.19, and Retail MA
 description: "Payment MAC algorithms explained: ISO 9797-1 modes, ANSI X9.9 vs X9.19, Algorithm 1/3, and retail MAC pitfalls for integrators and testers."
 date: "2025-08-01"
 tags: [MAC, ISO 9797, ANSI X9.9, retail MAC, payment security]
+tools: [iso-9797-1-mac, retail-mac]
 category: "Payment Security"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

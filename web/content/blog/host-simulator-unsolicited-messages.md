@@ -3,6 +3,7 @@ title: "Unsolicited Messages, Reversals, and Network Management in Host Simulati
 description: "Simulate unsolicited messages, reversal flows, and network management traffic with ISO8583Studio’s Host Simulator for realistic payment testing."
 date: "2025-04-15"
 tags: [unsolicited, reversal, network-management, ISO8583]
+tools: [/simulator/host]
 category: "Host Simulator"
 author: "Sourabh Kaushik"
 read_time: "3 min read"

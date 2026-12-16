@@ -1,91 +1,134 @@
 ---
 title: "TR-31 Key Blocks Explained: Header Fields, Key Usage, and Mode of Use"
-description: "Learn TR-31 key block structure: header, key usage, algorithm, and mode of use for interoperable HSM key exchange with ISO8583Studio."
+description: "A TR-31 key block decoded character by character and rebuilt from its inputs: header fields, key usage, mode of use, derived keys, MAC and encryption."
 date: "2025-07-05"
+updated: "2026-12-17"
 tags: [TR-31, key block, HSM, key usage, ANSI]
+tools: [tr31-key-blocks]
 category: "Key Management"
 author: "Sourabh Kaushik"
-read_time: "3 min read"
+read_time: "4 min read"
 ---
 
-ANSI X9 TR-31 defines a **key block** format for exchanging symmetric keys with explicit metadata: what the key may do, which algorithms apply, and how it may be used in systems that enforce policy at import time. In practice, TR-31 is how modern payment environments reduce “mystery keys”—a wrapped blob with a story attached—compared to legacy wrappers that assumed everyone agreed on usage out-of-band.
+**TR-31** is the ANSI X9 key block format for moving a symmetric key from one system to another. A TR-31 block carries the key encrypted under a **Key Block Protection Key (KBPK)** and, in the clear in front of it, a header that says what the key is for. A MAC binds the two together, so nobody can take a PIN key and relabel it as a data key on the way. The format is now standardised as ANSI X9.143.
 
-For testers, TR-31 is a **contract**: parse the header wrong and you import successfully into the wrong slot; interpret usage bits loosely and you authorize PIN encryption with a MAC key in spirit if not in letter. **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free cross-platform desktop app for Windows, macOS, and Linux with 64 tools, including TR-31 and key-block utilities alongside Thales, Futurex, Atalla, and SafeNet calculators, DEA keys, keyshare, cryptography, Host Simulator, and HSM Simulator (PayShield 10K).
+This article decodes one complete key block character by character, then rebuilds it from its inputs: the derived keys, the MAC, the encryption. All keys are test values.
 
-## Why TR-31 matters in payment integrations
+## A complete key block
 
-Payment systems move keys between:
+```text
+B0080P0TE00N0000503E2D0224A579324C2EAC4B272E6151010D71B71297B51808ECB8FA8C1EBD61
+```
 
-- Acquirers and processors
-- HSMs and host applications
-- Key injection facilities and terminals (sometimes indirectly)
+Eighty characters, in three parts:
 
-TR-31’s goal is to make each key self-describing **within** the cryptographic envelope, so importing systems can enforce policy: “this key may MAC messages” vs “this key may encrypt PINs”—subject to your HSM’s rule set.
+| Part | Characters | Content |
+|---|---|---|
+| Header | 1 to 16 | `B0080P0TE00N0000`, readable ASCII |
+| Encrypted key data | 17 to 64 | `503E2D0224A579324C2EAC4B272E6151010D71B71297B518`, 24 bytes as hex |
+| MAC | 65 to 80 | `08ECB8FA8C1EBD61`, 8 bytes as hex |
 
-## The key block conceptually
+## The header, byte by byte
 
-A TR-31 key block contains:
+| Byte | Value | Field | Meaning here | Other common values |
+|---|---|---|---|---|
+| 0 | `B` | Version ID | TDES key derivation binding method | `A` and `C` TDES variant binding (older), `D` AES key derivation |
+| 1 to 4 | `0080` | Key block length | 80 characters in total, in decimal | |
+| 5 to 6 | `P0` | Key usage | PIN encryption key | `B0` BDK, `D0` data encryption, `K0` key encryption, `M3` ISO 9797-1 MAC algorithm 3, `V2` Visa PVV, `C0` card verification |
+| 7 | `T` | Algorithm | Triple DES | `A` AES, `D` DES, `R` RSA |
+| 8 | `E` | Mode of use | Encrypt only | `D` decrypt only, `B` both, `G` generate (MAC), `V` verify, `C` generate and verify, `N` no restriction, `X` derive keys |
+| 9 to 10 | `00` | Key version number | No versioning | |
+| 11 | `N` | Exportability | Not exportable | `E` exportable under a trusted key, `S` sensitive |
+| 12 to 13 | `00` | Number of optional blocks | None | |
+| 14 to 15 | `00` | Reserved | | |
 
-- A **header** describing version and attributes
-- The **wrapped key material** (typically encrypted under a Key Block Protection Key—KBPK—in common profiles)
-- **Authentication** protecting integrity (implementation-dependent per TR-31 versions and profiles)
+The length check is the first thing an importer does: 16 header characters, plus 48 for the encrypted data, plus 16 for the MAC, is 80, and the header says `0080`.
 
-Exact byte layouts and allowed values evolve with TR-31 revisions—your authoritative source is the standard revision your program certifies against.
+Usage, algorithm and mode of use together are the policy. `P0`, `T`, `E` describes a TDES key that may encrypt PIN blocks and do nothing else. An HSM that imports this block will refuse to use the key to decrypt a PIN block, to compute a MAC or to wrap another key, whatever the application asks for. "Mode of use" is about permitted operations, not about ECB or CBC.
 
-## Header: the policy surface area
+## What is inside the encrypted part
 
-While vendors publish field tables, the tester mindset is:
+The 24 bytes that get encrypted are not the key alone:
 
-| Header idea | Testing implication |
-|-------------|---------------------|
-| Version     | Parsers must reject unknown versions safely |
-| Key usage   | Must match operational intent (PIN, MAC, data) |
-| Algorithm   | AES vs 2-key/3-key TDES—must match endpoints |
-| Mode of use | ECB/CBC constraints, derive/export rules, etc. |
+```text
+0080 F1D3C2B5A4978679685B4A3D2C1F0E10 1C2A6F3D9B47
+```
 
-**Failure mode:** two teams generate “TR-31” that looks similar but differs in a usage nibble—HSM accepts import while application refuses to use the key, or worse, uses it in an unintended context.
+| Bytes | Value | Meaning |
+|---|---|---|
+| 2 | `0080` | Key length in bits, hexadecimal: 128 |
+| 16 | `F1D3C2B5A4978679685B4A3D2C1F0E10` | The key being transported (KCV `66B63B`) |
+| 6 | `1C2A6F3D9B47` | Random padding up to a multiple of the cipher block size |
 
-## Key usage: say what the key is *for*
+The padding is random, so wrapping the same key twice gives two different blocks. The explicit length is what lets the importer separate key from padding, and because padding can be added freely, a single-length key can be made to look as long as a double-length one.
 
-“Usage” is where organizations encode permission bits: PIN encryption, MAC generation, key encryption (KEK behavior), and more—per the standard’s allowed enumerations for the chosen version.
+## Rebuilding the block
 
-**Testing tip:** build a matrix of allowed usages in your target HSM and only generate vectors inside that set. “Works in openssl script” ≠ “imports under policy.”
+The KBPK for this example is `0123456789ABCDEFFEDCBA9876543210` (KCV `08D7B4`).
 
-## Algorithm: align AES and 3DES worlds
+### 1. Derive two keys from the KBPK
 
-Payment is mid-transition: 3DES persists; AES expands. TR-31 helps because algorithm type is explicit—if your header says AES and your payload is 3DES-ish, you want a hard failure at import, not silent nonsense.
+Version `B` never uses the KBPK directly. It derives an encryption key (KBEK) and a MAC key (KBMK) from it with TDES-CMAC over an 8-byte input:
 
-## Mode of use: not “AES mode” only
+| Input byte | Value | Meaning |
+|---|---|---|
+| 0 | `01`, then `02` | Counter: two CMAC outputs of 8 bytes make one 16-byte key |
+| 1 to 2 | `0000` or `0001` | `0000` for the encryption key, `0001` for the MAC key |
+| 3 | `00` | Separator |
+| 4 to 5 | `0000` | Algorithm: two-key TDES (`0001` for three-key) |
+| 6 to 7 | `0080` | Length of the derived key in bits |
 
-“Mode of use” in TR-31 includes broader operational semantics (exportability, derivation allowances—per standard definitions). Do not confuse this with block cipher modes like CBC unless your documentation explicitly maps them in your profile.
+```text
+KBEK = CMAC(KBPK, 0100000000000080) ‖ CMAC(KBPK, 0200000000000080) = 34ADB3718BA916F6A4EDF76EBA91175B
+KBMK = CMAC(KBPK, 0100010000000080) ‖ CMAC(KBPK, 0200010000000080) = 5E1DAFEC63A36C6A38EF3AA673758CE1
+```
 
-**Testing tip:** if your application assumes “this key can only MAC,” validate that the imported TR-31 header’s mode of use permits MAC at the HSM policy layer.
+### 2. Compute the MAC
 
-## KBPK and the wrapping key
+The MAC is a TDES-CMAC under the KBMK over the header **as ASCII** followed by the 24 clear bytes of key data:
 
-TR-31 blocks are typically encrypted under a **KBPK** (Key Block Protection Key). That means:
+```text
+CMAC(KBMK, "B0080P0TE00N0000" ‖ 0080F1D3C2B5A4978679685B4A3D2C1F0E101C2A6F3D9B47) = 08ECB8FA8C1EBD61
+```
 
-- Rotating KBPK re-wraps blocks
-- Mismatched KBPK → failed import or wrong key KCV
+The header is therefore authenticated but not encrypted, and the MAC covers the clear key, not the ciphertext.
 
-**Operational test:** simulate KBPK rotation with a small set of golden TR-31 files and confirm re-wrap produces verifiable KCVs.
+### 3. Encrypt the key data
 
-## Practical interoperability checklist
+The same 24 bytes are encrypted with TDES-CBC under the KBEK, using the MAC as the IV:
 
-1. **Standard revision** — Pin the TR-31 version.
-2. **Profile** — Confirm optional fields and MAC algorithms permitted.
-3. **KBPK type** — AES vs TDES KBPK compatibility with peers.
-4. **KCV method** — Align truncation and test patterns with partner docs.
-5. **Error reporting** — Ensure failures distinguish MAC failures from policy denials.
+```text
+TDES-CBC(KBEK, IV = 08ECB8FA8C1EBD61, 0080F1D3…9B47) = 503E2D0224A579324C2EAC4B272E6151010D71B71297B518
+```
 
-## Using ISO8583Studio for TR-31 workflows
+Header, ciphertext as hex and MAC as hex, concatenated, give the 80-character block at the top of this article.
 
-**ISO8583Studio** places TR-31 tooling next to vendor calculators and DEA hierarchy helpers, plus symmetric crypto and payment utilities—so you can validate a key block, then immediately test PIN block or MAC usage in a simulator-backed message flow.
+## What the binding buys you
 
-## Security note
+Change one header character in the block, the exportability flag from `N` to `E`:
 
-TR-31 improves clarity; it does not replace secure transport. Always combine key blocks with approved channels, access control, and audit requirements for your environment.
+```text
+B0080P0TE00E0000503E2D0224A579324C2EAC4B272E6151010D71B71297B51808ECB8FA8C1EBD61
+```
+
+The importer decrypts the key data with the MAC as IV, recomputes the CMAC over the header it received, and gets a different value from the `08ECB8FA8C1EBD61` at the end of the block. The import is rejected. The same happens if `P0` is changed to `D0`, or if the ciphertext of one block is spliced onto the header of another. Older formats that carried the usage outside the cryptogram had no such check, and a key could be put to a use its owner never intended.
+
+## Why an import fails
+
+| What the HSM reports | Usual cause |
+|---|---|
+| MAC or authentication failure | Wrong KBPK, a header altered in transit, or the block was truncated by a text channel |
+| Invalid length | The four length digits do not match the characters received; often a trailing newline or a block cut at a field limit |
+| Unsupported version | A `D` (AES) block sent to a system that only handles `B`, or a legacy `A` block sent to one that has it disabled |
+| Usage or mode not permitted | The block is valid, and the receiving HSM's policy does not allow that key type under that KBPK |
+| Import succeeds, KCV differs | The KCV was computed by a different method on each side; TDES keys use the first bytes of an encrypted zero block, and AES keys in key blocks commonly use a CMAC |
+
+The first row covers most cases. If two sides disagree about the KBPK, compare its KCV before anything else.
+
+## Versions in one paragraph
+
+`A` and `C` bind the header with key variants and a CBC-MAC and are being retired. `B` is the TDES method shown here. `D` is the AES equivalent: the KBPK is an AES key, the derived keys come from AES-CMAC, the MAC is 16 bytes (32 hex characters) and the data is padded to 16-byte blocks. A `D` block can carry a TDES key; a `B` block must not carry an AES key, because a key is never wrapped by a weaker one.
 
 ## Conclusion
 
-TR-31 turns key exchange into a typed, policy-aware operation—if you treat the header as part of the security boundary. **Download ISO8583Studio** from [https://iso8583.studio](https://iso8583.studio) for a free desktop toolkit that supports TR-31 and broader key-management testing across Thales, Futurex, Atalla, SafeNet, keyshare, and DEA workflows.
+A TR-31 key block is a 16-character policy statement, an encrypted key with its length and padding, and a MAC that ties them together. Read the header first: version, length, usage, algorithm, mode, exportability. To check a block someone has sent you, paste it into the [TR-31 key block tool](/tools/app/tr31-key-blocks) with the KBPK; with the test KBPK above, the block in this article unwraps to `F1D3C2B5A4978679685B4A3D2C1F0E10`.

@@ -3,6 +3,7 @@ title: "HSM Key Management: LMKs, GK, Import/Export, and Key Types Explained"
 description: "Understand LMK storage, key generation (GK), import/export, and key types in PayShield-style HSM workflows using ISO8583Studio’s HSM Simulator."
 date: "2025-05-01"
 tags: [LMK, key-management, TR-31, HSM]
+tools: [/simulator/hsm, thales-keys]
 category: "HSM Simulator"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

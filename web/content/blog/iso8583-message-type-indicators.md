@@ -1,50 +1,82 @@
 ---
 title: "ISO 8583 Message Type Indicators (MTI): Structure, Classes, and Common Values"
-description: "Understand ISO 8583 MTI digits: version, class, function, and origin—how to read MTIs and map them to request/response flows in real systems."
+description: "Decode the four ISO 8583 MTI digits, follow an 0800/0810 echo test and a reversal's DE 90 byte by byte, and look up every MTI with its reply."
 date: "2025-03-01"
-updated: "2026-12-14"
+updated: "2026-12-17"
 tags: [MTI, message type, ISO 8583, authorization, network management]
+tools: [bitmap-calculator]
 category: "ISO8583 Fundamentals"
 author: "Sourabh Kaushik"
-read_time: "5 min read"
+read_time: "7 min read"
 ---
 
-The **Message Type Indicator (MTI)** is the four-digit “header” that tells you what an **ISO 8583** message is trying to do—before you interpret amounts, merchant IDs, or EMV blobs. If the MTI is wrong for your state machine, everything downstream is nonsense: you might parse fields as if they were a request when they are actually a response, or treat a financial message like network management traffic.
+The **Message Type Indicator (MTI)** is the first four digits of every **ISO 8583** message. It says which conversation the message belongs to (authorization, financial, reversal, network management), whether it is a request, a response or an advice, and who sent it. A parser reads it before anything else, because the MTI decides which fields are mandatory and which reply is legal.
 
-This guide explains how MTIs are structured in common ISO 8583 teaching models, what the digits typically represent, and how to connect MTI literacy to practical debugging—especially when paired with tools like **ISO8583Studio**, a **free desktop payment testing application** for **Windows**, **macOS**, and **Linux** ([https://iso8583.studio](https://iso8583.studio)).
+This guide decodes the four digits, walks through a network management exchange and a reversal byte by byte, and lists every MTI of the 1987 edition with its reply.
 
 ## What is an ISO 8583 0200 message?
 
 An ISO 8583 **0200** is a **financial transaction request**: the message an acquirer sends to an issuer to ask for a transaction to be approved and posted to the account in one step (a **0100** is the authorization-only request). Its four digits decompose as version `0` (ISO 8583:1987), message class `2` (financial transaction), message function `0` (request) and originator `0` (acquirer). The issuer answers with a **0210**, the financial transaction response, which carries the decision in Field 39. The request/response pair is therefore `0200 → 0210`.
 
-Related MTIs in the same family: `0220` financial advice, `0221` advice repeat, `0230` advice response, `0400` reversal request, `0410` reversal response, `0800` network management request (sign-on, sign-off, echo test) and `0810` its response. Networks restrict which MTIs they accept and add their own, but the `0200/0210` pairing comes from the ISO 8583:1987 base standard. In ISO8583Studio you can send a 0200 to a local host simulator and script the 0210 that comes back.
+Related MTIs in the same family: `0220` financial advice, `0221` advice repeat, `0230` advice response, `0400` reversal request, `0410` reversal response, `0800` network management request (sign-on, sign-off, echo test) and `0810` its response. Networks restrict which MTIs they accept and add their own, but the `0200/0210` pairing comes from the ISO 8583:1987 base standard.
 
-## The MTI’s job in one sentence
+## The four digits: version, class, function, origin
 
-The MTI classifies the message so both endpoints agree on **which fields are expected**, **which state transitions are legal**, and **how responses correlate** to requests.
+1. **Version**: `0` = ISO 8583:1987, `1` = ISO 8583:1993, `2` = ISO 8583:2003. Almost all card networks still use `0`.
+2. **Message class**: `1` authorization, `2` financial, `3` file action, `4` reversal / chargeback, `5` reconciliation, `6` administrative, `7` fee collection, `8` network management.
+3. **Message function**: `0` request, `1` request response, `2` advice, `3` advice response, `4` notification, `5` notification acknowledgement.
+4. **Originator**: `0` acquirer, `1` acquirer repeat, `2` issuer, `3` issuer repeat, `4` other, `5` other repeat.
 
-## The four-digit model: version, class, function, origin
+Reading `0421` with that table: 1987 edition, reversal class, advice, acquirer repeat. It is the acquirer sending a reversal advice again because the `0430` never arrived.
 
-Many references describe the MTI as four parts (one digit each):
+The reply to a request or an advice is the same MTI with the function digit raised by one and the repeat bit dropped: `0200` and `0201` are both answered by `0210`, `0420` and `0421` by `0430`.
 
-1. **Version** — `0` = ISO 8583:1987, `1` = ISO 8583:1993, `2` = ISO 8583:2003. Almost all card networks still use `0`.
-2. **Message class** — `1` authorization, `2` financial, `3` file action, `4` reversal / chargeback, `5` reconciliation, `6` administrative, `7` fee collection, `8` network management.
-3. **Message function** — `0` request, `1` request response, `2` advice, `3` advice response, `4` notification, `5` notification acknowledgement.
-4. **Originator** — `0` acquirer, `1` acquirer repeat, `2` issuer, `3` issuer repeat, `4` other, `5` other repeat.
+## A network management exchange, byte by byte
 
-### Why this matters in debugging
+The shortest real ISO 8583 conversation is the echo test a host sends to prove the link is alive. The dump below shows the message as text: MTI and fields in ASCII, the bitmap as hex characters.
 
-Teams often stare at Field 39 while the real inconsistency is earlier: **the MTI does not match the handler**. For example, treating an advice message like a normal authorization request can cause you to look for the wrong correlation identifiers or evaluate response rules incorrectly.
+```text
+0800822000000000000004000000000000001217093000000001301
+```
 
-## Requests vs responses: pairing logic
+| Offset | Characters | Element | Value and meaning |
+|---|---|---|---|
+| 0 | `0800` | MTI | 1987, network management, request, acquirer |
+| 4 | `8220000000000000` | Primary bitmap | Bits 1, 7 and 11: a secondary bitmap follows, DE 7 and DE 11 are present |
+| 20 | `0400000000000000` | Secondary bitmap (DE 1) | Bit 70 |
+| 36 | `1217093000` | DE 7, transmission date and time | 17 December, 09:30:00 UTC (`MMDDhhmmss`) |
+| 46 | `000001` | DE 11, STAN | System trace audit number 1 |
+| 52 | `301` | DE 70, network management information code | Echo test |
 
-ISO 8583 integrations usually require strict pairing between requests and responses. Practically, that means your software must track:
+The reply keeps DE 7, DE 11 and DE 70 and adds the response code:
 
-- The **MTI family** you sent
-- The expected **response MTI** pattern for your implementation
-- Correlation fields (such as **STAN**, date/time fields, retrieval reference, and network-specific tokens—exact requirements vary)
+```text
+081082200000020000000400000000000000121709300000000100301
+```
 
-If your pairing is wrong, “duplicate” or “late response” issues become indistinguishable from host bugs.
+| Offset | Characters | Element | Value and meaning |
+|---|---|---|---|
+| 0 | `0810` | MTI | Network management, request response |
+| 4 | `8220000002000000` | Primary bitmap | Bits 1, 7, 11 and now 39 (byte 5 = `02`) |
+| 20 | `0400000000000000` | Secondary bitmap | Bit 70 |
+| 36 | `1217093000` | DE 7 | Echoed from the request |
+| 46 | `000001` | DE 11 | Echoed from the request |
+| 52 | `00` | DE 39, response code | Approved: the link is up |
+| 54 | `301` | DE 70 | Echoed from the request |
+
+Two things in this pair are worth checking on any trace. The function digit moved from `0` to `1` and nothing else in the MTI changed. And the response is matched to its request on DE 7 and DE 11 together, not on the MTI: a host that sends two echo tests in the same second tells the replies apart by STAN.
+
+A sign-on is the same message with DE 70 = `001`; a sign-off carries `002`. The MTI stays `0800`, which is why a handler that routes on MTI alone cannot tell an echo from a sign-on and has to read DE 70 as well. The same holds on a binary link: there the bitmap is 16 raw bytes instead of 32 hex characters, and on a BCD link the MTI packs into the two bytes `08 00`.
+
+To check a bitmap like `8220000000000000 0400000000000000` without counting bits by hand, paste it into the [bitmap calculator](/tools/app/bitmap-calculator).
+
+## Pairing requests and responses
+
+A response is correlated to its request by the fields it echoes, and the MTI tells you which pairing to expect:
+
+- A **request** (`xx00`, `xx01`) waits for its response and times out if none arrives. After a timeout on a `0200` the acquirer does not know whether the issuer debited the account, so it sends a reversal.
+- An **advice** (`xx20`, `xx21`) reports something that has already happened. The receiver cannot decline it; the advice response only acknowledges receipt, and the sender repeats the advice until it gets one.
+- A **repeat** (`xx01`, `xx21`) carries the same STAN and local date and time as the original, so the receiver can recognise it as a duplicate and answer it once.
 
 ## Complete list of ISO 8583:1987 message type indicators
 
@@ -94,7 +126,7 @@ Every MTI the 1987 edition defines, in the `0xxx` version. Requests end in `0`, 
 
 ### The 1993 and 2003 equivalents
 
-The second digit keeps its meaning; the first becomes `1` (1993) or `2` (2003), and the fourth digit gains `4` for acquirer-originated and `5` for issuer-originated repeats. The ones that matter in practice:
+The second digit keeps its meaning and the first becomes `1` (1993) or `2` (2003). Origin digits `4` (other) and `5` (other, repeat) come into regular use here, which is why network management is `1804` rather than `1800` on many 1993 links. The ones that matter in practice:
 
 | MTI | Meaning | Reply |
 |---|---|---|
@@ -103,58 +135,43 @@ The second digit keeps its meaning; the first becomes `1` (1993) or `2` (2003), 
 | `1200` | Financial request | `1210` |
 | `1220` | Financial advice | `1230` |
 | `1240` | Financial notification (clearing; Mastercard IPM) | — |
-| `1304` | File action request, acquirer | `1314` |
+| `1304` | File action request, other originator | `1314` |
 | `1420` | Reversal advice | `1430` |
 | `1422` | Reversal advice, repeat | `1430` |
 | `1500` | Reconciliation request | `1510` |
 | `1604` | Administrative request | `1614` |
 | `1644` | Administrative notification (Mastercard IPM) | — |
-| `1804` | Network management request, acquirer | `1814` |
+| `1804` | Network management request, other originator | `1814` |
 | `1814` | Network management response | — |
 
 Networks layer their own rules on top: Mastercard uses `0100`/`0110` for authorization and `1240` for clearing, Visa restricts which classes a given endpoint may send, domestic switches often use `0200` for everything financial. Your implementation guide tells you which of these a given endpoint accepts; it does not redefine what the digits mean. The [complete list of ISO 8583 data elements](/blogs/iso8583-data-elements-complete-list) shows which fields each class usually carries.
 
-## MTI + bitmap together: the two-part headline
+## The MTI inside a reversal: DE 90
 
-Experienced engineers read traces in this order:
+A reversal has to say which message it undoes, and it does that by quoting the original MTI. DE 90, original data elements, is 42 digits:
 
-1. **MTI** → what conversation are we in?
-2. **Bitmap** → which fields are actually present?
-3. **Fields** → parse with the correct lengths and encoding
+```text
+020000012312170930150000012345600000000000
+```
 
-Skipping straight to Field 54 (amounts) is how people misinterpret variable-length boundaries.
+| Position | Digits | Sub-element | Value |
+|---|---|---|---|
+| 1 to 4 | `0200` | Original MTI | The financial request being reversed |
+| 5 to 10 | `000123` | Original STAN (DE 11) | Trace number of the original |
+| 11 to 20 | `1217093015` | Original transmission date and time (DE 7) | 17 December, 09:30:15 |
+| 21 to 31 | `00000123456` | Original acquiring institution (DE 32) | `123456`, right-justified and zero-filled |
+| 32 to 42 | `00000000000` | Original forwarding institution (DE 33) | None |
 
-### A quick sanity pattern for newcomers
+The `0400` that carries it has its own, new STAN and transmission time; only DE 90 points back. Its bitmap is `F238000108C08000 0000004000000000`: bit 1 for the secondary bitmap, and bit 90 as `40` in the fourth byte of the secondary. An issuer that cannot find a `0200` with that STAN, time and acquirer answers `0410` with response code `25`, unable to locate record.
 
-When you are handed a “random decline,” write down the **MTI**, the **bitmap hex**, and the **first three fields you believe are present** before you touch response codes. That single habit prevents hours of chasing issuer policy when the real issue is a parser mismatch or a duplicated header in your capture pipeline.
+## Reading order for a trace
 
-## Implementation reality: variants and custom mappings
+1. **MTI**: which conversation is this, and is it a request, a response or an advice?
+2. **Bitmap**: which fields are present?
+3. **Fields**: parsed in field-number order with the lengths your specification gives.
 
-ISO 8583 is a framework; processors extend it. You may encounter:
-
-- Additional transport headers
-- Proprietary fields inside DE62/DE63/DE127-style containers
-- Gateway wrappers that log “ISO-like” payloads with extra metadata
-
-Always ask: **Is this MTI from the raw ISO stream or from an internal API representation?**
-
-## Practical examples
-
-The flows below use the standard MTIs; your network's guide tells you which of them a given endpoint supports.
-
-- A message whose function digit indicates **request** should have a response whose function digit indicates **response** under your ruleset.
-- **Network management** messages may have very different field expectations than financial messages—your parser should route by MTI class before applying business validations.
-
-If you paste examples into notes, include the **full MTI** and the **hex bitmap**—half-context screenshots waste time.
-
-## How ISO8583Studio helps you practice MTI literacy
-
-ISO8583Studio is designed for payment developers who need **local**, **repeatable** inspection of ISO 8583 artifacts alongside simulators and calculators. When you are learning a new network’s dialect, a desktop workbench accelerates the loop: capture bytes → parse structure → validate assumptions → compare to host documentation.
-
-Download the latest release:
-
-[iso8583.studio/download](https://iso8583.studio/download)
+If the first four digits of a capture are not a valid MTI, the capture probably still has its transport header: a two-byte length prefix or a TPDU in front of the ISO 8583 payload. Strip that before decoding.
 
 ## Conclusion
 
-The **MTI** is the entry point to ISO 8583 understanding: it sets **intent**, **message family**, and **request/response posture** before you touch individual fields. Learn the digit model at a high level, then go deep on **your** network’s tables—because payments is a standards-plus-contracts domain. Pair MTI discipline with bitmap discipline, and use **ISO8583Studio** to keep parsing and simulation workflows on your machine, under your controls, while you integrate faster with fewer wrong turns.
+The MTI sets the message class, the function and the originator before any field is read, and it fixes which reply is legal. The digit model is the same on every network; which MTIs an endpoint accepts is in its implementation guide. The [host simulator](/simulator/host) answers a `0200` or an `0800` with a scripted reply, which is a quick way to see these pairings on a live link.

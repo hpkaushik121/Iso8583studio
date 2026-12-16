@@ -18,6 +18,9 @@ export interface BlogMeta {
   /** The number parsed out of `readTime`. */
   minutes: number;
   tags: string[];
+  /** The `tools:` front matter: ids of in-browser tools (pages/site/tools-app.data.ts)
+   *  or site paths starting with `/`. Checked at build time; [] when the post names none. */
+  tools: string[];
   /** `/images/blog/<slug>.jpg` — the post cover and the social card — or null
    *  when no image has been generated. */
   image: string | null;
@@ -42,10 +45,24 @@ export interface TocEntry {
   text: string;
 }
 
+/** A tool a post links to, as the "Try it now" box shows it. */
+export interface PostTool {
+  /** The front-matter entry: an app tool id, or a site path. */
+  id: string;
+  label: string;
+  blurb: string;
+  /** `/tools/app/<id>`, or the site path itself. */
+  href: string;
+}
+
 /** What a post's content module holds, and what the route resolves to. */
 export interface PostContent {
+  /** The whole body, or its first section when the post has tools and `tail` holds the rest. */
   html: string;
+  /** The body from the second h2 on; '' when the post is not split. */
+  tail: string;
   toc: TocEntry[];
+  tools: PostTool[];
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

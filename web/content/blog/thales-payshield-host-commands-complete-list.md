@@ -3,6 +3,7 @@ title: "Thales payShield Host Commands: Complete List of 41 Commands"
 description: "Every Thales payShield 10K host command the ISO8583Studio HSM simulator implements, with command and response codes, grouped by key management, PIN, MAC, data encryption, RSA and diagnostics, plus the error codes."
 date: "2026-12-14"
 tags: [payShield, Thales HSM, host commands, HSM simulator, reference]
+tools: [/simulator/hsm, thales-keys]
 category: "HSM Simulator"
 author: "Sourabh Kaushik"
 read_time: "6 min read"

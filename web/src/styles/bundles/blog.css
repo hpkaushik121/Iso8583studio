@@ -1230,6 +1230,104 @@
 .bp-prose.prose td:first-child { color: var(--text); }
 .bp-prose.prose tr:hover td { background: none; }
 
+/* ---- Try it now, author box --------------------------------------------- */
+
+/* The box sits between two halves of the prose (after the first section) and
+   again under the last one; both are outside .prose, so nothing there styles
+   its links. */
+.bp-try {
+    display: grid;
+    gap: 10px;
+    margin: 36px 0;
+    padding: 18px 20px 20px;
+    border: 1px solid rgba(38, 166, 154, .3);
+    border-radius: var(--r-lg);
+    background: rgba(38, 166, 154, .06);
+}
+
+.bp-try-k {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    color: var(--teal-hi);
+    font-family: var(--mono);
+    font-size: var(--fs-caption);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.bp-try-tool {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--bg);
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease);
+}
+
+.bp-try-tool:hover { border-color: rgba(106, 183, 255, .34); }
+.bp-try-name { color: var(--text); font-size: var(--fs-lg); font-weight: 500; letter-spacing: var(--ls-snug); }
+.bp-try-blurb { color: var(--muted); font-size: var(--fs-base); line-height: 1.6; text-wrap: pretty; }
+
+.bp-try-go {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 4px;
+    color: var(--blue-hi);
+    font-size: var(--fs-sm);
+}
+
+.bp-try-go .ui-icon { transition: transform .35s var(--ease-out); }
+.bp-try-tool:hover .bp-try-go .ui-icon { transform: translateX(3px); }
+
+.bp-author-box {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    margin-top: 40px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--bg);
+}
+
+.bp-avatar {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(106, 183, 255, .3);
+    border-radius: var(--r-pill);
+    background: rgba(30, 136, 229, .1);
+    color: var(--blue-hi);
+    font-family: var(--mono);
+    font-size: var(--fs-md);
+    letter-spacing: .04em;
+}
+
+.bp-author-text { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.bp-author-k { color: var(--faint); font-family: var(--mono); font-size: var(--fs-caption); }
+.bp-author-name { color: var(--text); font-size: var(--fs-lg); font-weight: 500; letter-spacing: var(--ls-snug); text-decoration: none; }
+.bp-author-name:hover { color: var(--blue-hi); }
+.bp-author-line { margin: 0; color: var(--muted); font-size: var(--fs-base); line-height: 1.7; text-wrap: pretty; }
+
+.bp-author-more {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 4px;
+    color: var(--blue-hi);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+}
+
+.bp-author-more:hover { color: var(--teal-hi); }
+.bp-author-box + .bp-tags { margin-top: 24px; }
+
 /* ---- Tags, series, related --------------------------------------------- */
 
 .bp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line2); }

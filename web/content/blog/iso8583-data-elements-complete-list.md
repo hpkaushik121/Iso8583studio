@@ -3,6 +3,7 @@ title: "ISO 8583 Data Elements: Complete List of Fields 1 to 128"
 description: "Every ISO 8583 field from DE 1 to DE 128 with its name, format (n, an, ans, b, LLVAR, LLLVAR), length and what it carries, next to the host simulator's default packing."
 date: "2026-12-14"
 tags: [ISO 8583, data elements, fields, bitmap, reference]
+tools: [bitmap-calculator]
 category: "ISO8583 Fundamentals"
 author: "Sourabh Kaushik"
 read_time: "3 min read"

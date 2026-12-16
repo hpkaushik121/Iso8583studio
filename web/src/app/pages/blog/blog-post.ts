@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject,
   signal, viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -17,8 +18,14 @@ const two = (n: number) => String(n).padStart(2, '0');
 
 /**
  * One article: header, cover, the rendered Markdown body beside a sticky
- * table of contents, then tags, the previous and next parts of the topic's
- * series, related posts and the closing call to action.
+ * table of contents, then the author box, tags, the previous and next parts
+ * of the topic's series, related posts and the closing call to action.
+ *
+ * A post whose front matter names `tools:` gets a "Try it now" box after its
+ * first section and again at the end of the body. The build splits the body
+ * in front of the second h2 for that (content `html` and `tail`). The box's
+ * links carry .hub-app-link, which is what core/analytics.ts reports as
+ * tool_launch_click; data-surface tells that event where the link sat.
  *
  * The body is HTML produced at build time by tools/build-blog-routes.mjs and
  * delivered by the route's resolver, so the heading and the whole article are
@@ -27,7 +34,7 @@ const two = (n: number) => String(n).padStart(2, '0');
  */
 @Component({
   selector: 'app-blog-post',
-  imports: [RouterLink, UiBadge, UiBreadcrumb, UiCtaPanel, UiIcon, UiReveal, UiWords, RelatedPosts],
+  imports: [NgTemplateOutlet, RouterLink, UiBadge, UiBreadcrumb, UiCtaPanel, UiIcon, UiReveal, UiWords, RelatedPosts],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'bp-page' },
   // The section funnel and the router hand-off, same as every site page. The
@@ -84,6 +91,21 @@ const two = (n: number) => String(n).padStart(2, '0');
         <div class="bp-layout" [class.bp-layout--solo]="!hasToc()">
           <article #article class="bp-article">
             <div class="prose bp-prose" data-sect="post_body" [innerHTML]="body()"></div>
+            @if (tail(); as rest) {
+              <ng-container [ngTemplateOutlet]="tryBox" />
+              <div class="prose bp-prose bp-prose--tail" [innerHTML]="rest"></div>
+            }
+            <ng-container [ngTemplateOutlet]="tryBox" />
+
+            <div class="bp-author-box">
+              <span class="bp-avatar" aria-hidden="true">{{ author.initials }}</span>
+              <div class="bp-author-text">
+                <span class="bp-author-k">Written by</span>
+                <a class="bp-author-name" [routerLink]="authorPath" rel="author">{{ p.author }}</a>
+                <p class="bp-author-line">Payments engineer and maintainer of ISO8583Studio. Background: a card-scheme launch in Angola, POS acceptance in Nigeria, and payShield and EMV certification work.</p>
+                <a class="bp-author-more" [routerLink]="authorPath">About the author<ui-icon name="arrow-right" [size]="13" /></a>
+              </div>
+            </div>
 
             <div class="bp-tags">
               @for (tag of p.tags; track tag) { <span class="bp-tag">{{ tag }}</span> }
@@ -131,13 +153,29 @@ const two = (n: number) => String(n).padStart(2, '0');
           <div class="bp-cta-in" uiReveal>
             <div class="ds-hold"><ui-badge tone="teal" icon="download-simple">Free and open source</ui-badge></div>
             <h2><ui-words text="Try ISO8583Studio Today" /></h2>
-            <p class="ds-hold" [style.--d]="320">Download the free desktop application for Windows, macOS, and Linux.</p>
+            <p class="ds-hold" [style.--d]="320">Run the calculators and decoders in your browser, or download the desktop application for the simulators.</p>
             <div class="cta-actions ds-hold" [style.--d]="440">
-              <a class="btn btn--primary btn--lg btn--glow" [href]="releases">Download Free<ui-icon name="arrow-up-right" [size]="16" /></a>
+              <a class="btn btn--primary btn--lg btn--glow" routerLink="/tools/app">Run in browser<ui-icon name="arrow-right" [size]="16" /></a>
+              <a class="btn btn--outline btn--lg" [href]="releases">Download<ui-icon name="download-simple" [size]="16" /></a>
             </div>
           </div>
         </ui-cta-panel>
       </div>
+
+      <ng-template #tryBox>
+        @if (tools().length) {
+          <aside class="bp-try" aria-label="Try it now">
+            <span class="bp-try-k"><ui-icon name="play" [size]="13" />Try it now</span>
+            @for (tool of tools(); track tool.id) {
+              <a class="bp-try-tool hub-app-link" [routerLink]="tool.href" [attr.data-tool]="tool.id" data-surface="blog_box">
+                <span class="bp-try-name">{{ tool.label }}</span>
+                <span class="bp-try-blurb">{{ tool.blurb }}</span>
+                <span class="bp-try-go">{{ tool.href.startsWith('/tools/app') ? 'Open in browser' : 'See how it works' }}<ui-icon name="arrow-right" [size]="13" /></span>
+              </a>
+            }
+          </aside>
+        }
+      </ng-template>
     }
   `,
 })
@@ -154,6 +192,7 @@ export class BlogPost {
   protected readonly releases = EXTERNAL.releases;
   /** The on-site author page; the byline used to leave for GitHub. */
   protected readonly authorPath = AUTHOR.path;
+  protected readonly author = AUTHOR;
 
   private readonly data = toSignal(this.route.data, { requireSync: true });
 
@@ -162,8 +201,11 @@ export class BlogPost {
   );
 
   private readonly content = computed<PostContent>(() =>
-    (this.data()['post'] as PostContent | undefined) ?? { html: '', toc: [] },
+    (this.data()['post'] as PostContent | undefined) ?? { html: '', tail: '', toc: [], tools: [] },
   );
+
+  /** The tools the post's front matter names, for the "Try it now" box. */
+  protected readonly tools = computed(() => this.content().tools ?? []);
 
   /**
    * The HTML is produced at build time by our own Markdown renderer, never by
@@ -171,6 +213,12 @@ export class BlogPost {
    * the sanitizer strips the heading ids that in-page anchors rely on.
    */
   protected readonly body = computed(() => this.sanitizer.bypassSecurityTrustHtml(this.content().html));
+
+  /** The body from the second h2 on, when the build split it around the first "Try it now" box. */
+  protected readonly tail = computed(() => {
+    const rest = this.content().tail;
+    return rest ? this.sanitizer.bypassSecurityTrustHtml(rest) : null;
+  });
 
   protected readonly toc = computed(() => this.content().toc);
   /** A single heading is not worth a rail. */

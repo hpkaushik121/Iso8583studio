@@ -3,6 +3,7 @@ title: "ISO 8583 Field Types and Formats: AN, N, B, Fixed vs LLVAR, and Parsing 
 description: "Master ISO 8583 data element types—alphanumeric, numeric, binary—and length conventions like LLVAR/LLLVAR so your parsers stay aligned with specs."
 date: "2025-03-05"
 tags: [ISO 8583, field format, LLVAR, BCD, parsing]
+tools: [bitmap-calculator, bcd-converter]
 category: "ISO8583 Fundamentals"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

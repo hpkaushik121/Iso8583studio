@@ -17,6 +17,22 @@ interface Area { icon: string; title: string; body: string; link: string; }
  *
  * The guide list is the live blog index, newest revision first, so the page
  * never shows a stale "latest".
+ *
+ * Everything in the Background section is either already stated elsewhere on
+ * the site (about page timeline, release facts) or one of the three generic
+ * experience phrases the owner approved for the blog author box. Nothing else
+ * may be added here without the owner supplying it:
+ *
+ * TODO(owner): years of experience in payments (a number, or a start year).
+ * TODO(owner): project details for the Angola card-scheme launch, the Nigeria
+ *              POS acceptance work and the payShield / EMV certification work
+ *              (role, year, what was delivered), in wording cleared for
+ *              publication. No client or employer names without permission.
+ * TODO(owner): a portrait for this page and the blog author box; both show
+ *              initials until one exists (public/images has no author photo).
+ * TODO(owner): any further profile URLs (personal Medium, X, Stack Overflow)
+ *              for `sameAs` in the Person JSON-LD (site-routes.ts, home graph
+ *              and tools/build-blog-routes.mjs carry GitHub and LinkedIn today).
  */
 @Component({
   selector: 'page-author',
@@ -54,7 +70,17 @@ interface Area { icon: string; title: string; body: string; link: string; }
         </div>
       </section>
 
-      <section lfSection id="writing" n="02" heading="Writing" [hold]="false">
+      <section lfSection id="background" n="02" heading="Background" [hold]="false">
+        <p class="lf-p ds-hold" [style.--d]="240">Payments engineer. The work behind the studio and its guides includes a card-scheme launch in Angola, POS acceptance in Nigeria, and payShield and EMV certification work.</p>
+        <ul class="lf-ul lf-ul--def ds-hold" [style.--d]="320">
+          <li><strong>Guides:</strong> {{ posts.length }} published since January 2025, across {{ topics }} topics. <a routerLink="/blogs">All guides</a>.</li>
+          <li><strong>ISO8583Studio:</strong> maintainer since the first public release, v1.0.0, in May 2025; written in Kotlin Multiplatform and released under the GNU AGPL v3. <a routerLink="/about">About the studio</a>.</li>
+          <li><strong>Company:</strong> AiCortext Solutions Pvt. Ltd., India, which publishes the studio and runs the <a routerLink="/emv-certification">EMV certification</a>, <a routerLink="/middleware">payment middleware</a> and <a routerLink="/kernel">kernel development</a> engagements.</li>
+          <li><strong>Code:</strong> the <a [href]="repo" rel="noopener">ISO8583Studio repository</a> on GitHub, where issues and pull requests are reviewed.</li>
+        </ul>
+      </section>
+
+      <section lfSection id="writing" n="03" heading="Writing" [hold]="false">
         <p class="lf-p ds-hold" [style.--d]="240">The most recently revised guides. Each post shows its published and updated dates, and the four reference posts were re-checked against the standards in October 2026.</p>
         <div class="lf-cards">
           @for (p of latest; track p.slug; let i = $index) {
@@ -68,7 +94,7 @@ interface Area { icon: string; title: string; body: string; link: string; }
         </div>
       </section>
 
-      <section lfSection id="elsewhere" n="03" heading="Elsewhere" [hold]="false">
+      <section lfSection id="elsewhere" n="04" heading="Elsewhere" [hold]="false">
         <div class="lf-cards">
           <lf-link-card class="ds-item" [style.--d]="260" icon="github-logo" eyebrow="GitHub" title="hpkaushik121"
                         body="The ISO8583Studio repository, issues and discussions. Pull requests are reviewed by the author." cta="Open GitHub" [href]="author.github" />
@@ -99,8 +125,9 @@ export class AuthorSourabhKaushikPage {
   ] as const;
   protected readonly toc: LfTocEntry[] = [
     { id: 'about', n: '01', label: 'About' },
-    { id: 'writing', n: '02', label: 'Writing' },
-    { id: 'elsewhere', n: '03', label: 'Elsewhere' },
+    { id: 'background', n: '02', label: 'Background' },
+    { id: 'writing', n: '03', label: 'Writing' },
+    { id: 'elsewhere', n: '04', label: 'Elsewhere' },
   ];
 
   protected readonly areas: Area[] = [

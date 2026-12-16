@@ -3,6 +3,7 @@ title: "What Is ISO8583Studio? A Free Desktop Toolkit for Payment Developers"
 description: "Discover ISO8583Studio: a free cross-platform app with 64 tools for ISO 8583, EMV, HSM, and payment crypto testing—built for developers."
 date: "2025-01-15"
 tags: [ISO8583Studio, payment testing, desktop tools, EMV, HSM]
+tools: [/tools/app]
 category: "Getting Started"
 author: "Sourabh Kaushik"
 read_time: "3 min read"

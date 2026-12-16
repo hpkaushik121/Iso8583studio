@@ -3,6 +3,7 @@ title: "RSA Key Generation and Testing: Sizes, Formats, and Sign/Verify Flows"
 description: "Generate and test RSA key pairs: key sizes, DER vs PEM, and signing workflows for payment and HSM integration with ISO8583Studio."
 date: "2025-06-18"
 tags: [RSA, public key, PEM, DER, payment testing]
+tools: [rsa-calculator, rsa-der-keys]
 category: "Cryptography"
 author: "Sourabh Kaushik"
 read_time: "3 min read"

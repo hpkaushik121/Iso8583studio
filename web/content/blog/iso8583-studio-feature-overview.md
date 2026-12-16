@@ -3,6 +3,7 @@ title: "ISO8583Studio Feature Overview: Simulators, EMV, Crypto, Keys, and Conve
 description: "Tour ISO8583Studio’s 64 tools: host/HSM/APDU simulators, EMV utilities, cryptography, key management, and payment converters."
 date: "2025-01-25"
 tags: [feature tour, EMV tools, HSM simulator, cryptography, payment utilities]
+tools: [/tools/app]
 category: "Getting Started"
 author: "Sourabh Kaushik"
 read_time: "4 min read"
