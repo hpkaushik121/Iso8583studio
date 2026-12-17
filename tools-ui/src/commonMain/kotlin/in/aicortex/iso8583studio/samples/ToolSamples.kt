@@ -64,6 +64,37 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  *   `v.expDate`, `v.serviceCode`, `v.atc`, `v.type`, plus `v.value`.
  * - `cmac`: `algorithm` (`3DES`, `AES`), `keyInput` and `dataInput` (`ASCII`, `Hexadecimal`), `key`,
  *   `data`, `aes96` (`true`, `false`).
+ * - `emv-4-2-crypto`: `tab` (0 UDK, 1 session key, 2 cryptogram, 3 ARPC, 4 utilities);
+ *   `udk.mdk`, `udk.pan`, `udk.panSeq`, `udk.option` (`Option A`, `Option B`), `udk.parity` (`Odd`, `None`);
+ *   `sk.masterKey`, `sk.atc`, `sk.parity`; `ac.sessionKey`, `ac.terminalData`, `ac.iccData`,
+ *   `ac.padding` (`Method 1 (00 00..)`, `Method 2 (80 00..)`); `arpc.sessionKey`, `arpc.cryptogram`,
+ *   `arpc.method` (`Method 1`, `Method 2`), `arpc.responseCode` (`00: Approved`, …, `Custom...`),
+ *   `arpc.customCode`, `arpc.csu`, `arpc.propData`; `util.key`.
+ * - `thales-keys`: `tab` (0 encrypt/decrypt, 1 lookup); `key`, `scheme` (`Z`, `U`, `T`, `X`, `Y` or the
+ *   full label), `lmkPair` (`14-15: E0E0010101010101F1F1010101010101`, the full label), `customLmk`,
+ *   `variant` (`0: 00` … `9: FA`); `lookup.key`, `lookup.checkKcv`, `lookup.kcv`,
+ *   `lookup.parity` (`Any`, `Odd`, `Even`), `lookup.scan`.
+ * - `iso-9797-1-mac`: `algorithm` (`Algorithm 1` … `Algorithm 6`), `cipher` (`DES`, `TDES`, `AES`),
+ *   `padding` (`Method 1` … `Method 3`), `k`, `kPrime`, `kDoublePrime`, `k2`, `k2Prime`, `k2DoublePrime`,
+ *   `data` (hex), `truncation` (hex characters).
+ * - `base64`: `tab` (0 encode, 1 decode); `inputType` (`ASCII`, `Hexadecimal`), `data`; `decode.data`.
+ * - `cavv-aav-decoder`: `value` (base64 or hex), `format` (`Detect from the control byte`,
+ *   `Visa CAVV (version 7 layout)`, `Mastercard SPA AAV`).
+ * - `thales-key-blocks`: `tab` (0 encode, 1 decode); encode: `version` (`0` 3DES, `1` AES), `kbpk`,
+ *   `plainKey`, `keyUsage`, `algorithm`, `modeOfUse`, `keyVersion`, `exportability`, `optBlocks`, `lmkId`
+ *   (header codes as typed, e.g. `21`, `A`, `B`); decode: `decode.desKbpk`, `decode.aesKbpk`, `decode.keyBlock`.
+ * - `thales-rsa`: `tab` (0 generate, 1 key block, 2 LMK variant); `gen.n`, `gen.e`, `gen.d`, `gen.p`, `gen.q`,
+ *   `gen.dP`, `gen.dQ`, `gen.qInv`, `gen.keyLength`; `kb.desKbpk`, `kb.aesKbpk`, `kb.publicHeader`,
+ *   `kb.privateHeader`, `kb.encryption` (`AES`, `DES`), `kb.inputFormat` (`PEM`, `Hexadecimal`),
+ *   `kb.publicKey`, `kb.privateKey` (PEM or DER hex); `lmk.lmk3435`, `lmk.lmk3637`, `lmk.authData`,
+ *   `lmk.encoding` (`Encoding 01: …`, `Encoding 02: …`), `lmk.publicKey`, `lmk.privateKey`.
+ * - `aes-calculator`: `type` (`AES-128`, `AES-192`, `AES-256`), `mode` (`ECB`, `CBC`, `CFB`, `OFB`, `CTR`,
+ *   `KCV`), `inputType` (`ASCII`, `Hexadecimal`), `padding` (`None`, `PKCS#7`, `ISO 9797-1 M2 (80 00..)`,
+ *   `Zeros`), `data`, `key`, `iv`.
+ * - `ansi-x9-9-x9-19-mac`: `algorithm` (`ANSI MAC X9.9 (Wholesale MAC)`, `ANSI MAC X9.19 (Retail MAC)`),
+ *   `k`, `kPrime`, `data` (hex), `truncation` (hex characters).
+ * - `hmac`: `hash` (`MD5`, `SHA-1`, `SHA-224`, `SHA-256`, `SHA-384`, `SHA-512`, `RIPEMD-160`),
+ *   `keyInput` and `dataInput` (`ASCII`, `Hexadecimal`), `key`, `data`.
  *
  * Every value here is test data: published test keys and card numbers from the test ranges.
  */
@@ -82,6 +113,20 @@ object ToolSamples {
     const val EMV_TLV = "9F2608A5091304C0517CF5" + "9F270180" + "9F100706010A03A0A800" + "9F3704DE6B9E5F" + "9F36020003" +
         "95058000048000" + "9A03261217" + "9C0100" + "9F0206000000001000" + "5F2A020356" + "82023900" + "9F1A020356" +
         "9F0306000000000000" + "9F3303E0F8C8" + "9F3403420300" + "8407A0000000031010"
+
+    /** EMV 4.2 chain from a test MDK and the Visa chip test card: each tab's input is the previous tab's output. */
+    private const val EMV42_UDK = "8A6DCE9DC429B00BCDEF8A29DF7FE346"
+    private const val EMV42_SK = "DF70AD02915B579EF42C76E92A5EBA08"
+
+    /** payShield 10K test LMKs and published examples (Host Command Examples v1.9, A0, M0 and CA). */
+    private const val THALES_AES_KB_LMK = "9B71333A13F9FAE72F9D0E2DAB4AD6784718012F9244033F3F26A2DE0C8AA11A"
+    private const val THALES_3DES_KB_LMK = "0123456789ABCDEF8080808080808080FEDCBA9876543210"
+
+    /** A 512-bit RSA key generated for this example (openssl genpkey), never used for anything else. */
+    private const val RSA_P = "F16F437E5FED120F3182BF1B564C56A0067A13B6C0F39E62283CB4A45D6A7C27"
+    private const val RSA_Q = "D0F07B8FF883378E8A06F16FA59B818CB13DAACBBF431388EC4FEF329F377D27"
+    private const val RSA_PUBLIC_DER = "305C300D06092A864886F70D0101010500034B003048024100C50D33AE315E82530F8FE654B25BBE3A66EADBD0C75EB18E889E4F5D189C647170336432502168C2CA6E424572FF37BDF4B55D7143DCFB2F9786A4421F38F4F10203010001"
+    private const val RSA_PRIVATE_DER = "3082013A020100024100C50D33AE315E82530F8FE654B25BBE3A66EADBD0C75EB18E889E4F5D189C647170336432502168C2CA6E424572FF37BDF4B55D7143DCFB2F9786A4421F38F4F1020301000102410095035EC9A3DBEC82138AA68BF6351AADDF964B949EB02565BC3ABB99933AF158E302E22748F050B51D860C0E0E71467BF6BB74ACEA979D608A0BB4B54FFB0D61022100F16F437E5FED120F3182BF1B564C56A0067A13B6C0F39E62283CB4A45D6A7C27022100D0F07B8FF883378E8A06F16FA59B818CB13DAACBBF431388EC4FEF329F377D270220121E1D5C806A53EE9BF289D0CD5B112D150F582760B7676D4A43B3F299A802050220371CE80AEEEB75D12479766013D7F4112F836BB4F8CB71B0B15CD8648AF8F10B022005948490A6E4431543029E719D5D23560C9E3E4F9280C5F9757F47A6848FB2A4"
 
     private fun tag(tag: String, value: String) = mapOf("tag" to tag, "value" to value)
 
@@ -133,6 +178,64 @@ object ToolSamples {
         "cmac" to mapOf(
             "algorithm" to "AES", "keyInput" to "Hexadecimal", "dataInput" to "Hexadecimal",
             "key" to "2B7E151628AED2A6ABF7158809CF4F3C", "data" to "6BC1BEE22E409F96E93D7E117393172A", "aes96" to "false",
+        ),
+        "emv-4-2-crypto" to mapOf(
+            "tab" to "2",
+            "udk.mdk" to "0123456789ABCDEFFEDCBA9876543210", "udk.pan" to "4761730000000011", "udk.panSeq" to "01", "udk.option" to "Option A", "udk.parity" to "Odd",
+            "sk.masterKey" to EMV42_UDK, "sk.atc" to "0001", "sk.parity" to "Odd",
+            "ac.sessionKey" to EMV42_SK, "ac.terminalData" to "000000010000000000000000084000000080000840250611001A2B3C4D", "ac.iccData" to "7C000001",
+            "ac.padding" to "Method 2 (80 00..)",
+            "arpc.sessionKey" to EMV42_SK, "arpc.cryptogram" to "FD7767AB7599EEDA", "arpc.method" to "Method 1", "arpc.responseCode" to "00: Approved",
+            "util.key" to EMV42_UDK,
+        ),
+        "thales-keys" to mapOf(
+            // The TPK of the payShield A0 example under test LMK 14-15 (published KCV DD60A7), and its clear value.
+            "tab" to "0", "key" to "F4395AE377FA12297721AB182E96C552", "scheme" to "U - double length (A6/5A)",
+            "lmkPair" to "14-15: E0E0010101010101F1F1010101010101", "variant" to "0: 00",
+            "lookup.key" to "3D2C7F70E02A294A040185E33E439D04", "lookup.checkKcv" to "true", "lookup.kcv" to "DD60A7", "lookup.parity" to "Odd", "lookup.scan" to "false",
+        ),
+        "iso-9797-1-mac" to mapOf(
+            // ISO/IEC 9797-1 Annex B: "Now is the time for all " under K and K'.
+            "algorithm" to "Algorithm 3", "cipher" to "DES", "padding" to "Method 1",
+            "k" to "0123456789ABCDEF", "kPrime" to "FEDCBA9876543210",
+            "data" to "4E6F77206973207468652074696D6520666F7220616C6C20", "truncation" to "16",
+        ),
+        "base64" to mapOf("tab" to "0", "inputType" to "ASCII", "data" to "foobar", "decode.data" to "Zm9vYmFy"),
+        "cavv-aav-decoder" to mapOf("value" to "jI3JBkkaQ1p8CBAAAAAABAAAAAA=", "format" to "Detect from the control byte"),
+        "thales-key-blocks" to mapOf(
+            // The AES DEK of the payShield M0 example, under the AES key block test LMK.
+            "tab" to "1",
+            "version" to "1", "kbpk" to THALES_AES_KB_LMK, "plainKey" to "183DDF9C1D3A3258A9A39C5E91E600B0",
+            "keyUsage" to "21", "algorithm" to "A", "modeOfUse" to "B", "keyVersion" to "00", "exportability" to "N", "optBlocks" to "00", "lmkId" to "02",
+            "decode.desKbpk" to THALES_3DES_KB_LMK, "decode.aesKbpk" to THALES_AES_KB_LMK,
+            "decode.keyBlock" to "S1009621AB00N00021E96DD97D8B0F388B525E93F522952F7A394F29D6E8C20D8F2775DF5654BDCAFCA96DD6F427AA8630",
+        ),
+        "thales-rsa" to mapOf(
+            "tab" to "0",
+            "gen.n" to "C50D33AE315E82530F8FE654B25BBE3A66EADBD0C75EB18E889E4F5D189C647170336432502168C2CA6E424572FF37BDF4B55D7143DCFB2F9786A4421F38F4F1",
+            "gen.e" to "010001",
+            "gen.d" to "048238E37FA7AF11F7100EB4403617B63EC7EEA62E9DE774AD603D221AC8414B4167AD512CE5E488DF66F68550B577DE4178EF0EE3A63472906570227AE1AA2D",
+            "gen.p" to RSA_P, "gen.q" to RSA_Q,
+            "gen.dP" to "121E1D5C806A53EE9BF289D0CD5B112D150F582760B7676D4A43B3F299A80205",
+            "gen.dQ" to "371CE80AEEEB75D12479766013D7F4112F836BB4F8CB71B0B15CD8648AF8F10B",
+            "gen.qInv" to "05948490A6E4431543029E719D5D23560C9E3E4F9280C5F9757F47A6848FB2A4",
+            "gen.keyLength" to "2048",
+            "kb.aesKbpk" to TR31_KBPK, "kb.encryption" to "AES", "kb.inputFormat" to "Hexadecimal",
+            "kb.publicKey" to RSA_PUBLIC_DER, "kb.privateKey" to RSA_PRIVATE_DER,
+        ),
+        "aes-calculator" to mapOf(
+            // FIPS-197 Appendix C.1 (AES-128); the IV is the SP 800-38A one, for CBC and the other modes.
+            "type" to "AES-128", "mode" to "ECB", "inputType" to "Hexadecimal", "padding" to "None",
+            "key" to "000102030405060708090A0B0C0D0E0F", "data" to "00112233445566778899AABBCCDDEEFF", "iv" to "000102030405060708090A0B0C0D0E0F",
+        ),
+        "ansi-x9-9-x9-19-mac" to mapOf(
+            // The FIPS 113 / X9.9 example: "7654321 Now is the time for " under 0123456789ABCDEF.
+            "algorithm" to "ANSI MAC X9.9 (Wholesale MAC)", "k" to "0123456789ABCDEF", "kPrime" to "FEDCBA9876543210",
+            "data" to "37363534333231204E6F77206973207468652074696D6520666F7220", "truncation" to "8",
+        ),
+        "hmac" to mapOf(
+            // RFC 4231 test case 2.
+            "hash" to "SHA-256", "keyInput" to "ASCII", "dataInput" to "ASCII", "key" to "Jefe", "data" to "what do ya want for nothing?",
         ),
     )
 

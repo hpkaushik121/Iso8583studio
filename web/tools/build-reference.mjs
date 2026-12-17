@@ -42,7 +42,13 @@ const NOTES = join(ROOT, 'content/reference/hsm-commands.json');
 const TAGS_JSON = join(ROOT, 'content/reference/emv-tags.json');
 const OUT_DIR = join(ROOT, 'src/app/content');
 
-/** The commands whose pages must carry hand-written notes. The rest get a page from structure alone. */
+/**
+ * The commands whose pages must carry hand-written notes. The rest get a page
+ * from structure alone, marked noindex and left out of the sitemap until their
+ * notes land (reference.data.ts, hsmCommandSeo). Append each batch here as its
+ * notes are added, so a later edit cannot drop them silently. Next batch:
+ * KQ, CW, BA, JG, JE, DA, EE, FK, M0, M2.
+ */
 const REQUIRED = ['NC', 'A0', 'A6', 'A8', 'CA', 'CI', 'G0', 'CY', 'M6', 'GK'];
 
 const die = (msg) => { console.error(`✖ build-reference: ${msg}`); process.exit(1); };

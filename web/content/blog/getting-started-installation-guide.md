@@ -6,6 +6,7 @@ tags: [installation, cross-platform, desktop app, ISO8583Studio, setup]
 category: "Getting Started"
 author: "Sourabh Kaushik"
 read_time: "5 min read"
+tools: [/tools/app]
 ---
 
 ISO8583Studio is a free, open-source (AGPL v3) desktop app for payment testing: host, HSM, HSM console, POS and APDU simulators plus calculators for EMV, cryptography and keys. This guide installs version **1.0.18** on Windows, macOS or Linux, verifies the download, and gets you to a first useful result. Everything below comes from the [download page](/download), which always offers the current installers.

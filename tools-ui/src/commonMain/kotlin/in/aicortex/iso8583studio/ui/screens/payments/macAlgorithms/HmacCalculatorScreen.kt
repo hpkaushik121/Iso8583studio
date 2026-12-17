@@ -1,5 +1,7 @@
 package `in`.aicortex.iso8583studio.ui.screens.payments.macAlgorithms
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolScreenSpec
@@ -158,14 +160,14 @@ private fun HMACGenerationCard() {
     val hashTypes = remember {
         listOf("MD5", "SHA-1", "SHA-224", "SHA-256", "SHA-384", "SHA-512", "RIPEMD-160") // Simplified list for real implementation
     }
-    var selectedHashType by remember { mutableStateOf("SHA-256") }
+    var selectedHashType by rememberToolChoice("hash", hashTypes, "SHA-256")
 
     val inputTypes = remember { listOf("ASCII", "Hexadecimal") }
-    var keyInputType by remember { mutableStateOf(inputTypes.first()) }
-    var dataInputType by remember { mutableStateOf(inputTypes.first()) }
+    var keyInputType by rememberToolChoice("keyInput", inputTypes)
+    var dataInputType by rememberToolChoice("dataInput", inputTypes)
 
-    var hmacKey by remember { mutableStateOf("") }
-    var data by remember { mutableStateOf("") }
+    var hmacKey by rememberToolField("key")
+    var data by rememberToolField("data")
 
     var isLoading by remember { mutableStateOf(false) }
 

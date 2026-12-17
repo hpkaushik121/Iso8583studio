@@ -159,7 +159,9 @@ private fun ToolHost(tool: WebTool, share: String?, onBack: () -> Unit) {
     val openedAt = remember(tool.id) { epochMillis() }
     DisposableEffect(tool.id) {
         Analytics.toolOpened(tool.id, tool.label, tool.category.name)
-        onDispose { Analytics.toolClosed(tool.id, (epochMillis() - openedAt) / 1000) }
+        WebBridge.activityStart(tool.id)
+        // tool_close carries active seconds, runs and the exit; see WebBridge.activityStart.
+        onDispose { WebBridge.activityClose(tool.id, (epochMillis() - openedAt) / 1000) }
     }
     val sample = ToolSamples.forTool(tool.id)
     // 0 is the form as the tool opened; each "Load example" moves on to a fresh one.

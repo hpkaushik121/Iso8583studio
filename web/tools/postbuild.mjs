@@ -148,6 +148,31 @@ if (missingCanonical.length) {
   throw new Error(`pages without a canonical: ${missingCanonical.map((p) => p.route).join(', ')}`);
 }
 
+/**
+ * Every sitemap URL must be served by its own file, and that file must name the
+ * URL as canonical. /tools/app once went out as tools/app/index.html on
+ * Cloudflare, so the sitemap's /tools/app answered with a 308 to /tools/app/,
+ * a page with no canonical of its own. The URL a page is listed under is its
+ * canonical, so the check is: canonical == SITE + route, and the file for that
+ * route is the one the host serves at the extensionless URL.
+ */
+const servedFile = (route) => route === '/'
+  ? join(DIST, 'index.html')
+  : CLOUDFLARE ? join(DIST, `${route.slice(1)}.html`) : join(DIST, route.slice(1), 'index.html');
+const canonicalMismatch = indexable.filter((p) => {
+  const want = p.route === '/' ? `${SITE}/` : `${SITE}${p.route}`;
+  const got = canonicalOf(p.html);
+  return got !== want && !(p.route === '/' && got === SITE);
+});
+if (canonicalMismatch.length) {
+  throw new Error(`canonical does not match the page's URL: ${canonicalMismatch
+    .map((p) => `${p.route} -> ${canonicalOf(p.html)}`).join(', ')}`);
+}
+const unserved = indexable.filter((p) => !existsSync(servedFile(p.route)));
+if (unserved.length) {
+  throw new Error(`sitemap URLs with no file at the extensionless path: ${unserved.map((p) => p.route).join(', ')}`);
+}
+
 const urls = indexable.map((p) => {
   const loc = canonicalOf(p.html);
   // Only a real content date is emitted. Blog posts carry datePublished, and
@@ -366,8 +391,23 @@ if (CLOUDFLARE) {
     if (routes.has(oldRoute)) throw new Error(`moved route is also a page: ${oldRoute}`);
     rules.push(`${oldRoute} ${newRoute} 301`, `${oldRoute}/ ${newRoute} 301`, `${oldRoute}.html ${newRoute} 301`);
   }
-  redirects = rules.length;
-  writeGenerated('_redirects', `# Moved routes, from tools/moved-routes.mjs.\n${rules.join('\n')}`);
+  // EMV tags and payShield commands are written in capitals almost everywhere
+  // outside this site (9F26, CA), but the pages live at lowercase URLs. One 301
+  // per page whose code has letters; mixed case (9F1a) is left out until Search
+  // Console shows it. Only the bare path: /9F26/ and /9F26.html are not forms
+  // anyone links to.
+  const caseRules = [];
+  for (const route of routes) {
+    const m = /^\/reference\/(emv-tags|payshield-commands)\/([^/]+)$/.exec(route);
+    if (!m || !/[a-z]/.test(m[2])) continue;
+    const upper = `/reference/${m[1]}/${m[2].toUpperCase()}`;
+    if (routes.has(upper)) throw new Error(`uppercase reference URL is also a page: ${upper}`);
+    caseRules.push(`${upper} ${route} 301`);
+  }
+  redirects = rules.length + caseRules.length;
+  writeGenerated('_redirects',
+    `# Moved routes, from tools/moved-routes.mjs.\n${rules.join('\n')}\n\n` +
+    `# Uppercase EMV tag and payShield command URLs.\n${caseRules.join('\n')}`);
 
   // The project's own *.pages.dev address serves the same pages as the custom
   // domain. The canonical tags already point at iso8583.studio; this keeps the

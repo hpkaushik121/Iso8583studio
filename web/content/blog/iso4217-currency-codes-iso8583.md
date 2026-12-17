@@ -6,6 +6,7 @@ tags: [ISO 4217, currency code, field 49, DE 49, minor units, reference]
 category: "ISO8583 Fundamentals"
 author: "Sourabh Kaushik"
 read_time: "7 min read"
+tools: [emv-tag-dictionary]
 ---
 
 An **ISO 4217 currency code** identifies a currency two ways: a three-letter alphabetic code (`USD`, `EUR`, `INR`) and a three-digit numeric code (`840`, `978`, `356`), plus a **minor unit** exponent that says how many decimal places the currency has. ISO 8583 carries the numeric form: data element 49 is the transaction currency, DE 50 the settlement currency, DE 51 the cardholder billing currency, and the amounts in DE 4, 5 and 6 are written in minor units with no decimal point, so the exponent is what turns `000000012345` into 123.45 or 12345. This list has the 154 active national currencies plus the special codes, sorted by alphabetic code and checked against the ISO 4217 amendment list published 2026-09-17 (the Caribbean guilder XCG has replaced ANG, and Bulgaria's lev is gone since the euro).

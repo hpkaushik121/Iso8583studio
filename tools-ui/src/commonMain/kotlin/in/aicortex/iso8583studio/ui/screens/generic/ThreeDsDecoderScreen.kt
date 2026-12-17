@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ai.cortex.core.ValidationResult
 import ai.cortex.core.ValidationState
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 import io.cryptocalc.tools.ThreeDsValues
 
@@ -24,8 +26,8 @@ fun ThreeDsDecoderScreen(onBack: () -> Unit) {
 @Composable
 private fun ThreeDsCard() {
     val modes = listOf("Detect from the control byte", "Visa CAVV (version 7 layout)", "Mastercard SPA AAV")
-    var mode by remember { mutableStateOf(modes[0]) }
-    var value by remember { mutableStateOf("jI3JBkkaQ1p8CBAAAAAABAAAAAA=") }
+    var mode by rememberToolChoice("format", modes)
+    var value by rememberToolField("value", "jI3JBkkaQ1p8CBAAAAAABAAAAAA=")
     var result by remember { mutableStateOf("") }
     var showInfo by remember { mutableStateOf(false) }
 

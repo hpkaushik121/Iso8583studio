@@ -1,5 +1,7 @@
 package `in`.aicortex.iso8583studio.ui.screens.payments.macAlgorithms
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolScreenSpec
@@ -198,21 +200,21 @@ private fun MacGenerationCard() {
     // --- State Management ---
     val macAlgorithms = remember { (1..6).map { "Algorithm $it" } }
     val ciphers = remember { listOf("DES", "TDES", "AES") }
-    var selectedCipher by remember { mutableStateOf(ciphers.first()) }
-    var selectedAlgorithm by remember { mutableStateOf(macAlgorithms.first()) }
+    var selectedCipher by rememberToolChoice("cipher", ciphers)
+    var selectedAlgorithm by rememberToolChoice("algorithm", macAlgorithms)
     val selectedAlgoNumber = remember(selectedAlgorithm) { selectedAlgorithm.substringAfter(" ").toInt() }
 
     val paddingMethods = remember { (1..3).map { "Method $it" } }
-    var selectedPadding by remember { mutableStateOf(paddingMethods.first()) }
+    var selectedPadding by rememberToolChoice("padding", paddingMethods)
 
-    var keyK1 by remember { mutableStateOf("") }
-    var keyK1Prime by remember { mutableStateOf("") }
-    var key2K by remember { mutableStateOf("") }
-    var key2K1 by remember { mutableStateOf("") }
-    var key2K1Prime by remember { mutableStateOf("") }
-    var key2K2Prime by remember { mutableStateOf("") }
-    var data by remember { mutableStateOf("") }
-    var truncation by remember { mutableStateOf("8") }
+    var keyK1 by rememberToolField("k")
+    var keyK1Prime by rememberToolField("kPrime")
+    var key2K by rememberToolField("kDoublePrime")
+    var key2K1 by rememberToolField("k2")
+    var key2K1Prime by rememberToolField("k2Prime")
+    var key2K2Prime by rememberToolField("k2DoublePrime")
+    var data by rememberToolField("data")
+    var truncation by rememberToolField("truncation", "8")
 
     var isLoading by remember { mutableStateOf(false) }
 

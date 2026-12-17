@@ -2,15 +2,32 @@ package `in`.aicortex.iso8583studio.samples
 
 import ai.cortex.core.EMVTagParser
 import ai.cortex.core.IsoUtil
+import ai.cortex.core.types.CipherMode
 import ai.cortex.core.types.CryptogramType
 import ai.cortex.core.types.OperationType
 import ai.cortex.core.types.PaddingMethods
 import `in`.aicortex.iso8583studio.tools.ToolCatalog
+import `in`.aicortex.iso8583studio.ui.screens.generic.Base64ConversionService
 import `in`.aicortex.iso8583studio.ui.screens.generic.PinBlockService
+import `in`.aicortex.iso8583studio.ui.screens.keys.keyBlocks.ThalesKbCryptoService
 import `in`.aicortex.iso8583studio.ui.screens.payments.dukpt.DUKPTAESService
+import `in`.aicortex.iso8583studio.ui.screens.payments.macAlgorithms.ANSIMACService
 import `in`.aicortex.iso8583studio.ui.screens.payments.macAlgorithms.CMACService
+import `in`.aicortex.iso8583studio.ui.screens.payments.macAlgorithms.HMACService
+import `in`.aicortex.iso8583studio.ui.screens.payments.macAlgorithms.ISO9797Service
 import `in`.aicortex.iso8583studio.ui.screens.tr31keyblock.Tr31CryptoService
+import io.cryptocalc.asn1.Pkcs
+import io.cryptocalc.asn1.PublicKeyInfo
 import io.cryptocalc.card.CardVerification
+import io.cryptocalc.crypto.engines.encryption.AesCalculatorEngine
+import io.cryptocalc.crypto.primitives.Mac
+import io.cryptocalc.emv.EmvAc
+import io.cryptocalc.emv.EmvKeys
+import io.cryptocalc.hsm.ThalesLmk
+import io.cryptocalc.hsm.Tr31KeyBlock
+import io.cryptocalc.math.BigInt
+import io.cryptocalc.rsa.Rsa
+import io.cryptocalc.tools.ThreeDsValues
 import io.cryptocalc.emv.calculators.acCalculator.AcCalculator
 import io.cryptocalc.emv.calculators.acCalculator.AcCalculatorInput
 import io.cryptocalc.tools.EmvBitFields
@@ -44,6 +61,12 @@ class ToolSamplesTest {
     @Test
     fun `the first ten tools have an example`() {
         listOf("bitmap-calculator", "emv-data-parser", "emv-tag-decoder", "emv-4-1-crypto", "pin-block-calculator", "dukpt-aes", "tr31-key-blocks", "cvv-calculator", "cmac", "tvr-decoder")
+            .forEach { sample(it) }
+    }
+
+    @Test
+    fun `the next ten tools have an example`() {
+        listOf("emv-4-2-crypto", "thales-keys", "iso-9797-1-mac", "base64", "cavv-aav-decoder", "thales-key-blocks", "thales-rsa", "aes-calculator", "ansi-x9-9-x9-19-mac", "hmac")
             .forEach { sample(it) }
     }
 
@@ -112,8 +135,8 @@ class ToolSamplesTest {
         assertNull(preset.initial(ToolShare.EXAMPLE_KEY))
         assertEquals("ISO-4", preset.initial("format"))
         // A tool without an example opens empty, or with exactly what a link carries.
-        assertFalse(ToolInputs.open("hmac").example)
-        assertEquals("00", ToolInputs.open("hmac", mapOf("key" to "00")).initial("key"))
+        assertFalse(ToolInputs.open("retail-mac").example)
+        assertEquals("00", ToolInputs.open("retail-mac", mapOf("key" to "00")).initial("key"))
     }
 
     @Test
@@ -253,5 +276,173 @@ class ToolSamplesTest {
     fun `CMAC example is RFC 4493 example 2`() {
         val s = sample("cmac")
         assertEquals("070A16B46B4D4144F79BDD9DD04A287C", CMACService.generateCmac(s.getValue("algorithm"), s.getValue("key"), s.getValue("keyInput"), s.getValue("data"), s.getValue("dataInput"), s.getValue("aes96").toBoolean()))
+    }
+
+    @Test
+    fun `EMV 4_2 example chains UDK, session key, ARQC and ARPC as openssl gives them`() {
+        val s = sample("emv-4-2-crypto")
+        assertEquals("2", s["tab"])
+        // Option A over PAN ‖ PSN, the common session key at ATC 0001, ISO 9797-1 algorithm 3 and ARPC method 1,
+        // each recomputed with openssl des-ede3 / des-cbc outside the app.
+        val udk = EmvKeys.deriveUdkOptionA(hex(s.getValue("udk.mdk")), s.getValue("udk.pan"), s.getValue("udk.panSeq"), s["udk.parity"] == "Odd")
+        assertEquals("8A6DCE9DC429B00BCDEF8A29DF7FE346", IsoUtil.bytesToHex(udk).uppercase())
+        assertEquals(s["sk.masterKey"], IsoUtil.bytesToHex(udk).uppercase())
+        val sk = EmvKeys.deriveCommonSessionKey(hex(s.getValue("sk.masterKey")), hex(s.getValue("sk.atc")), s["sk.parity"] == "Odd")
+        assertEquals("DF70AD02915B579EF42C76E92A5EBA08", IsoUtil.bytesToHex(sk).uppercase())
+        assertEquals(s["ac.sessionKey"], IsoUtil.bytesToHex(sk).uppercase())
+        // ATC in the ICC data matches the one the session key was derived for.
+        assertEquals(s["sk.atc"], s.getValue("ac.iccData").takeLast(4))
+        val ac = EmvAc.generateAc(hex(s.getValue("ac.sessionKey")), hex(s.getValue("ac.terminalData") + s.getValue("ac.iccData")), Mac.Padding.METHOD_2)
+        assertEquals("FD7767AB7599EEDA", IsoUtil.bytesToHex(ac).uppercase())
+        assertEquals(s["arpc.cryptogram"], IsoUtil.bytesToHex(ac).uppercase())
+        assertEquals("37C9C25967576125", IsoUtil.bytesToHex(EmvAc.generateAc(sk, hex(s.getValue("ac.terminalData") + s.getValue("ac.iccData")), Mac.Padding.METHOD_1)).uppercase())
+        val arpc = EmvAc.arpcMethod1(hex(s.getValue("arpc.sessionKey")), hex(s.getValue("arpc.cryptogram")), EmvAc.arcBytes(s.getValue("arpc.responseCode").substringBefore(":")))
+        assertEquals("11DF3EE984632345", IsoUtil.bytesToHex(arpc).uppercase())
+        assertEquals("0C3CB8", ThalesLmk.kcv(hex(s.getValue("util.key"))))
+    }
+
+    @Test
+    fun `Thales keys example deciphers the payShield A0 examples to their published check values`() {
+        val s = sample("thales-keys")
+        val lmk = hex(s.getValue("lmkPair").substringAfter(": "))
+        assertEquals(ThalesLmk.testLmk("14-15").toList(), lmk.toList())
+        val variant = s.getValue("variant").substringBefore(":").toInt()
+        val scheme = ThalesLmk.Scheme.of(s.getValue("scheme"))
+        assertEquals(ThalesLmk.Scheme.U, scheme)
+        // Host Command Examples 3.2: TPK UF4395AE… under LMK 14-15 variant 0, KCV DD60A7 (checked with openssl too).
+        val tpk = ThalesLmk.decryptUnderLmk(hex(s.getValue("key")), lmk, variant, scheme)
+        assertEquals("3D2C7F70E02A294A040185E33E439D04", IsoUtil.bytesToHex(tpk).uppercase())
+        assertEquals("DD60A7", ThalesLmk.kcv(tpk).take(6))
+        assertEquals(s["key"], IsoUtil.bytesToHex(ThalesLmk.encryptUnderLmk(tpk, lmk, variant, scheme)).uppercase())
+        // Host Command Examples 3.3: IKEY U4D374057… under LMK 14-15 variant 3, KCV 75CA90.
+        val ikey = ThalesLmk.decryptUnderLmk(hex("4D374057BB0CB56246B0417CE2319C81"), lmk, 3, ThalesLmk.Scheme.U)
+        assertEquals("75CA90", ThalesLmk.kcv(ikey).take(6))
+        // The lookup tab holds the clear TPK.
+        assertEquals(IsoUtil.bytesToHex(tpk).uppercase(), s["lookup.key"])
+        assertTrue(ThalesLmk.kcv(hex(s.getValue("lookup.key"))).startsWith(s.getValue("lookup.kcv")))
+        assertTrue(ThalesLmk.hasOddParity(tpk))
+    }
+
+    @Test
+    fun `ISO 9797-1 example is the Annex B MAC openssl gives`() {
+        val s = sample("iso-9797-1-mac")
+        val keys = mapOf("K" to s.getValue("k"), "K'" to s.getValue("kPrime"))
+        fun mac(algorithm: Int, padding: Int) = ISO9797Service.generateMac(algorithm, padding, s.getValue("cipher"), keys, s.getValue("data"), 16)
+        assertEquals("A1C72E74EA3FA9B6", ISO9797Service.generateMac(3, s.getValue("padding").substringAfter(" ").toInt(), s.getValue("cipher"), keys, s.getValue("data"), s.getValue("truncation").toInt()))
+        assertEquals("70A30640CC76DD8B", mac(1, 1))
+        assertEquals("10E1F0F108341B6D", mac(1, 2))
+        assertEquals("E9086230CA3BE796", mac(3, 2))
+    }
+
+    @Test
+    fun `Base64 example is the RFC 4648 test vector`() {
+        val s = sample("base64")
+        assertEquals("Zm9vYmFy", Base64ConversionService.encode(s.getValue("data"), s.getValue("inputType")))
+        assertEquals("666F6F626172", Base64ConversionService.decode(s.getValue("decode.data")))
+        // RFC 4648 section 10.
+        listOf("f" to "Zg==", "fo" to "Zm8=", "foo" to "Zm9v", "foob" to "Zm9vYg==", "fooba" to "Zm9vYmE=", "foobar" to "Zm9vYmFy")
+            .forEach { (plain, b64) -> assertEquals(b64, Base64ConversionService.encode(plain, "ASCII")) }
+        assertEquals("Zm9vYmFy", Base64ConversionService.encode("666F6F626172", "Hexadecimal"))
+    }
+
+    @Test
+    fun `CAVV example decodes as a Mastercard SPA AAV`() {
+        val s = sample("cavv-aav-decoder")
+        val v = s.getValue("value")
+        // python3 base64: 8C 8DC906491A435A7C 08 10 00 00000004 00000000
+        assertEquals("8C8DC906491A435A7C0810000000000400000000", IsoUtil.bytesToHex(ThreeDsValues.bytesOf(v)).uppercase())
+        assertTrue(ThreeDsValues.looksLikeMastercard(v))
+        val lines = ThreeDsValues.decodeMastercardAav(v).associateBy { it.name }
+        assertEquals("8C", lines.getValue("Control byte").value)
+        assertEquals("8DC906491A435A7C", lines.getValue("Merchant name hash").value)
+        assertEquals("4", lines.getValue("Transaction sequence number").value)
+        assertEquals("00000000", lines.getValue("MAC").value)
+    }
+
+    @Test
+    fun `Thales key block example unwraps the payShield M0 key and the CA key blocks`() {
+        val s = sample("thales-key-blocks")
+        assertEquals("1", s["tab"])
+        // Host Command Examples 3.29: the AES DEK under the AES key block test LMK. The MAC, the clear key and the
+        // M0 ciphertext it gives were all reproduced with openssl (CMAC-KDF, AES-CBC, AES-ECB).
+        val aes = ThalesKbCryptoService.decode(s.getValue("decode.aesKbpk"), s.getValue("decode.keyBlock"))
+        assertEquals("183DDF9C1D3A3258A9A39C5E91E600B0", aes.plainKeyHex)
+        assertTrue(aes.log.contains("MAC Verify:\t\tOK"), aes.log)
+        val message = "8D56A1282943E097423A6FA8A951BD127D94F16088FEE8DD1BFC506B22CCE4F022BDB3F63A2E6C531F29EFB59130274827CDCE094BD84295B68EE4227B610738"
+        assertEquals(
+            "82DA2F20A0121F58EA006E47AB6321BD09A592AC3C11032069E34C1011261F4128BD73CF3BDBE5C91515FF65928FB812380F58B722DA1149A464E77679CD60F0",
+            IsoUtil.bytesToHex(AesCalculatorEngine.encrypt(hex(message), hex(aes.plainKeyHex), CipherMode.ECB)).uppercase(),
+        )
+        // Host Command Examples 3.6: the TPK and ZPK under the 3DES key block test LMK (MACs 74032139 / EF702A70 checked with openssl).
+        assertEquals("0123456789ABCDEF", ThalesKbCryptoService.decode(s.getValue("decode.desKbpk"), "S0005671DN00N00026C2A641FEA15E950310D601D7E274B4C74032139").plainKeyHex)
+        assertEquals("FEDCBA9876543210", ThalesKbCryptoService.decode(s.getValue("decode.desKbpk"), "S0005672DN00N00022BA44D32EE85E5BCEF74AA3C376D8C18EF702A70").plainKeyHex)
+        // The Encode tab wraps the same key with the same header; the padding is random, so check the round trip.
+        val block = ThalesKbCryptoService.encode(
+            kbpkHex = s.getValue("kbpk"), plainKeyHex = s.getValue("plainKey"), versionId = s.getValue("version").toInt(),
+            keyUsage = s.getValue("keyUsage"), algorithm = s.getValue("algorithm"), modeOfUse = s.getValue("modeOfUse"),
+            keyVersion = s.getValue("keyVersion"), exportability = s.getValue("exportability"), numOptBlocks = s.getValue("optBlocks"), lmkId = s.getValue("lmkId"),
+        )
+        assertEquals(s.getValue("decode.keyBlock").take(17), block.take(17))
+        val again = ThalesKbCryptoService.decode(s.getValue("kbpk"), block)
+        assertEquals(s["plainKey"], again.plainKeyHex)
+        assertTrue(again.log.contains("MAC Verify:\t\tOK"))
+    }
+
+    @Test
+    fun `Thales RSA example derives the components openssl gives and wraps keys that unwrap`() {
+        val s = sample("thales-rsa")
+        val k = Rsa.fromPrimes(BigInt.fromHex(s.getValue("gen.p")), BigInt.fromHex(s.getValue("gen.q")), BigInt.fromHex(s.getValue("gen.e")))
+        fun h(v: com.ionspin.kotlin.bignum.integer.BigInteger?) = BigInt.toHexEven(assertNotNull(v)).uppercase()
+        // n, dP, dQ and qInv as openssl pkey -text prints them; d is e^-1 mod lcm(p-1, q-1) (python pow), where
+        // openssl stores the phi-based exponent 95035EC9…; both decrypt alike.
+        assertEquals(s["gen.n"], h(k.n))
+        assertEquals(s["gen.d"], h(k.d))
+        assertEquals(s["gen.dP"], h(k.dP))
+        assertEquals(s["gen.dQ"], h(k.dQ))
+        assertEquals(s["gen.qInv"], h(k.qInv))
+
+        val pub = Pkcs.parsePublicKey(s.getValue("kb.publicKey"))
+        assertTrue(pub is PublicKeyInfo.Rsa)
+        assertEquals(s["gen.n"], h(pub.key.n))
+        // openssl rsa -RSAPublicKey_out -outform DER
+        val pubDer = Pkcs.rsaPublicKeyDer(pub.key)
+        assertEquals("3048024100" + s.getValue("gen.n") + "0203010001", IsoUtil.bytesToHex(pubDer).uppercase())
+        val priv = Pkcs.parsePrivateKey(s.getValue("kb.privateKey"))
+        assertTrue(priv is Pkcs.PrivateKeyInfo.Rsa)
+        val privDer = Pkcs.rsaPrivateKeyDer(priv.key)
+        assertEquals(s["kb.privateKey"], IsoUtil.bytesToHex(privDer).uppercase())
+        val kbpk = hex(s.getValue("kb.aesKbpk"))
+        listOf(pubDer, privDer).forEach { der ->
+            val wrapped = Tr31KeyBlock.wrap(kbpk, "D0000S0TN00N0000", der, true).keyBlock
+            val u = Tr31KeyBlock.unwrap(kbpk, wrapped, true)
+            assertTrue(u.macValid)
+            assertEquals(der.toList(), u.key.toList())
+        }
+    }
+
+    @Test
+    fun `AES example is FIPS-197 appendix C_1`() {
+        val s = sample("aes-calculator")
+        assertEquals(listOf("AES-128", "ECB", "None"), listOf(s["type"], s["mode"], s["padding"]))
+        assertEquals("69C4E0D86A7B0430D8CDB78070B4C55A", IsoUtil.bytesToHex(AesCalculatorEngine.encrypt(hex(s.getValue("data")), hex(s.getValue("key")), CipherMode.ECB)).uppercase())
+        assertEquals(s["data"], IsoUtil.bytesToHex(AesCalculatorEngine.decrypt(hex("69C4E0D86A7B0430D8CDB78070B4C55A"), hex(s.getValue("key")), CipherMode.ECB)).uppercase())
+    }
+
+    @Test
+    fun `ANSI X9_9 example is the FIPS 113 MAC`() {
+        val s = sample("ansi-x9-9-x9-19-mac")
+        assertEquals("F1D30F68", ANSIMACService.generateMac(s.getValue("k"), s.getValue("kPrime"), s.getValue("data"), s.getValue("algorithm"), s.getValue("truncation").toInt()))
+        // X9.19 over the same data, K' for the final step; openssl des-cbc then des-ecb decrypt/encrypt.
+        assertEquals("AE4B45B1B527642F", ANSIMACService.generateMac(s.getValue("k"), s.getValue("kPrime"), s.getValue("data"), "ANSI MAC X9.19 (Retail MAC)", 16))
+    }
+
+    @Test
+    fun `HMAC example is RFC 4231 test case 2`() {
+        val s = sample("hmac")
+        fun mac(hash: String) = HMACService.generateHmac(hash, s.getValue("key"), s.getValue("keyInput"), s.getValue("data"), s.getValue("dataInput"))
+        assertEquals("5BDCC146BF60754E6A042426089575C75A003F089D2739839DEC58B964EC3843", mac(s.getValue("hash")))
+        assertEquals("A30E01098BC6DBBF45690F3A7E9E6D0F8BBEA2A39E6148008FD05E44", mac("SHA-224"))
+        assertEquals("AF45D2E376484031617F78D2B58A6B1B9C7EF464F5A01B47E42EC3736322445E8E2240CA5E69E2C78B3239ECFAB21649", mac("SHA-384"))
+        assertEquals("164B7A7BFCF819E2E395FBE73B56E0A387BD64222E831FD610270CD7EA2505549758BF75C05A994A6D034F65F8F0E6FDCAEAB1A34D4A6B4B636E070A38BCE737", mac("SHA-512"))
     }
 }

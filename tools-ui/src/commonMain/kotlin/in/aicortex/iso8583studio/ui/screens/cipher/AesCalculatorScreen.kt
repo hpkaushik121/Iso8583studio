@@ -1,5 +1,7 @@
 package `in`.aicortex.iso8583studio.ui.screens.cipher
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolScreenSpec
@@ -180,15 +182,15 @@ private fun AesCalculatorCard() {
     val aesTypes = remember { listOf("AES-128", "AES-192", "AES-256") }
     val modes = remember { listOf("ECB", "CBC", "CFB", "OFB", "CTR", "KCV") }
     val paddings = remember { listOf("None", "PKCS#7", "ISO 9797-1 M2 (80 00..)", "Zeros") }
-    var selectedPadding by remember { mutableStateOf(paddings.first()) }
+    var selectedPadding by rememberToolChoice("padding", paddings)
     val inputTypes = remember { listOf("ASCII", "Hexadecimal") }
 
-    var selectedAesType by remember { mutableStateOf(aesTypes.first()) }
-    var selectedMode by remember { mutableStateOf(modes.first()) }
-    var selectedInputType by remember { mutableStateOf(inputTypes.first()) }
-    var inputData by remember { mutableStateOf("") }
-    var key by remember { mutableStateOf("") }
-    var iv by remember { mutableStateOf("") }
+    var selectedAesType by rememberToolChoice("type", aesTypes)
+    var selectedMode by rememberToolChoice("mode", modes)
+    var selectedInputType by rememberToolChoice("inputType", inputTypes)
+    var inputData by rememberToolField("data")
+    var key by rememberToolField("key")
+    var iv by rememberToolField("iv")
 
     var isLoading by remember { mutableStateOf(false) }
 

@@ -344,6 +344,18 @@ if (CLOUDFLARE) {
   }
 }
 
+// Uppercase reference URLs (9F26, CA) 301 to the lowercase page.
+if (CLOUDFLARE) {
+  for (const route of routes) {
+    const m = /^\/reference\/(emv-tags|payshield-commands)\/([^/]+)$/.exec(route);
+    if (!m || !/[a-z]/.test(m[2])) continue;
+    const from = `/reference/${m[1]}/${m[2].toUpperCase()}`;
+    const rule = redirectFrom.get(from);
+    if (!rule) fail(`_redirects: no uppercase rule for ${route} (${from})`);
+    else if (rule.to !== route || rule.status !== 301) fail(`_redirects line ${rule.line}: ${from} should 301 to ${route}`);
+  }
+}
+
 // ---- 6. everything indexed today still resolves ----------------------------
 
 const LIVE_SITEMAP = join(ROOT, '..', 'docs', 'sitemap.xml');

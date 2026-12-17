@@ -2,6 +2,9 @@
 
 package `in`.aicortex.iso8583studio.ui.screens.generic
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+import `in`.aicortex.iso8583studio.samples.rememberToolTab
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolTab
@@ -143,8 +146,8 @@ enum class Base64Tabs(val title: String, val icon: ImageVector) {
 
 @Composable
 fun Base64EncoderDecoderScreen( onBack: () -> Unit) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
     val tabList = Base64Tabs.values().toList()
+    var selectedTabIndex by rememberToolTab(tabList.size)
     val selectedTab = tabList[selectedTabIndex]
 
     val body: @Composable () -> Unit = {
@@ -211,8 +214,8 @@ fun Base64EncoderDecoderScreen( onBack: () -> Unit) {
 @Composable
 private fun EncodeCard() {
     val inputTypes = remember { listOf("ASCII", "Hexadecimal") }
-    var selectedInputType by remember { mutableStateOf(inputTypes.first()) }
-    var data by remember { mutableStateOf("") }
+    var selectedInputType by rememberToolChoice("inputType", inputTypes)
+    var data by rememberToolField("data")
     var isLoading by remember { mutableStateOf(false) }
 
     val validation = Base64ValidationUtils.validate(data, selectedInputType)
@@ -257,7 +260,7 @@ private fun EncodeCard() {
 
 @Composable
 private fun DecodeCard() {
-    var data by remember { mutableStateOf("") }
+    var data by rememberToolField("decode.data")
     var isLoading by remember { mutableStateOf(false) }
 
     val validation = Base64ValidationUtils.validate(data, "Base64")

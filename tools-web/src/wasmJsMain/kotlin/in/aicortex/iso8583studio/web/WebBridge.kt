@@ -86,6 +86,34 @@ object WebBridge {
     fun postShareLinkCopy(toolId: String) = post("share_link_copy", mapOf("tool_id" to toolId))
 
     /**
+     * Time spent in a tool, counted as active seconds rather than wall time. The clock lives in
+     * `window.__iso8583Activity` (see [activityStartJs]): it runs once a second while this
+     * document is visible and something happened in the last 60 s, and pauses otherwise.
+     *
+     * One `tool_close` per tool open, whichever comes first:
+     *  - `switch_tool`: the tool view is disposed (another tool, the hub, a category);
+     *  - `page_hide`: the parent page reads the record on `pagehide` or when the tab is hidden
+     *    and sends it with a beacon, because a postMessage would not be delivered in time;
+     *  - `idle`: 30 minutes without input, sent from the clock itself.
+     * The record's `sent` flag is shared by all three, so none double-counts another.
+     */
+    fun activityStart(toolId: String) = activityStartJs(toolId)
+
+    /** A calculation ran in the open tool. */
+    fun activityRun() = activityRunJs()
+
+    /** The open tool's view went away: report its visit unless the page or the idle timer already did. */
+    fun activityClose(toolId: String, wallSeconds: Long) {
+        val snapshot = activityTakeJs(toolId)
+        if (snapshot.isEmpty()) return
+        val (active, runs) = snapshot.split('|').map { it.toLongOrNull() ?: 0L }.let { it[0] to it.getOrElse(1) { 0L } }
+        post(
+            "tool_close",
+            mapOf("tool_id" to toolId, "duration_seconds" to wallSeconds, "active_seconds" to active, "runs" to runs, "exit" to "switch_tool"),
+        )
+    }
+
+    /**
      * `{source:'iso8583-site', type:'navigate', tool, share?}` from the same-origin parent sets the
      * route; the hash change then flows through the app's normal router. A `share` payload rides
      * along as `?s=`; a message without one leaves the payload of the tool already open alone.
@@ -111,6 +139,40 @@ private fun writePrefJs(key: String, value: String): Unit = js("{ try { localSto
 
 private fun flagUnusedWheelJs(): Unit = js("{ window.__iso8583UnusedWheel = true; }")
 
+@Suppress("UNUSED_PARAMETER")
+private fun activityStartJs(toolId: String): Unit = js("""{
+  try {
+    var w = window, a = w.__iso8583Activity;
+    if (!a) {
+      a = w.__iso8583Activity = { tool: '', opened: 0, active: 0, runs: 0, sent: true, last: Date.now() };
+      var touch = function () { a.last = Date.now(); };
+      ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'focus'].forEach(function (t) {
+        w.addEventListener(t, touch, { capture: true, passive: true });
+      });
+      setInterval(function () {
+        if (a.sent || !a.tool) return;
+        var idle = Date.now() - a.last;
+        if (document.visibilityState === 'visible' && idle < 60000) a.active += 1;
+        if (idle >= 1800000) {
+          a.sent = true;
+          try {
+            if (w.parent && w.parent !== w) w.parent.postMessage({ source: 'iso8583-tools', type: 'tool_close', tool_id: a.tool,
+              duration_seconds: Math.round((Date.now() - a.opened) / 1000), active_seconds: a.active, runs: a.runs, exit: 'idle' }, w.location.origin);
+          } catch (e) {}
+        }
+      }, 1000);
+    }
+    a.tool = toolId; a.opened = Date.now(); a.active = 0; a.runs = 0; a.sent = false; a.last = Date.now();
+  } catch (e) {}
+}""")
+
+private fun activityRunJs(): Unit = js("{ try { var a = window.__iso8583Activity; if (a && !a.sent) a.runs += 1; } catch (e) {} }")
+
+/** "active|runs" for the tool's open visit, marking it sent; "" when it was already reported or is another tool's. */
+@Suppress("UNUSED_PARAMETER")
+private fun activityTakeJs(toolId: String): String =
+    js("(function(){ try { var a = window.__iso8583Activity; if (!a || a.sent || a.tool !== toolId) return ''; a.sent = true; return a.active + '|' + a.runs; } catch (e) { return ''; } })()")
+
 private fun isTopWindow(): Boolean = js("(function(){ try { return window.parent === window; } catch (e) { return true; } })()")
 
 /** 1 or 0 for a parent `{type:'fullscreen', on}` message, -1 when the event is not one. */
@@ -130,8 +192,10 @@ private fun navigateShareFrom(event: JsAny?): String =
 
 /** Forwards the shared screens' events to the parent page, which applies the site's consent rules. */
 object WebAnalyticsSink : AnalyticsSink {
-    override fun calculationRun(operation: String, success: Boolean, durationMs: Long) =
+    override fun calculationRun(operation: String, success: Boolean, durationMs: Long) {
+        WebBridge.activityRun()
         WebBridge.post("calculation_run", mapOf("operation" to operation, "success" to success, "duration_ms" to durationMs))
+    }
 
     override fun toolOpened(toolId: String, label: String, category: String) =
         WebBridge.post("tool_open", mapOf("tool_id" to toolId, "tool_name" to label, "tool_category" to category))

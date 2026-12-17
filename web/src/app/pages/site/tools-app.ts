@@ -418,6 +418,8 @@ export class ToolsAppPage {
   protected readonly frameSrc: SafeResourceUrl;
   /** Set once the app is up and has been told the page's hash; route reports before that are stale. */
   private synced = false;
+  /** Set once the page is going away, so a tool_close goes out even if the tab still reads as visible. */
+  private leaving = false;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -546,6 +548,32 @@ export class ToolsAppPage {
     };
     window.addEventListener('message', onMessage);
 
+    // Time in a tool. The frame keeps the open tool's visit in window.__iso8583Activity (active
+    // seconds, runs, and whether it was reported); when the tab is hidden or the page goes away
+    // nothing posted from the frame would arrive in time, so this page reads the record itself
+    // (same origin) and sends tool_close as a beacon. `sent` is shared with the frame, so the
+    // visit is reported once whichever side gets there first. Input on this page (scrolling the
+    // docs under the frame) keeps the clock running too.
+    type Activity = { tool: string; opened: number; active: number; runs: number; sent: boolean; last: number };
+    const activity = (): Activity | undefined => {
+      try { return (frame.contentWindow as unknown as { __iso8583Activity?: Activity } | null)?.__iso8583Activity; } catch { return undefined; }
+    };
+    const onExit = () => {
+      if (document.visibilityState === 'visible' && !this.leaving) return;
+      const a = activity();
+      if (!a || a.sent || !a.tool) return;
+      a.sent = true;
+      this.analytics.reportToolEvent('tool_close', {
+        tool_id: a.tool, duration_seconds: Math.round((Date.now() - a.opened) / 1000),
+        active_seconds: a.active, runs: a.runs, exit: 'page_hide', transport_type: 'beacon',
+      });
+    };
+    const onPageHide = () => { this.leaving = true; onExit(); };
+    const onInput = () => { const a = activity(); if (a) a.last = Date.now(); };
+    window.addEventListener('pagehide', onPageHide);
+    document.addEventListener('visibilitychange', onExit);
+    for (const t of ['scroll', 'pointerdown', 'keydown'] as const) window.addEventListener(t, onInput, { passive: true });
+
     // Browser back/forward on this page, and any in-page hash change (a site link to a tool
     // while this page is already open): push the new hash down into the frame.
     const onPop = () => pushHash();
@@ -568,6 +596,12 @@ export class ToolsAppPage {
     if (ro) ro.observe(band); else window.addEventListener('resize', fit);
 
     this.destroyRef.onDestroy(() => {
+      // Leaving /tools/app for another page of the site is a page exit too.
+      this.leaving = true;
+      onExit();
+      window.removeEventListener('pagehide', onPageHide);
+      document.removeEventListener('visibilitychange', onExit);
+      for (const t of ['scroll', 'pointerdown', 'keydown'] as const) window.removeEventListener(t, onInput);
       window.removeEventListener('message', onMessage);
       window.removeEventListener('popstate', onPop);
       window.removeEventListener('hashchange', onPop);

@@ -1,5 +1,8 @@
 package `in`.aicortex.iso8583studio.ui.screens.keys.keyBlocks
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+import `in`.aicortex.iso8583studio.samples.rememberToolTab
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolTab
@@ -100,7 +103,8 @@ private object ThalesKbLogManager {
 
 // ─── Thales Key Block Crypto Engine (standalone, no HSM required) ───
 
-private object ThalesKbCryptoService {
+/** Internal so the example test can run the same encode/decode as the screen. */
+internal object ThalesKbCryptoService {
 
     fun hexToBytes(hex: String): ByteArray =
         hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
@@ -484,8 +488,8 @@ private object ThalesKbCryptoService {
 
 @Composable
 fun ThalesKeyBlockScreen(onBack: () -> Unit) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
     val tabList = ThalesKeyBlockTabs.values().toList()
+    var selectedTabIndex by rememberToolTab(tabList.size)
     val selectedTab = tabList[selectedTabIndex]
 
     val body: @Composable () -> Unit = {
@@ -570,17 +574,18 @@ fun ThalesKeyBlockScreen(onBack: () -> Unit) {
 
 @Composable
 private fun EncodeTab() {
-    var versionId by remember { mutableStateOf(0) } // 0 = 3DES, 1 = AES
-    var kbpk by remember { mutableStateOf("") }
+    var versionKey by rememberToolChoice("version", listOf("0", "1"))
+    val versionId = versionKey.toInt() // 0 = 3DES, 1 = AES
+    var kbpk by rememberToolField("kbpk")
     var kcv by remember { mutableStateOf("") }
-    var plainKey by remember { mutableStateOf("") }
-    var keyUsage by remember { mutableStateOf("B0") }
-    var algorithm by remember { mutableStateOf("T") }
-    var modeOfUse by remember { mutableStateOf("N") }
-    var keyVersion by remember { mutableStateOf("00") }
-    var exportability by remember { mutableStateOf("E") }
-    var optKeyBlocks by remember { mutableStateOf("00") }
-    var lmkId by remember { mutableStateOf("00") }
+    var plainKey by rememberToolField("plainKey")
+    var keyUsage by rememberToolField("keyUsage", "B0")
+    var algorithm by rememberToolField("algorithm", "T")
+    var modeOfUse by rememberToolField("modeOfUse", "N")
+    var keyVersion by rememberToolField("keyVersion", "00")
+    var exportability by rememberToolField("exportability", "E")
+    var optKeyBlocks by rememberToolField("optBlocks", "00")
+    var lmkId by rememberToolField("lmkId", "00")
     var isLoading by remember { mutableStateOf(false) }
 
     LaunchedEffect(kbpk, versionId) {
@@ -602,8 +607,8 @@ private fun EncodeTab() {
         SectionCard {
             SectionLabel("Version")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                VersionChip("0 - 3DES KBPK", selected = versionId == 0) { versionId = 0 }
-                VersionChip("1 - AES KBPK", selected = versionId == 1) { versionId = 1 }
+                VersionChip("0 - 3DES KBPK", selected = versionId == 0) { versionKey = "0" }
+                VersionChip("1 - AES KBPK", selected = versionId == 1) { versionKey = "1" }
             }
         }
 
@@ -710,11 +715,11 @@ private fun EncodeTab() {
 @Composable
 private fun DecodeTab() {
     var kbpkType by remember { mutableStateOf(0) } // 0 = 3DES, 1 = AES
-    var desKbpk by remember { mutableStateOf("") }
+    var desKbpk by rememberToolField("decode.desKbpk")
     var desKcv by remember { mutableStateOf("") }
-    var aesKbpk by remember { mutableStateOf("") }
+    var aesKbpk by rememberToolField("decode.aesKbpk")
     var aesKcv by remember { mutableStateOf("") }
-    var keyBlock by remember { mutableStateOf("") }
+    var keyBlock by rememberToolField("decode.keyBlock")
     var isLoading by remember { mutableStateOf(false) }
 
     // Auto-detect version from key block and sync KBPK type

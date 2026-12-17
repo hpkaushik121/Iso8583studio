@@ -299,6 +299,10 @@ export function hsmCommandSeo(c: HsmCommand): PageSeo {
     path,
     ogType: 'article',
     author: AUTHOR.name,
+    // A command without hand-written production notes is a thin page: kept for
+    // readers and the index, but out of search indexes and (postbuild reads this
+    // tag) out of the sitemap and llms.txt until its notes land.
+    ...(c.notes?.production_notes?.trim() ? {} : { robots: 'noindex, follow' }),
     jsonLd: [
       article(`payShield ${c.code} command: ${what}`, description, path, ['Thales payShield 10K', 'Hardware security module', `${c.code} host command`]),
       crumbs([['Home', '/'], ['payShield command reference', PAYSHIELD_INDEX_PATH], [`${c.code} ${c.name}`, path]]),

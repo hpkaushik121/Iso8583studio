@@ -1,5 +1,8 @@
 package `in`.aicortex.iso8583studio.ui.screens.Emv.applicationCryptogram
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+import `in`.aicortex.iso8583studio.samples.rememberToolTab
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolTab
@@ -181,8 +184,8 @@ fun EmvCrypto4_2(
     
     onBack: () -> Unit
 ) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
     val tabList = Emv42CryptoTabs.values().toList()
+    var selectedTabIndex by rememberToolTab(tabList.size)
     val selectedTab = tabList[selectedTabIndex]
 
     val body: @Composable () -> Unit = {
@@ -269,9 +272,9 @@ private fun kcvOf(key: ByteArray): String = TdesCalculatorEngine.calculateKCV(ke
 
 @Composable
 private fun SessionKeysTab42() {
-    var masterKey by remember { mutableStateOf("0123456789ABCDEF0123456789ABCDEF") }
-    var atc by remember { mutableStateOf("0001") }
-    var parity by remember { mutableStateOf("Odd") }
+    var masterKey by rememberToolField("sk.masterKey", "0123456789ABCDEF0123456789ABCDEF")
+    var atc by rememberToolField("sk.atc", "0001")
+    var parity by rememberToolChoice("sk.parity", listOf("Odd", "None"))
     var showInfoDialog by remember { mutableStateOf(false) }
 
     if (showInfoDialog) {
@@ -309,11 +312,11 @@ private fun SessionKeysTab42() {
 
 @Composable
 private fun UdkDerivationTab42() {
-    var mdk by remember { mutableStateOf("0123456789ABCDEF0123456789ABCDEF") }
-    var pan by remember { mutableStateOf("43219876543210987") }
-    var panSeq by remember { mutableStateOf("00") }
-    var option by remember { mutableStateOf("Option A") }
-    var parity by remember { mutableStateOf("Odd") }
+    var mdk by rememberToolField("udk.mdk", "0123456789ABCDEF0123456789ABCDEF")
+    var pan by rememberToolField("udk.pan", "43219876543210987")
+    var panSeq by rememberToolField("udk.panSeq", "00")
+    var option by rememberToolChoice("udk.option", listOf("Option A", "Option B"))
+    var parity by rememberToolChoice("udk.parity", listOf("Odd", "None"))
 
     val isFormValid = listOf(Emv42ValidationUtils.validateHexString(mdk, 32), Emv42ValidationUtils.validatePAN(pan), Emv42ValidationUtils.validateNumericString(panSeq, 2)).all { it.state != ValidationState.ERROR }
 
@@ -346,11 +349,11 @@ private fun UdkDerivationTab42() {
 
 @Composable
 private fun CryptogramTab42() {
-    var sessionKey by remember { mutableStateOf("D920B6730B9267079220F8491F2FCD68") }
-    var terminalData by remember { mutableStateOf("000000010000000000000000084000000080000840250611001A2B3C4D") }
-    var iccData by remember { mutableStateOf("7C000001") }
-    var paddingMethod by remember { mutableStateOf("Method 2 (80 00..)") }
+    var sessionKey by rememberToolField("ac.sessionKey", "D920B6730B9267079220F8491F2FCD68")
+    var terminalData by rememberToolField("ac.terminalData", "000000010000000000000000084000000080000840250611001A2B3C4D")
+    var iccData by rememberToolField("ac.iccData", "7C000001")
     val paddings = listOf("Method 1 (00 00..)", "Method 2 (80 00..)")
+    var paddingMethod by rememberToolChoice("ac.padding", paddings, "Method 2 (80 00..)")
 
     val isFormValid = listOf(
         Emv42ValidationUtils.validateHexString(sessionKey, 32),
@@ -389,13 +392,14 @@ private fun ArpcTab42() {
     val standardResponseCodes = remember {
         listOf("00: Approved" to "00", "01: Refer to card issuer" to "01", "05: Do not honor" to "05", "51: Not sufficient funds" to "51", "Z1: Offline Approved" to "Z1", "Y1: Offline Approved" to "Y1", "Custom..." to "CUSTOM")
     }
-    var sessionKey by remember { mutableStateOf("D920B6730B9267079220F8491F2FCD68") }
-    var cryptogram by remember { mutableStateOf("FEDCBA9876543210") }
-    var arpcMethod by remember { mutableStateOf("Method 1") }
-    var selectedResponseCode by remember { mutableStateOf(standardResponseCodes.first()) }
-    var customResponseCode by remember { mutableStateOf("") }
-    var csuData by remember { mutableStateOf("00000000") }
-    var propAuthData by remember { mutableStateOf("") }
+    var sessionKey by rememberToolField("arpc.sessionKey", "D920B6730B9267079220F8491F2FCD68")
+    var cryptogram by rememberToolField("arpc.cryptogram", "FEDCBA9876543210")
+    var arpcMethod by rememberToolChoice("arpc.method", listOf("Method 1", "Method 2"))
+    var selectedResponseLabel by rememberToolChoice("arpc.responseCode", standardResponseCodes.map { it.first })
+    val selectedResponseCode = standardResponseCodes.first { it.first == selectedResponseLabel }
+    var customResponseCode by rememberToolField("arpc.customCode")
+    var csuData by rememberToolField("arpc.csu", "00000000")
+    var propAuthData by rememberToolField("arpc.propData")
 
     val responseCode = if (selectedResponseCode.second == "CUSTOM") customResponseCode else selectedResponseCode.second
 
@@ -415,7 +419,7 @@ private fun ArpcTab42() {
         Spacer(Modifier.height(4.dp))
         AnimatedVisibility(visible = arpcMethod == "Method 1") {
             Column {
-                ModernDropdownField(label = "Response Code (ARC)", value = selectedResponseCode.first, options = standardResponseCodes.map { it.first }, onSelectionChanged = { index -> selectedResponseCode = standardResponseCodes[index] })
+                ModernDropdownField(label = "Response Code (ARC)", value = selectedResponseCode.first, options = standardResponseCodes.map { it.first }, onSelectionChanged = { index -> selectedResponseLabel = standardResponseCodes[index].first })
                 AnimatedVisibility(visible = selectedResponseCode.second == "CUSTOM") {
                     EnhancedTextField(value = customResponseCode, onValueChange = { customResponseCode = it.uppercase() }, label = "Custom Response Code (2 chars or 4 hex)", validation = ValidationResult(ValidationState.VALID))
                 }
@@ -456,7 +460,7 @@ private fun ArpcTab42() {
 
 @Composable
 private fun UtilitiesTab42() {
-    var key by remember { mutableStateOf("0123456789ABCDEF0123456789ABCDEF") }
+    var key by rememberToolField("util.key", "0123456789ABCDEF0123456789ABCDEF")
     val isFormValid = Emv42ValidationUtils.validateHexString(key, 32).state != ValidationState.ERROR
 
     ModernCryptoCard(title = "Cryptographic Utilities", subtitle = "Key Check Value: 3DES over a zero block, first 3 bytes", icon = Icons.Default.Build) {

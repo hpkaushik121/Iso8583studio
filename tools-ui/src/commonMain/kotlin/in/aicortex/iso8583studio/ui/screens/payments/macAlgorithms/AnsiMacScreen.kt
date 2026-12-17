@@ -1,5 +1,7 @@
 package `in`.aicortex.iso8583studio.ui.screens.payments.macAlgorithms
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolScreenSpec
@@ -182,12 +184,12 @@ fun ANSIMACScreen(onBack: () -> Unit) {
 private fun ANSIMacGenerationCard() {
     // --- State Management ---
     val macAlgorithms = remember { listOf("ANSI MAC X9.9 (Wholesale MAC)", "ANSI MAC X9.19 (Retail MAC)") }
-    var selectedAlgorithm by remember { mutableStateOf(macAlgorithms.first()) }
+    var selectedAlgorithm by rememberToolChoice("algorithm", macAlgorithms)
 
-    var keyK by remember { mutableStateOf("") }
-    var keyKPrime by remember { mutableStateOf("") }
-    var data by remember { mutableStateOf("") }
-    var truncation by remember { mutableStateOf("8") }
+    var keyK by rememberToolField("k")
+    var keyKPrime by rememberToolField("kPrime")
+    var data by rememberToolField("data")
+    var truncation by rememberToolField("truncation", "8")
 
     var isLoading by remember { mutableStateOf(false) }
 

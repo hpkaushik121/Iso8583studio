@@ -6,6 +6,7 @@ tags: [MCC, merchant category code, ISO 18245, field 18, reference]
 category: "ISO8583 Fundamentals"
 author: "Sourabh Kaushik"
 read_time: "13 min read"
+tools: []
 ---
 
 A **merchant category code (MCC)** is the four-digit number, defined in ISO 18245 and assigned by the card schemes, that classifies what a merchant sells: `5411` is a grocery store, `5812` a restaurant, `6011` an ATM cash withdrawal, `4814` a telecom bill. In ISO 8583 it travels in data element 18 (merchant type), and issuers use it for everything from interchange rates and rewards to blocking categories such as gambling (`7995`) on a given card. This page lists all 981 codes in the current assignment, grouped by range, with the descriptions the schemes publish.

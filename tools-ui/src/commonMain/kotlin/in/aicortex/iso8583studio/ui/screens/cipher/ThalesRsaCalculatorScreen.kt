@@ -1,5 +1,9 @@
 package `in`.aicortex.iso8583studio.ui.screens.cipher
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+import `in`.aicortex.iso8583studio.samples.rememberToolTab
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolTab
@@ -146,8 +150,8 @@ private object ThalesRsaLogManager {
 
 @Composable
 fun ThalesRsaScreen( onBack: () -> Unit) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
     val tabList = ThalesRsaTabs.values().toList()
+    var selectedTabIndex by rememberToolTab(tabList.size)
     val selectedTab = tabList[selectedTabIndex]
 
     val body: @Composable () -> Unit = {
@@ -221,15 +225,15 @@ private fun rsaKeyFromText(text: String): RsaPrivateKey = when (val k = Pkcs.par
 
 @Composable
 private fun GenerateTab() {
-    var privateExp by remember { mutableStateOf("") }
-    var prime1 by remember { mutableStateOf("") }
-    var prime2 by remember { mutableStateOf("") }
-    var exponent1 by remember { mutableStateOf("") }
-    var exponent2 by remember { mutableStateOf("") }
-    var coefficient by remember { mutableStateOf("") }
-    var publicExp by remember { mutableStateOf("010001") }
-    var modulus by remember { mutableStateOf("") }
-    var keyLength by remember { mutableStateOf("2048") }
+    var privateExp by rememberToolField("gen.d")
+    var prime1 by rememberToolField("gen.p")
+    var prime2 by rememberToolField("gen.q")
+    var exponent1 by rememberToolField("gen.dP")
+    var exponent2 by rememberToolField("gen.dQ")
+    var coefficient by rememberToolField("gen.qInv")
+    var publicExp by rememberToolField("gen.e", "010001")
+    var modulus by rememberToolField("gen.n")
+    var keyLength by rememberToolField("gen.keyLength", "2048")
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     fun show(k: RsaPrivateKey) {
@@ -289,14 +293,14 @@ private fun GenerateTab() {
 
 @Composable
 private fun KeyBlockTab() {
-    var desKbpk by remember { mutableStateOf("") }
-    var aesKbpk by remember { mutableStateOf("") }
-    var publicKeyHeader by remember { mutableStateOf("D0000S0TN00N0000") }
-    var privateKeyHeader by remember { mutableStateOf("D0000S0TN00N0000") }
-    var preferredEncryption by remember { mutableStateOf("AES") }
-    var inputFormat by remember { mutableStateOf("Hexadecimal") }
-    var publicKey by remember { mutableStateOf("") }
-    var privateKey by remember { mutableStateOf("") }
+    var desKbpk by rememberToolField("kb.desKbpk")
+    var aesKbpk by rememberToolField("kb.aesKbpk")
+    var publicKeyHeader by rememberToolField("kb.publicHeader", "D0000S0TN00N0000")
+    var privateKeyHeader by rememberToolField("kb.privateHeader", "D0000S0TN00N0000")
+    var preferredEncryption by rememberToolChoice("kb.encryption", listOf("AES", "DES"))
+    var inputFormat by rememberToolChoice("kb.inputFormat", listOf("PEM", "Hexadecimal"), "Hexadecimal")
+    var publicKey by rememberToolField("kb.publicKey")
+    var privateKey by rememberToolField("kb.privateKey")
     ModernCryptoCard(title = "Thales Key Block", subtitle = "Wrap an RSA key into a TR-31 style key block under a KBPK (reference implementation)", icon = Icons.Default.ViewModule) {
         Column(modifier = Modifier.toolScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             EnhancedTextField(value = desKbpk, onValueChange = { desKbpk = it.uppercase() }, label = "DES KBPK (Hex)", validation = ThalesRsaValidationUtils.validateHex(desKbpk))
@@ -344,12 +348,12 @@ private fun LmkVariantTab() {
         "Encoding 01: ASN.1 INTEGER, unsigned representation",
         "Encoding 02: ASN.1 INTEGER, two's complement representation"
     ) }
-    var lmk3435 by remember { mutableStateOf("") }
-    var lmk3637 by remember { mutableStateOf("") }
-    var authData by remember { mutableStateOf("") }
-    var selectedModEncoding by remember { mutableStateOf(modulusEncodings.first()) }
-    var publicKey by remember { mutableStateOf("") }
-    var privateKey by remember { mutableStateOf("") }
+    var lmk3435 by rememberToolField("lmk.lmk3435")
+    var lmk3637 by rememberToolField("lmk.lmk3637")
+    var authData by rememberToolField("lmk.authData")
+    var selectedModEncoding by rememberToolChoice("lmk.encoding", modulusEncodings)
+    var publicKey by rememberToolField("lmk.publicKey")
+    var privateKey by rememberToolField("lmk.privateKey")
     ModernCryptoCard(title = "Thales LMK Variant", subtitle = "Private key under LMK 34-35, public key MAC under LMK 36-37 (payShield EI/EM semantics)", icon = Icons.Default.VpnKey) {
         Column(modifier = Modifier.toolScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             EnhancedTextField(value = lmk3435, onValueChange = { lmk3435 = it.uppercase() }, label = "LMK Pair 34-35 (Hex)", validation = ThalesRsaValidationUtils.validateHex(lmk3435))

@@ -358,6 +358,18 @@ export class AnalyticsService {
       if (typeof v === 'string') clean[k] = v.slice(0, 100);
       else if (typeof v === 'number' || typeof v === 'boolean') clean[k] = v;
     }
+    if (name === 'tool_close') {
+      // Time in a tool: whole seconds within a day, a sane run count, a known exit, and the
+      // beacon transport only (it is what lets the hit survive a closing tab).
+      const clamp = (v: unknown, max: number) => typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.round(v))) : undefined;
+      clean['duration_seconds'] = clamp(clean['duration_seconds'], 86_400);
+      clean['active_seconds'] = clamp(clean['active_seconds'], 86_400);
+      clean['runs'] = clamp(clean['runs'], 10_000);
+      if (!['switch_tool', 'page_hide', 'idle'].includes(clean['exit'] as string)) delete clean['exit'];
+      if (clean['transport_type'] !== 'beacon') delete clean['transport_type'];
+    } else {
+      delete clean['transport_type'];
+    }
     if (this.appTool) clean['app_tool'] = this.appTool;
     this.track(name, clean);
   }

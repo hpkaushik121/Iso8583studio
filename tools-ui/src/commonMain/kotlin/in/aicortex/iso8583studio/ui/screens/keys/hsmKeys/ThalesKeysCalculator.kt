@@ -1,5 +1,9 @@
 package `in`.aicortex.iso8583studio.ui.screens.thaleskeys
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+import `in`.aicortex.iso8583studio.samples.rememberToolFlag
+import `in`.aicortex.iso8583studio.samples.rememberToolTab
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolTab
@@ -123,8 +127,8 @@ private object ThalesLogManager {
 
 @Composable
 fun ThalesKeysScreen( onBack: () -> Unit) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
     val tabList = ThalesKeysTabs.values().toList()
+    var selectedTabIndex by rememberToolTab(tabList.size)
     val selectedTab = tabList[selectedTabIndex]
 
     val body: @Composable () -> Unit = {
@@ -200,11 +204,11 @@ private fun EncryptDecryptTab() {
     val variants = remember { (0..9).map { "$it: ${ThalesLmk.VARIANTS[it].toString(16).uppercase().padStart(2, '0')}" } }
     val schemes = remember { listOf("Z - single length (no scheme variant)", "U - double length (A6/5A)", "T - triple length (6A/DE/2B)", "X - double length (no scheme variant)", "Y - triple length (no scheme variant)") }
 
-    var key by remember { mutableStateOf("") }
-    var keyScheme by remember { mutableStateOf(schemes[1]) }
-    var customLmk by remember { mutableStateOf("") }
-    var selectedLmkPair by remember { mutableStateOf(lmkPairs.first()) }
-    var selectedVariant by remember { mutableStateOf(variants[0]) }
+    var key by rememberToolField("key")
+    var keyScheme by rememberToolChoice("scheme", schemes, schemes[1])
+    var customLmk by rememberToolField("customLmk")
+    var selectedLmkPair by rememberToolChoice("lmkPair", lmkPairs)
+    var selectedVariant by rememberToolChoice("variant", variants)
 
     val isFormValid = ThalesValidationUtils.validateHex(key, "Key").state == ValidationState.VALID
 
@@ -244,11 +248,11 @@ private fun EncryptDecryptTab() {
 private fun KeyLookupTab() {
     val parityOptions = remember { listOf("Any", "Odd", "Even") }
 
-    var key by remember { mutableStateOf("") }
-    var checkKcv by remember { mutableStateOf(true) }
-    var kcv by remember { mutableStateOf("") }
-    var parity by remember { mutableStateOf(parityOptions.first()) }
-    var scanLmks by remember { mutableStateOf(false) }
+    var key by rememberToolField("lookup.key")
+    var checkKcv by rememberToolFlag("lookup.checkKcv", true)
+    var kcv by rememberToolField("lookup.kcv")
+    var parity by rememberToolChoice("lookup.parity", parityOptions)
+    var scanLmks by rememberToolFlag("lookup.scan")
 
     val isFormValid = ThalesValidationUtils.validateHex(key, "Key").state == ValidationState.VALID
 
