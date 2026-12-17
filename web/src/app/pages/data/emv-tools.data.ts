@@ -84,6 +84,19 @@ const TOOLS: HubTool[] = [
   { id: 'apdu', stage: 3, icon: 'magnifying-glass', app: 'apdu-response-query', name: 'APDU Response Query', desc: 'What a status word means, including 63Cx retry counters and the EMV-specific cases.' },
   { id: 'tag-decoder', stage: 3, icon: 'binary', app: 'emv-tag-decoder', name: 'EMV Tag Decoder', desc: 'TVR, TSI, AIP, terminal capabilities, CVM list and results, TTQ and CTQ decoded bit by bit.' },
 ];
+/**
+ * The single-tag pages of the EMV Tag Decoder. They are hub tiles only: the guide documents them
+ * in the tag-decoder section, so they get no card (a card links to a section of its own id).
+ */
+const TAG_TILES: HubTool[] = [
+  { id: 'tvr', stage: 3, icon: 'binary', app: 'tvr-decoder', name: 'TVR Decoder', desc: 'Terminal Verification Results (tag 95): every bit of the five bytes, set bits first.' },
+  { id: 'tsi', stage: 3, icon: 'binary', app: 'tsi-decoder', name: 'TSI Decoder', desc: 'Transaction Status Information (tag 9B): which steps of the transaction the terminal performed.' },
+  { id: 'aip', stage: 3, icon: 'binary', app: 'aip-decoder', name: 'AIP Decoder', desc: 'Application Interchange Profile (tag 82): the authentication methods and checks the card supports.' },
+  { id: 'term-caps', stage: 3, icon: 'binary', app: 'terminal-capabilities-decoder', name: 'Terminal Capabilities Decoder', desc: 'Terminal capabilities (9F33) and additional terminal capabilities (9F40), bit by bit.' },
+  { id: 'cvm', stage: 3, icon: 'binary', app: 'cvm-list-decoder', name: 'CVM List Decoder', desc: 'The CVM list (8E) rule by rule, and the CVM results (9F34) the terminal reports.' },
+  { id: 'ttq', stage: 3, icon: 'binary', app: 'ttq-decoder', name: 'TTQ / CTQ Decoder', desc: 'Visa Terminal Transaction Qualifiers (9F66) and Card Transaction Qualifiers (9F6C).' },
+];
+const HUB_TOOLS: HubTool[] = [...TOOLS, ...TAG_TILES];
 const STAGES: HubStage[] = [['01', 'Offline authentication', 'SDA · DDA'], ['02', 'Cryptogram calculators', 'EMV 4.1 · 4.2 · M/Chip · VSDC'], ['03', 'After authorisation', 'Secure messaging · CAP · HCE'], ['04', 'Parsing & reference', 'ATR · TLV · tags · status words']];
 
 const SECTIONS: RawSection[] = [
@@ -174,21 +187,21 @@ const TAG_DECODER_SECTION: ToolGuideData['sections'][number] = {
 export const EMV_TOOLS_GUIDE: ToolGuideData = {
   slug: 'emv-tools',
   crumb: 'EMV Tools',
-  meta: `${TOOLS.length} tools · hex-driven`,
+  meta: `${HUB_TOOLS.length} tools · hex-driven`,
   title: 'EMV & Card Tools',
   lede: 'The EMV & Card Tools group — offline authentication verifiers (SDA, DDA), cryptogram calculators for EMV 4.1, EMV 4.2, M/Chip and VSDC, issuer-script secure messaging, CAP tokens and HCE contactless keys. Each tool is hex-driven, with annotated outputs and an audit log.',
   hub: {
     title: 'EMV & Card Tools',
     sub: 'Smart card, EMV and contactless payment tools',
-    tools: TOOLS,
+    tools: HUB_TOOLS,
     stages: STAGES,
     columns: 3,
     category: 1,
     search: 'Search EMV tools…',
-    badge: `${TOOLS.length} tools`,
+    badge: `${HUB_TOOLS.length} tools`,
     label: 'In the order an EMV transaction reaches them',
     note: 'Every intermediate value stays visible.',
-    aria: `The EMV & Card Tools hub: tool categories, the four stages and the ${TOOLS.length} tools documented on this page`,
+    aria: `The EMV & Card Tools hub: tool categories, the four stages and the ${HUB_TOOLS.length} tools documented on this page`,
   },
   panels: PANELS,
   panelBadge: 'EMV',

@@ -63,6 +63,25 @@ class PaymentKatTest {
         assertEquals("9308BEBC", EmvAc.arpcMethod2(sk2, arqc2, "00000000".hexToBytes()).toHexUpper())
     }
 
+    /**
+     * The worked transaction on the website's /end-to-end page (and web/public/scenarios/
+     * end-to-end-scenario.json): Option A, common session key at ATC 0001, ARQC over CDOL1 ‖ AIP ‖
+     * ATC ‖ CVR with method 2 padding, ARPC method 1 with ARC "00". Cross-checked with pycryptodome.
+     */
+    @Test
+    fun endToEndWalkthrough() {
+        val iccMk = EmvKeys.deriveUdkOptionA(mk, "4111111111111111", "01")
+        assertEquals("A768CE9E1551FDE3A45B4C7C3DE9DC52", iccMk.toHexUpper())
+        val sk = EmvKeys.deriveCommonSessionKey(iccMk, "0001".hexToBytes())
+        assertEquals("882FA5A6F8C9AAC6464EBF5DD63FCAD5", sk.toHexUpper())
+        val data = ("000000001000" + "000000000000" + "0840" + "0000048000" + "0840" + "261217" + "00" + "1A2B3C4D" +
+            "3900" + "0001" + "03A00000").hexToBytes()
+        assertEquals(37, data.size)
+        val arqc = EmvAc.generateAc(sk, data)
+        assertEquals("10EE8AF59DAE87C3", arqc.toHexUpper())
+        assertEquals("431FCE1A036342BB", EmvAc.arpcMethod1(sk, arqc, EmvAc.arcBytes("00")).toHexUpper())
+    }
+
     @Test
     fun mastercardCvc3() {
         val issuerKey = "01234567899876543210012345678998".hexToBytes()

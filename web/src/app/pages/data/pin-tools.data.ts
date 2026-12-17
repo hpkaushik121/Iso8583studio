@@ -102,6 +102,8 @@ const HUB: HubTool[] = [
   { id: 'as2805', stage: 4, icon: 'map-pin', name: 'AS2805 Calculator', desc: 'Australian payment standard' },
   { id: 'bitmap', stage: 4, icon: 'grid-four', app: 'bitmap-calculator', name: 'Bitmap Calculator', desc: 'ISO8583 bitmap utilities' },
   { id: 'pos-data', stage: 4, icon: 'grid-four', app: 'pos-data-decoder', name: 'POS Data Decoder', desc: 'ISO 8583 DE 22, Mastercard IPM DE 22 and CIS DE 61 decoded position by position' },
+  { id: 'mc-de22', stage: 4, icon: 'grid-four', app: 'mastercard-de22-decoder', name: 'Mastercard IPM DE 22 Decoder', desc: 'Mastercard IPM clearing DE 22: ten point-of-service subfields over twelve positions' },
+  { id: 'mc-de61', stage: 4, icon: 'grid-four', app: 'mastercard-de61-decoder', name: 'Mastercard DE 61 Decoder', desc: 'Mastercard CIS authorisation DE 61: the 26 positions of point-of-service data, one by one' },
   { id: 'parser', stage: 4, icon: 'brackets-curly', name: 'Message Parser', desc: 'ISO8583 message parser' },
 ];
 

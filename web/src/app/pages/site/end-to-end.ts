@@ -15,16 +15,39 @@ const seg = (t: string, c: number, ph = false): Seg => ({ t, c, ph });
  * RESPONSE, DE 55 is 113 bytes in the request and 16 in the response, and the
  * CDOL1 data is 29 bytes (1D). Change a field and they must be recomputed.
  *
- * The cryptograms (ARQC, ARPC) are placeholders on purpose: they depend on the
- * issuer master key loaded in the card profile.
+ * The cryptograms are computed, not typed, from the published test issuer
+ * master key below: EMV Option A gives the ICC master key (PAN, PSN 01), the
+ * EMV common session key at ATC 0001 the session key, ISO 9797-1 MAC
+ * algorithm 3 with padding method 2 over CDOL1 ‖ AIP ‖ ATC ‖ CVR the ARQC,
+ * and ARPC method 1 with ARC "00" the ARPC. Cross-checked with pycryptodome
+ * and with cryptocalc's EmvKeys/EmvAc (PaymentKatTest.endToEndWalkthrough).
+ * The same values are in public/scenarios/end-to-end-scenario.json.
  */
 const PAN = '4111111111111111';
 const PIN_BLOCK_TPK = '2A3D408A1977DDE9';
 const PIN_BLOCK_ZPK = '09955680A3423446';
+const IMK = '0123456789ABCDEFFEDCBA9876543210';
+const ICC_MK = 'A768CE9E1551FDE3A45B4C7C3DE9DC52';
+const SESSION_KEY = '882FA5A6F8C9AAC6464EBF5DD63FCAD5';
+/** CDOL1 data (29 bytes) ‖ AIP ‖ ATC ‖ CVR: the 37 bytes the ARQC is calculated over. */
+const ARQC_INPUT = '000000001000000000000000084000000480000840261217001A2B3C4D3900000103A00000';
+const ARQC = '10EE8AF59DAE87C3';
+const ARPC = '431FCE1A036342BB';
+const SCENARIO_FILE = '/scenarios/end-to-end-scenario.json';
+
+/** How each cryptographic value was produced: step, method, result. */
+const DERIVATION: readonly (readonly [string, string, string])[] = [
+  ['Issuer master key (AC)', 'Published test key', IMK],
+  ['ICC master key', 'EMV option A: Y is the rightmost 16 digits of PAN ‖ PSN, 1111111111111101; Y and its complement encrypted under the issuer master key; odd parity', ICC_MK],
+  ['Session key', 'EMV common session key: ATC 0001 ‖ F0 and ATC 0001 ‖ 0F, each padded with zeros, encrypted under the ICC master key. With odd parity applied it reads 892FA4A7F8C8ABC7464FBF5DD63ECBD5, the same DES key', SESSION_KEY],
+  ['ARQC input', 'CDOL1 data ‖ AIP 3900 ‖ ATC 0001 ‖ CVR 03A00000 (from tag 9F10), 37 bytes', ARQC_INPUT],
+  ['ARQC', 'ISO 9797-1 MAC algorithm 3, padding method 2, under the session key', ARQC],
+  ['ARPC', 'ARPC method 1: ARQC XOR ARC 3030 padded with zeros, encrypted under the session key', ARPC],
+];
 
 /** DE 55 of the 0200: tag, length, value, meaning. */
 const DE55_REQUEST: readonly (readonly [string, string, string, string])[] = [
-  ['9F26', '08', '<ARQC>', 'Application cryptogram from step 1'],
+  ['9F26', '08', ARQC, 'Application cryptogram from step 1'],
   ['9F27', '01', '80', 'Cryptogram information data: ARQC'],
   ['9F10', '07', '06010A03A00000', 'Issuer application data'],
   ['9F37', '04', '1A2B3C4D', 'Unpredictable number'],
@@ -82,7 +105,7 @@ const RESPONSE: readonly (readonly [string, string, string, string])[] = [
   ['41', 'Terminal ID', 'TERM0001', 'Echoed'],
   ['42', 'Merchant ID', 'MERCHANT0000001', 'Echoed'],
   ['49', 'Currency', '840', 'Echoed'],
-  ['55', 'ICC data', '016 910A<ARPC>3030 8A023030', 'LLLVAR: 16 bytes. Tag 91 is the ARPC and the response code; tag 8A is the response code "00"'],
+  ['55', 'ICC data', `016 910A${ARPC}3030 8A023030`, 'LLLVAR: 16 bytes. Tag 91 is the ARPC and the response code; tag 8A is the response code "00"'],
 ];
 
 /**
@@ -109,10 +132,14 @@ const RESPONSE: readonly (readonly [string, string, string, string])[] = [
             <tr><td>Transaction</td><td>Purchase of 10.00 USD on 17 December 2026 at 14:30:00, online PIN 1234</td></tr>
             <tr><td>Test TPK (clear)</td><td class="ref-mono">0123456789ABCDEFFEDCBA9876543210</td></tr>
             <tr><td>Test ZPK (clear)</td><td class="ref-mono">FEDCBA98765432100123456789ABCDEF</td></tr>
-            <tr><td>Cryptograms</td><td>Shown as <span class="ref-mono">&lt;ARQC&gt;</span> and <span class="ref-mono">&lt;ARPC&gt;</span>: 8 bytes each, whose value depends on the issuer master key in your card profile</td></tr>
+            <tr><td>Test issuer master key (AC)</td><td class="ref-mono">{{ imk }}</td></tr>
+            <tr><td>Cryptograms</td><td>Computed from that key for ATC 0001 and unpredictable number 1A2B3C4D: ARQC <span class="ref-mono">{{ arqc }}</span>, ARPC <span class="ref-mono">{{ arpc }}</span>. Step 04 shows how</td></tr>
           </tbody>
         </table></div>
         <p class="lf-p">The ISO 8583 messages are shown field by field in an ASCII layout with the bitmap and binary fields as hex. Your host's packager may encode the same fields differently (BCD lengths, a binary bitmap); the fields and the bitmap bits do not change.</p>
+        <div class="ref-actions">
+          <a class="btn btn--secondary" [href]="scenarioFile" download="end-to-end-scenario.json">Download the scenario (JSON)</a>
+        </div>
       </section>
 
       <section lfSection id="card" n="01" heading="The card generates the ARQC">
@@ -132,7 +159,7 @@ const RESPONSE: readonly (readonly [string, string, string, string])[] = [
         </div>
         <ul class="lf-ul">
           <li><code>80 12</code>: template 80, 18 bytes. <code>80</code> is the cryptogram information data (ARQC), <code>0001</code> the transaction counter.</li>
-          <li><code>&lt;ARQC&gt;</code>: the 8-byte application cryptogram, tag <a routerLink="/reference/emv-tags/9f26">9F26</a>. <code>06010A03A00000</code> is the issuer application data, tag <a routerLink="/reference/emv-tags/9f10">9F10</a>. <code>9000</code> is the status word.</li>
+          <li><code>{{ arqc }}</code>: the 8-byte application cryptogram (ARQC), tag <a routerLink="/reference/emv-tags/9f26">9F26</a>. <code>06010A03A00000</code> is the issuer application data, tag <a routerLink="/reference/emv-tags/9f10">9F10</a>. <code>9000</code> is the status word.</li>
         </ul>
         <div class="ref-actions">
           <a class="btn btn--primary" routerLink="/simulator/apdu">APDU simulator<ui-icon name="arrow-right" [size]="16" /></a>
@@ -193,8 +220,17 @@ const RESPONSE: readonly (readonly [string, string, string, string])[] = [
           <li><code>12</code> is the maximum PIN length, <code>01</code> the payShield code for ISO format 0 on both sides, <code>111111111111</code> the 12 rightmost PAN digits without the check digit.</li>
           <li><code>CB 00</code>: no error. <code>04</code> is the PIN length. With the clear test keys above, the translated block is <code>{{ pinZpk }}</code>.</li>
         </ul>
+        <h3 class="lf-h3">How the ARQC and ARPC are calculated</h3>
+        <p class="lf-p">The issuer repeats the card's calculation from the issuer master key, then answers with an ARPC. This walkthrough uses the EMV Book 2 methods throughout: key derivation option A, the EMV common session key, and ARPC method 1.</p>
+        <div class="lf-table-wrap"><table class="lf-table">
+          <thead><tr><th>Step</th><th>Method</th><th>Result</th></tr></thead>
+          <tbody>
+            @for (d of derivation; track d[0]) { <tr><td>{{ d[0] }}</td><td>{{ d[1] }}</td><td class="ref-mono">{{ d[2] }}</td></tr> }
+          </tbody>
+        </table></div>
+        <p class="lf-p">The ARQC the host calculates matches the one in tag 9F26, so the card is genuine and the data was not changed on the way. Byte 3 of tag 9F10, <code>0A</code>, is the cryptogram version number. A real Visa card with CVN 10 uses Visa's own variant and would return a different ARQC from the same key; the generic EMV method is used here so that every step can be checked in the browser. The <a class="hub-app-link" routerLink="/tools/app/emv-4-2-crypto" data-tool="emv-4-2-crypto">EMV 4.2 Crypto Calculator</a> derives the common session key; the session key tab of the EMV 4.1 tool uses the older EMV 2000 tree derivation and gives a different key.</p>
         <lf-note tone="warn" icon="warning" title="ARQC verification: what the simulator does today">
-          On a payShield the issuer verifies the ARQC and produces the ARPC with host command KQ, giving it the issuer master key, the PAN and sequence number, the transaction counter, the unpredictable number, the transaction data and the ARQC. The ISO8583Studio HSM simulator answers CA but does not answer KQ yet. Until it does, verify the ARQC and calculate the ARPC with the EMV 4.1 Crypto tool, which runs the same derivation in the desktop app and in the browser.
+          On a payShield the issuer verifies the ARQC and produces the ARPC with host command KQ, giving it the issuer master key, the PAN and sequence number, the transaction counter, the unpredictable number, the transaction data and the ARQC. The ISO8583Studio HSM simulator answers CA and KQ. Its KQ covers KQ's two schemes, Visa (the card key, no session key) and Mastercard proprietary session keys, and returns a method 1 ARPC. The ARQC in this walkthrough uses the EMV common session key, which a payShield verifies with KW, and the simulator does not answer KW. For this step, verify the ARQC and calculate the ARPC with the EMV crypto calculators, which run the same code in the desktop app and in the browser.
         </lf-note>
         <div class="ref-actions">
           <a class="btn btn--primary" routerLink="/simulator/hsm">payShield HSM simulator<ui-icon name="arrow-right" [size]="16" /></a>
@@ -220,6 +256,7 @@ const RESPONSE: readonly (readonly [string, string, string, string])[] = [
         <div class="ref-actions">
           <a class="btn btn--primary" routerLink="/download">Download ISO8583Studio<ui-icon name="arrow-right" [size]="16" /></a>
           <a class="btn btn--secondary" routerLink="/tools/app">Open the tools in your browser</a>
+          <a class="btn btn--secondary" [href]="scenarioFile" download="end-to-end-scenario.json">Download the scenario (JSON)</a>
           <a class="btn btn--secondary" routerLink="/compare">How this differs from single-layer tools</a>
         </div>
       </section>
@@ -245,13 +282,18 @@ export class EndToEndPage {
   protected readonly de55 = DE55_REQUEST;
   protected readonly pinTpk = PIN_BLOCK_TPK;
   protected readonly pinZpk = PIN_BLOCK_ZPK;
+  protected readonly imk = IMK;
+  protected readonly arqc = ARQC;
+  protected readonly arpc = ARPC;
+  protected readonly derivation = DERIVATION;
+  protected readonly scenarioFile = SCENARIO_FILE;
 
   protected readonly gacCommand: Seg[] = [
     seg('80AE8000', 1), seg('1D', 3), seg('000000001000', 2), seg('000000000000', 6), seg('0840', 4), seg('0000048000', 5),
     seg('0840', 4), seg('261217', 7), seg('00', 3), seg('1A2B3C4D', 1), seg('00', 0),
   ];
   protected readonly gacResponse: Seg[] = [
-    seg('80', 1), seg('12', 3), seg('80', 5), seg('0001', 4), seg('<ARQC: 8 bytes>', 2, true), seg('06010A03A00000', 6), seg('9000', 0),
+    seg('80', 1), seg('12', 3), seg('80', 5), seg('0001', 4), seg(ARQC, 2), seg('06010A03A00000', 6), seg('9000', 0),
   ];
   protected readonly caRequest: Seg[] = [
     seg('0000', 0), seg('CA', 1), seg('U<32H TPK under LMK>', 2, true), seg('U<32H ZPK under LMK>', 3, true), seg('12', 4),
