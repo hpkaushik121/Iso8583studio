@@ -16,14 +16,14 @@ const CMD_COLS = '80px 84px 200px minmax(0,1fr)';
 const CARDS: GuideCard[] = [
   { id: 'cmd-diagnostics', icon: 'pulse', name: 'Diagnostics & Info', tag: 'NC · NO · VR · VT · GK', desc: 'Health check, version and serial number, the LMK table and random LMK components for key loading ceremonies.' },
   { id: 'cmd-key-mgmt', icon: 'key', name: 'Key Management', tag: 'A0 · A6 · A8 · BU · BW · GC · FK', desc: 'Generate, import, export and translate keys, compute KCVs and run split-knowledge component ceremonies.' },
-  { id: 'cmd-pin-block', icon: 'keyboard', name: 'PIN Block Operations', tag: 'BA · CA · CI · BC · G0 · JC · JE · JG · NG', desc: 'Encrypt PIN blocks and translate them between TPK, ZPK, LMK and DUKPT keys.' },
+  { id: 'cmd-pin-block', icon: 'keyboard', name: 'PIN Block Operations', tag: 'BA · CA · CI · BC · G0 · JC · JE · JG · NG', desc: 'Encrypt PIN blocks, translate them between TPK, ZPK, LMK and DUKPT keys, and decrypt an LMK-encrypted PIN.' },
   { id: 'cmd-pin-verify', icon: 'seal-check', name: 'PIN Verification', tag: 'DA · DC', desc: 'Verify a PIN with the IBM 3624 natural PIN method or against a VISA PVV.' },
   { id: 'cmd-pin-gen', icon: 'list-numbers', name: 'PIN Generation', tag: 'DE · DG · EE', desc: 'Generate IBM 3624 offsets and VISA PVVs, or derive the natural PIN from an offset.' },
   { id: 'cmd-encrypt', icon: 'lock', name: 'Data Encryption / Decryption', tag: 'M0 · M2 · M4', desc: 'Encrypt, decrypt and translate data blocks under ZEK, DEK or BDK in ECB or CBC mode.' },
   { id: 'cmd-mac', icon: 'shield-check', name: 'MAC Operations', tag: 'M6 · M8 · MY', desc: 'Generate and verify MACs with ISO 9797 Algorithm 1 or 3 under ZAK or TAK keys.' },
   { id: 'cmd-hash', icon: 'fingerprint', name: 'Hashing', tag: 'GM', desc: 'Compute SHA-1, SHA-256 or MD5 digests over the input data.' },
   { id: 'cmd-rsa', icon: 'certificate', name: 'RSA / Asymmetric', tag: 'EI · EO · EW · EY', desc: 'Key pairs under LMK, DER public key import, and RSA or ECDSA signature generation and validation.' },
-  { id: 'cmd-cvv', icon: 'credit-card', name: 'Dynamic CVV/CVC', tag: 'PM', desc: 'Verify Visa dCVV or MasterCard CVC3 values for contactless transactions.' },
+  { id: 'cmd-cvv', icon: 'credit-card', name: 'Card Verification & EMV', tag: 'CW · CY · PM · KQ', desc: 'Generate and verify CVV/CVC values, verify dCVV or CVC3, and verify ARQCs and generate ARPCs.' },
   { id: 'cmd-storage', icon: 'archive', name: 'User Storage', tag: 'LA · LE · LD', desc: 'Load, read and delete keys or data in indexed user storage slots 000–FFF.' },
 ];
 
@@ -213,7 +213,7 @@ const SECTIONS: SimSection<HsmScreenId>[] = [
         ['`JC`', '`JD`', 'Translate PIN (TPK → LMK)', 'Re-encrypts a TPK-encrypted PIN block under LMK.'],
         ['`JE`', '`JF`', 'Translate PIN (ZPK → LMK)', 'Re-encrypts a ZPK-encrypted PIN block under LMK.'],
         ['`JG`', '`JH`', 'Translate PIN (LMK → ZPK)', 'Re-encrypts an LMK-encrypted PIN to a ZPK PIN block.'],
-        ['`NG`', '`NH`', 'Generate DUKPT Key', 'Derives a DUKPT session key from a BDK and Key Serial Number.'],
+        ['`NG`', '`NH`', 'Decrypt PIN (LMK → Clear)', 'Decrypts an LMK-encrypted PIN to clear text for PIN mailer printing, returning a reference number instead of the account number.'],
       ] },
       { t: 'h3', x: 'Example: Translate PIN (TPK → ZPK)' },
       { t: 'code', lines: [
@@ -306,10 +306,13 @@ const SECTIONS: SimSection<HsmScreenId>[] = [
     ],
   },
   {
-    id: 'cmd-cvv', title: 'Dynamic CVV/CVC', rail: 'Dynamic CVV', icon: 'credit-card', eyebrow: stage(STAGES, 1),
+    id: 'cmd-cvv', title: 'Card Verification & EMV Commands', rail: 'Card & EMV', icon: 'credit-card', eyebrow: stage(STAGES, 1),
     blocks: [
       { t: 'table', head: CMD_HEAD, cols: CMD_COLS, rows: [
+        ['`CW`', '`CX`', 'Generate CVV/CVC', 'Generates a Visa CVV or Mastercard CVC from the PAN, expiry date and service code under a CVK pair.'],
+        ['`CY`', '`CZ`', 'Verify CVV/CVC', 'Verifies a CVV, CVV2, iCVV or CVC; error `01` when the value does not match.'],
         ['`PM`', '`PN`', 'Verify Dynamic CVV/CVC', 'Verifies Visa dCVV or MasterCard CVC3 values for contactless transactions.'],
+        ['`KQ`', '`KR`', 'ARQC Verification / ARPC Generation', 'Verifies an ARQC, TC or AAC and generates the ARPC from the issuer MK-AC, Visa or Mastercard session key method.'],
       ] },
     ],
   },
@@ -402,7 +405,7 @@ const SECTIONS: SimSection<HsmScreenId>[] = [
       { t: 'table', head: ['Tab', 'Purpose'], cols: '190px minmax(0,1fr)', rows: [
         ['**HSM Handler**', 'Start/stop the HSM server. View live request/response traffic, connection count, and server status.'],
         ['**Key Management**', 'View loaded LMK status, key check values, and manage key components.'],
-        ['**Host Commands**', 'Interactive command forms for the 41 documented host commands. Grouped by category with search and filtering. Shows wire-format hints and formatted results.'],
+        ['**Host Commands**', 'Interactive command forms for the 44 documented host commands. Grouped by category with search and filtering. Shows wire-format hints and formatted results.'],
         ['**Secure Commands**', 'Administrative and LMK-related operations requiring console authorization (GC, FK, GK, A0, etc.).'],
         ['**Logs**', 'Full request/response log of all HSM traffic.'],
       ] },

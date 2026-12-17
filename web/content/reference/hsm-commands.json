@@ -1221,8 +1221,7 @@
       "related": [
         "G0",
         "CA",
-        "A0",
-        "NG"
+        "A0"
       ]
     },
     "G0": {
@@ -1479,7 +1478,6 @@
         "CI",
         "CA",
         "A0",
-        "NG",
         "M4"
       ]
     },
@@ -1662,7 +1660,7 @@
         "DC",
         "A0"
       ],
-      "simulator_note": "The ISO8583Studio HSM simulator does not answer CY yet; it is documented here for reference. The same calculation runs in the browser CVV calculator.",
+      "simulator_note": "The ISO8583Studio HSM simulator answers CY, and CW, which generates the value. Its LMK handling is a test model, so the CVK pair must be one generated or imported on the simulator (A0, key type `402`); a CVK cryptogram from a real payShield does not decrypt there. The same calculation runs in the browser CVV calculator.",
       "try_link": {
         "label": "Calculate and verify a CVV in your browser",
         "link": "/tools/app/cvv-calculator"

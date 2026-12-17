@@ -65,6 +65,7 @@ enum class HostCommandCategory(
     HASH_OPS   ("Hash / Digest",   Icons.Default.Tag,              Color(0xFF795548)),
     RSA_CRYPTO ("RSA / Signature", Icons.Default.GppGood,          Color(0xFF3F51B5)),
     CVV_VERIFY ("CVV Verification",Icons.Default.CreditCard,       Color(0xFFFF5722)),
+    EMV_CRYPTO ("EMV Cryptograms", Icons.Default.Memory,           Color(0xFF8BC34A)),
     USER_STORE ("User Storage",    Icons.Default.Storage,          Color(0xFF009688)),
 }
 
@@ -656,6 +657,60 @@ val HOST_COMMANDS: List<HostCommand> = listOf(
             HostCommandParam("expDate",   "Exp Date (4N) or PSN (2N)","YYMM for Visa; PSN for MC",HostParamType.TEXT,"2512",true,"2512"),
             HostCommandParam("atc",       "ATC (5N)",       "Application Transaction Counter",HostParamType.NUMBER, "00001",true,"00001"),
             HostCommandParam("cvcToVerify","CVC3 / dCVV to verify","X = wildcard digit",      HostParamType.TEXT,   "",true,"123"),
+        )
+    ),
+
+    HostCommand(
+        code = "CW", responseCode = "CX", name = "Generate CVV/CVC",
+        category = HostCommandCategory.CVV_VERIFY,
+        description = "Generates a Visa CVV / Mastercard CVC (service code 000 for CVV2, 999 for iCVV) under a CVK pair.",
+        wireFormatHint = "0000CW [CVK A/B: 32H | U+32H | S-block] [PAN ≤19N] ; [Expiry_4N] [ServiceCode_3N]",
+        params = listOf(
+            HostCommandParam("cvk",     "CVK A/B",       "CVK pair under LMK: 32H (A‖B), U+32H or a key block", HostParamType.TEXT, "", true, "U…32H…"),
+            HostCommandParam("pan",     "PAN",           "Up to 19 digits",          HostParamType.TEXT,   "", true, "4123456789012345"),
+            HostCommandParam("expiry",  "Expiry (4N)",   "In the issuer's order, usually YYMM", HostParamType.NUMBER, "8701", true, "8701"),
+            HostCommandParam("svcCode", "Service Code (3N)", "000 = CVV2, 999 = iCVV", HostParamType.NUMBER, "101", true, "101"),
+        )
+    ),
+
+    HostCommand(
+        code = "CY", responseCode = "CZ", name = "Verify CVV/CVC",
+        category = HostCommandCategory.CVV_VERIFY,
+        description = "Verifies a Visa CVV / Mastercard CVC against the PAN, expiry and service code. Error 01 = mismatch.",
+        wireFormatHint = "0000CY [CVK A/B: 32H | U+32H | S-block] [CVV_3N] [PAN ≤19N] ; [Expiry_4N] [ServiceCode_3N]",
+        params = listOf(
+            HostCommandParam("cvk",     "CVK A/B",       "CVK pair under LMK: 32H (A‖B), U+32H or a key block", HostParamType.TEXT, "", true, "U…32H…"),
+            HostCommandParam("cvv",     "CVV (3N)",      "Value to verify",          HostParamType.NUMBER, "", true, "561"),
+            HostCommandParam("pan",     "PAN",           "Up to 19 digits",          HostParamType.TEXT,   "", true, "4123456789012345"),
+            HostCommandParam("expiry",  "Expiry (4N)",   "In the issuer's order, usually YYMM", HostParamType.NUMBER, "8701", true, "8701"),
+            HostCommandParam("svcCode", "Service Code (3N)", "000 = CVV2, 999 = iCVV", HostParamType.NUMBER, "101", true, "101"),
+        )
+    ),
+
+    // ── EMV ───────────────────────────────────────────────────────────────────
+
+    HostCommand(
+        code = "KQ", responseCode = "KR", name = "ARQC Verify / ARPC Generate",
+        category = HostCommandCategory.EMV_CRYPTO,
+        description = "Verifies an ARQC/TC/AAC and/or generates the ARPC (method 1) from the issuer MK-AC. Scheme 0 = Visa (UDK, zero padding), 1 = Mastercard proprietary SKD. Binary fields are entered here as hex and sent as raw bytes.",
+        wireFormatHint = "0000KQ [Mode_1N] [Scheme_1N] [MK-AC] [PAN/PSN_8B] [ATC_2B] [UN_4B] [Len_2H] [TxnData_nB] ; [ARQC_8B] [ARC_2A]",
+        params = listOf(
+            HostCommandParam("mode",   "Mode Flag", "", HostParamType.DROPDOWN, "1", true, "", listOf(
+                HostParamOption("0 – Verify ARQC only",            "0"),
+                HostParamOption("1 – Verify ARQC and generate ARPC","1"),
+                HostParamOption("2 – Generate ARPC only",          "2"),
+            )),
+            HostCommandParam("scheme", "Scheme ID", "", HostParamType.DROPDOWN, "0", true, "", listOf(
+                HostParamOption("0 – Visa (no session key)",       "0"),
+                HostParamOption("1 – Mastercard proprietary SKD",  "1"),
+            )),
+            HostCommandParam("mkac",   "MK-AC",                "Issuer master key under LMK: U+32H or a key block", HostParamType.TEXT, "", true, "U…32H…"),
+            HostCommandParam("panPsn", "PAN/PSN (16H = 8B)",   "Rightmost 16 digits of PAN ‖ PSN", HostParamType.HEX, "", true, "6173900101001001"),
+            HostCommandParam("atc",    "ATC (4H = 2B)",        "", HostParamType.HEX, "0001", true, "001C"),
+            HostCommandParam("un",     "Unpredictable Number (8H = 4B)", "", HostParamType.HEX, "00000000", true, "1234AB59"),
+            HostCommandParam("txn",    "Transaction Data (hex)", "Concatenated CDOL1 values; the HSM pads", HostParamType.TEXT, "", true, ""),
+            HostCommandParam("arqc",   "ARQC/TC/AAC (16H = 8B)", "", HostParamType.HEX, "", true, ""),
+            HostCommandParam("arc",    "ARC (2A)",             "Modes 1 and 2 only, e.g. 00", HostParamType.TEXT, "00", false, "00"),
         )
     ),
 
@@ -1435,6 +1490,22 @@ private fun buildHostCommand(cmd: HostCommand, p: Map<String, String>): String {
             append(v("atc","00001")); append(v("cvcToVerify"))
         }
 
+        "CW" -> "${h}CW${v("cvk")}${v("pan")};${v("expiry","8701")}${v("svcCode","101")}"
+        "CY" -> "${h}CY${v("cvk")}${v("cvv")}${v("pan")};${v("expiry","8701")}${v("svcCode","101")}"
+
+        "KQ" -> buildString {
+            // 'B' fields go on the wire as raw bytes (ISO-8859-1), entered here as hex.
+            fun raw(hex: String) = String(hex.filter { !it.isWhitespace() }.chunked(2)
+                .mapNotNull { it.toIntOrNull(16)?.toByte() }.toByteArray(), Charsets.ISO_8859_1)
+            val mode = v("mode", "1")
+            val txn = raw(v("txn"))
+            append(h); append("KQ"); append(mode); append(v("scheme", "0")); append(v("mkac"))
+            append(raw(v("panPsn"))); append(raw(v("atc", "0001"))); append(raw(v("un", "00000000")))
+            append(txn.length.toString(16).padStart(2, '0').uppercase()); append(txn)
+            append(";"); append(raw(v("arqc")))
+            if (mode == "1" || mode == "2") append(v("arc", "00"))
+        }
+
         "LA" -> "${h}LA${v("indexFlag","K")}${v("index","000")}${v("numBlocks","01")}${v("data","")}"
         "LE" -> "${h}LE${v("indexFlag","K")}${v("index","000")}${v("numBlocks","01")}"
 
@@ -1613,6 +1684,12 @@ private fun formatHostResponse(cmd: HostCommand, raw: String): String {
             }
             "EY", "EZ" -> appendLine("  Signature validation: ✓ Signature valid")
             "PM", "PN" -> appendLine("  CVV/CVC3 validation : ✓ Verified successfully")
+            "CW", "CX" -> appendLine("  CVV/CVC             : ${body.take(3)}")
+            "CY", "CZ" -> appendLine("  CVV/CVC validation  : ✓ Verified successfully")
+            "KQ", "KR" -> appendLine(
+                if (body.isEmpty()) "  ARQC/TC/AAC         : ✓ Verified"
+                else "  ARPC                : ${body.toByteArray(Charsets.ISO_8859_1).joinToString("") { "%02X".format(it) }}"
+            )
             "LA", "LB" -> appendLine("  Storage             : ✓ Data stored successfully")
             "LE", "LF" -> {
                 appendLine("  Retrieved Data      : $body")

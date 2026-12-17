@@ -77,7 +77,7 @@ for (const block of sections) {
     commands.push({ code: m[1], response: m[2], name: m[3], summary: m[4].replace(/`/g, ''), section: id, sectionTitle: title, inSimulator: true });
   }
 }
-if (commands.length !== 41) die(`hsm-simulator.data.ts: expected 41 commands in the cmd-* tables, parsed ${commands.length}`);
+if (commands.length !== 44) die(`hsm-simulator.data.ts: expected 44 commands in the cmd-* tables, parsed ${commands.length}`);
 
 const notes = JSON.parse(readFileSync(NOTES, 'utf8')).commands;
 const byCode = new Map(commands.map((c) => [c.code, c]));

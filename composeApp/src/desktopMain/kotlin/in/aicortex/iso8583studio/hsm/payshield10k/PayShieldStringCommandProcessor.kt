@@ -26,6 +26,11 @@ import ai.cortex.core.types.CipherMode
 import ai.cortex.core.types.CryptoAlgorithm
 import ai.cortex.core.types.PaddingMethods
 import io.cryptocalc.crypto.engines.DukptEngine
+import io.cryptocalc.card.CardVerification
+import io.cryptocalc.crypto.primitives.Mac
+import io.cryptocalc.crypto.primitives.Tdes
+import io.cryptocalc.emv.EmvAc
+import io.cryptocalc.emv.EmvKeys
 import io.cryptocalc.crypto.engines.encryption.CryptoLogger
 import `in`.aicortex.iso8583studio.hsm.HsmConfig
 import `in`.aicortex.iso8583studio.hsm.payshield10k.commands.A0GenerateKeyCommand
@@ -124,9 +129,11 @@ class PayShieldStringCommandProcessor(
         val code = command.substring(pos, pos + 2)
         pos += 2
 
-        // Find delimiter and extract LMK ID
-        val delimiterIndex = command.indexOf('%', pos)
-        val trailerIndex = command.indexOf('\u0019', pos)
+        // Find delimiter and extract LMK ID. Commands with binary fields are measured first, so a
+        // '%' or 0x19 byte inside those fields is not taken for the LMK delimiter or the trailer.
+        val searchFrom = pos + (binaryFieldsLength(code.uppercase(), command.substring(pos)) ?: 0)
+        val delimiterIndex = command.indexOf('%', searchFrom)
+        val trailerIndex = command.indexOf('\u0019', searchFrom)
 
         val dataEnd = when {
             delimiterIndex > 0 -> delimiterIndex
@@ -158,6 +165,36 @@ class PayShieldStringCommandProcessor(
         val effectiveLmkId = lmkId ?: (sourcePort?.let { portToLmkId(it) }) ?: defaultLmkId
 
         return ParsedCommand(header, code, data, effectiveLmkId, trailer, sourcePort)
+    }
+
+    /**
+     * Length of the positional fields at the start of [body] for commands that carry raw binary
+     * fields, or null when the command has none.
+     */
+    private fun binaryFieldsLength(code: String, body: String): Int? = when (code) {
+        // A KQ whose fields cannot be measured is malformed; keep it whole so KQ reports the error
+        // instead of a binary '%' byte being read as an LMK identifier.
+        "KQ" -> runCatching { kqFieldsLength(body) }.getOrNull() ?: body.length
+        else -> null
+    }
+
+    /** KQ: mode, scheme, MK-AC, PAN/PSN 8B, ATC 2B, UN 4B, length 2H, data, ';', ARQC 8B, ARC 2A (modes 1, 2). */
+    private fun kqFieldsLength(body: String): Int? {
+        if (body.length < 3) return null
+        val mode = body[0]
+        var p = 2
+        p += when (body[p].uppercaseChar()) {
+            'U', 'X' -> 33
+            'T', 'Y' -> 49
+            'S' -> 1 + (body.substring(p + 2, minOf(p + 6, body.length)).toIntOrNull() ?: return null)
+            else -> 32
+        }
+        p += 8 + 2 + 4
+        if (p + 2 > body.length) return null
+        val n = body.substring(p, p + 2).toIntOrNull(16) ?: return null
+        p += 2 + n + 1 + 8
+        if (mode == '1' || mode == '2') p += 2
+        return if (p <= body.length) p else null
     }
 
     /**
@@ -231,8 +268,15 @@ class PayShieldStringCommandProcessor(
             "EW" -> executeEW(cmd)
             "EY" -> executeEY(cmd)
 
+            // ── CVV/CVC ──────────────────────────────────────────────────────
+            "CW" -> executeCW(cmd)
+            "CY" -> executeCY(cmd)
+
             // ── Dynamic CVV/CVC ──────────────────────────────────────────────
             "PM" -> executePM(cmd)
+
+            // ── EMV ──────────────────────────────────────────────────────────
+            "KQ" -> executeKQ(cmd)
 
             // ── User Storage ─────────────────────────────────────────────────
             "LA" -> executeLA(cmd)
@@ -3115,6 +3159,238 @@ class PayShieldStringCommandProcessor(
         } catch (e: Exception) {
             HsmCommandResult.Error("15", "PM failed: ${e.message}")
         }
+    }
+
+    // ====================================================================================================
+    // CW / CY / KQ — card verification values and EMV application cryptograms
+    // ====================================================================================================
+
+    /** A double-length key read from the wire and decrypted from LMK encryption, or the error to answer. */
+    private sealed class WireKey {
+        class Ok(val clear: ByteArray, val next: Int, val display: String) : WireKey()
+        class Err(val error: HsmCommandResult.Error) : WireKey()
+    }
+
+    private fun isHex(s: String) = s.isNotEmpty() && s.all { it in '0'..'9' || it in 'A'..'F' || it in 'a'..'f' }
+
+    private fun hasOddParity(key: ByteArray) = key.all { (it.toInt() and 0xFF).countOneBits() % 2 == 1 }
+
+    /**
+     * Reads a double-length DES key at [pos]: `U`/`X` + 32H, a key block `S…`, or 32H with no
+     * prefix (two single-length keys, each encrypted under the LMK on its own, e.g. CVK A ‖ CVK B).
+     * Triple- and single-length schemes (`T`, `Y`, `Z`) answer [lengthError]; a key whose clear
+     * value is not odd parity answers `10`.
+     */
+    private suspend fun readDoubleLengthKey(
+        data: String,
+        pos: Int,
+        lmkId: String,
+        pairNumber: Int,
+        label: String,
+        lengthError: String
+    ): WireKey {
+        if (pos >= data.length) return WireKey.Err(HsmCommandResult.Error("15", "$label missing"))
+        val scheme = data[pos].uppercaseChar()
+        return try {
+            when {
+                scheme == 'U' || scheme == 'X' -> {
+                    val hex = data.substring(pos + 1, minOf(pos + 33, data.length))
+                    if (hex.length != 32 || !isHex(hex)) return WireKey.Err(HsmCommandResult.Error("15", "$label: $scheme must be followed by 32 hex characters"))
+                    val clear = decryptSchemeKeyUnderLmk("$scheme$hex", lmkId, pairNumber).copyOf(16)
+                    checkParity(clear, pos + 33, "$scheme$hex", label)
+                }
+                scheme == 'S' -> {
+                    val (block, consumed) = extractSchemeKey(data, pos)
+                    if (consumed < 6) return WireKey.Err(HsmCommandResult.Error("15", "$label: truncated key block"))
+                    val clear = decryptSchemeKeyUnderLmk(block, lmkId, pairNumber)
+                    if (clear.size != 16) return WireKey.Err(HsmCommandResult.Error(lengthError, "$label is not double length (key block holds ${clear.size} bytes)"))
+                    checkParity(clear, pos + consumed, block, label)
+                }
+                scheme == 'T' || scheme == 'Y' || scheme == 'Z' ->
+                    WireKey.Err(HsmCommandResult.Error(lengthError, "$label must be double length; key scheme $scheme is not"))
+                isHex(data[pos].toString()) -> {
+                    val hex = data.substring(pos, minOf(pos + 32, data.length))
+                    if (hex.length != 32 || !isHex(hex)) return WireKey.Err(HsmCommandResult.Error("15", "$label: expected 32 hex characters"))
+                    // Two single-length keys, each encrypted under the LMK separately.
+                    val left = simulator.decryptUnderLmk(IsoUtil.hexToBytes(hex.substring(0, 16)), lmkId, pairNumber).copyOf(8)
+                    val right = simulator.decryptUnderLmk(IsoUtil.hexToBytes(hex.substring(16, 32)), lmkId, pairNumber).copyOf(8)
+                    checkParity(left + right, pos + 32, hex, label)
+                }
+                else -> WireKey.Err(HsmCommandResult.Error("15", "$label: unrecognised key scheme '${data[pos]}'"))
+            }
+        } catch (e: Exception) {
+            WireKey.Err(HsmCommandResult.Error("15", "$label could not be decrypted: ${e.message}"))
+        }
+    }
+
+    private fun checkParity(clear: ByteArray, next: Int, display: String, label: String): WireKey =
+        if (hasOddParity(clear)) WireKey.Ok(clear, next, display)
+        else WireKey.Err(HsmCommandResult.Error("10", "$label parity error (key does not have odd parity under this LMK)"))
+
+    /** PAN (up to 19N) ; expiry (4N) service code (3N), as CW and CY carry them. */
+    private data class CardFields(val pan: String, val expiry: String, val serviceCode: String)
+
+    private fun readCardFields(data: String, pos: Int): Pair<CardFields?, String> {
+        val semi = data.indexOf(';', pos)
+        if (semi < 0) return null to "delimiter ';' after the PAN is missing"
+        val pan = data.substring(pos, semi)
+        if (pan.length !in 12..19 || !pan.all { it.isDigit() }) return null to "PAN must be 12 to 19 digits (got '$pan')"
+        if (semi + 8 > data.length) return null to "expiry date (4N) and service code (3N) are missing"
+        val expiry = data.substring(semi + 1, semi + 5)
+        val serviceCode = data.substring(semi + 5, semi + 8)
+        if (!expiry.all { it.isDigit() }) return null to "expiry date must be 4 digits (got '$expiry')"
+        if (!serviceCode.all { it.isDigit() }) return null to "service code must be 3 digits (got '$serviceCode')"
+        return CardFields(pan, expiry, serviceCode) to ""
+    }
+
+    /**
+     * CW — Generate a Visa CVV / Mastercard CVC (also CVV2/CVC2 with service code 000, iCVV with 999).
+     * Command:  CW [CVK A/B: 32H | U+32H | S+key block] [PAN ≤19N] ; [Expiry 4N] [Service code 3N]
+     * Response: CX 00 [CVV 3N]
+     * Errors:   10 CVK parity, 15 input data, 27 CVK not double length.
+     */
+    private suspend fun executeCW(cmd: ParsedCommand): HsmCommandResult {
+        val data = cmd.data
+        hsmLogsListener.log("► CW  Generate CVV/CVC  (LMK slot: ${cmd.lmkId})")
+        val cvk = when (val k = readDoubleLengthKey(data, 0, cmd.lmkId, PayShield10KCommandProcessor.LMK_PAIR_CVK, "CVK A/B", "27")) {
+            is WireKey.Err -> return k.error.also { hsmLogsListener.log("✗ CW  ${it.errorCode}  ${it.message}") }
+            is WireKey.Ok -> k
+        }
+        val (fields, why) = readCardFields(data, cvk.next)
+        if (fields == null) return HsmCommandResult.Error("15", "CW: $why").also { hsmLogsListener.log("✗ CW  15  $why") }
+        hsmLogsListener.onFormattedRequest(buildString {
+            appendLine("Message Header........... = [${cmd.header}]")
+            appendLine("Command Code............. = [CW] Generate a VISA CVV")
+            appendLine("CVK A/B.................. = [${cvk.display}]")
+            appendLine("Primary Account Number... = [${fields.pan}]")
+            appendLine("Expiration Date.......... = [${fields.expiry}]")
+            appendLine("Service Code............. = [${fields.serviceCode}]")
+        })
+        val cvv = CardVerification.cvv(cvk.clear, fields.pan, fields.expiry, fields.serviceCode)
+        hsmLogsListener.log("◄ CW  CVV generated: $cvv")
+        return HsmCommandResult.Success(response = cvv, data = mapOf("cvv" to cvv))
+    }
+
+    /**
+     * CY — Verify a Visa CVV / Mastercard CVC.
+     * Command:  CY [CVK A/B: 32H | U+32H | S+key block] [CVV 3N] [PAN ≤19N] ; [Expiry 4N] [Service code 3N]
+     * Response: CZ 00 (verified) or CZ 01 (CVV failed verification)
+     * Errors:   10 CVK parity, 15 input data, 27 CVK not double length.
+     */
+    private suspend fun executeCY(cmd: ParsedCommand): HsmCommandResult {
+        val data = cmd.data
+        hsmLogsListener.log("► CY  Verify CVV/CVC  (LMK slot: ${cmd.lmkId})")
+        val cvk = when (val k = readDoubleLengthKey(data, 0, cmd.lmkId, PayShield10KCommandProcessor.LMK_PAIR_CVK, "CVK A/B", "27")) {
+            is WireKey.Err -> return k.error.also { hsmLogsListener.log("✗ CY  ${it.errorCode}  ${it.message}") }
+            is WireKey.Ok -> k
+        }
+        if (cvk.next + 3 > data.length) return HsmCommandResult.Error("15", "CY: CVV (3N) missing")
+        val cvvIn = data.substring(cvk.next, cvk.next + 3)
+        if (!cvvIn.all { it.isDigit() }) return HsmCommandResult.Error("15", "CY: CVV must be 3 digits (got '$cvvIn')")
+        val (fields, why) = readCardFields(data, cvk.next + 3)
+        if (fields == null) return HsmCommandResult.Error("15", "CY: $why").also { hsmLogsListener.log("✗ CY  15  $why") }
+        hsmLogsListener.onFormattedRequest(buildString {
+            appendLine("Message Header........... = [${cmd.header}]")
+            appendLine("Command Code............. = [CY] Verify a VISA CVV")
+            appendLine("CVK A/B.................. = [${cvk.display}]")
+            appendLine("CVV...................... = [$cvvIn]")
+            appendLine("Primary Account Number... = [${fields.pan}]")
+            appendLine("Expiration Date.......... = [${fields.expiry}]")
+            appendLine("Service Code............. = [${fields.serviceCode}]")
+        })
+        val expected = CardVerification.cvv(cvk.clear, fields.pan, fields.expiry, fields.serviceCode)
+        return if (expected == cvvIn) {
+            hsmLogsListener.log("◄ CY  CVV verified")
+            HsmCommandResult.Success(response = "", data = mapOf("verified" to "true"))
+        } else {
+            // The expected value is never returned or logged: a failed check must not reveal the right CVV.
+            hsmLogsListener.log("◄ CY  CVV failed verification")
+            HsmCommandResult.Error("01", "CVV failed verification")
+        }
+    }
+
+    /**
+     * KQ — ARQC (or TC/AAC) verification and/or ARPC generation, static or Mastercard proprietary SKD.
+     *
+     * Command:  KQ [Mode 1N] [Scheme ID 1N] [MK-AC: 32H | U+32H | S+key block] [PAN/PSN 8B] [ATC 2B]
+     *              [Unpredictable number 4B] [Transaction data length 2H] [Transaction data nB] ;
+     *              [ARQC/TC/AAC 8B] [ARC 2A — mode 1 and 2 only]
+     * Response: KR 00 [ARPC 8B — mode 1 and 2 only]
+     *
+     * Mode 0 verify only, 1 verify and generate the ARPC, 2 generate the ARPC only.
+     * Scheme 0 (Visa): the card key UDK (EMV Option A from MK-AC and PAN/PSN) is the AC key and the
+     * transaction data is zero-padded. Scheme 1 (Mastercard SKD): the AC key is derived from the
+     * UDK with ATC ‖ F0/0F ‖ 00 ‖ UN, the data is padded 80 00…. The ARPC is EMV method 1,
+     * 3DES(UDK)[ARQC ⊕ ARC ‖ 00…]. 'B' fields are raw bytes on the wire (ISO-8859-1 in this processor).
+     * Errors:   01 ARQC/TC/AAC failed, 04 mode flag, 05 scheme ID, 10 MK-AC parity, 15 input data,
+     *           80 transaction data length.
+     */
+    private suspend fun executeKQ(cmd: ParsedCommand): HsmCommandResult {
+        val d = cmd.data
+        fun bytes(from: Int, len: Int) = d.substring(from, from + len).toByteArray(Charsets.ISO_8859_1)
+        fun fail(code: String, msg: String) = HsmCommandResult.Error(code, msg).also { hsmLogsListener.log("✗ KQ  $code  $msg") }
+
+        hsmLogsListener.log("► KQ  ARQC verification / ARPC generation  (LMK slot: ${cmd.lmkId})")
+        if (d.length < 2) return fail("15", "mode flag and scheme ID missing")
+        val mode = d[0]
+        if (mode !in "012") return fail("04", "mode flag must be 0, 1 or 2 (got '$mode')")
+        val scheme = d[1]
+        if (scheme !in "01") return fail("05", "scheme ID must be 0 (Visa) or 1 (Mastercard SKD) (got '$scheme')")
+
+        val mk = when (val k = readDoubleLengthKey(d, 2, cmd.lmkId, PayShield10KCommandProcessor.LMK_PAIR_BDK, "MK-AC", "27")) {
+            is WireKey.Err -> return k.error.also { hsmLogsListener.log("✗ KQ  ${it.errorCode}  ${it.message}") }
+            is WireKey.Ok -> k
+        }
+        var pos = mk.next
+        if (pos + 8 + 2 + 4 + 2 > d.length) return fail("15", "PAN/PSN, ATC, unpredictable number or data length missing")
+        val panPsn = bytes(pos, 8); pos += 8
+        val atc = bytes(pos, 2); pos += 2
+        val un = bytes(pos, 4); pos += 4
+        val lenHex = d.substring(pos, pos + 2); pos += 2
+        val txnLen = if (isHex(lenHex)) lenHex.toInt(16) else return fail("80", "transaction data length '$lenHex' is not 2 hex characters")
+        if (txnLen == 0 || pos + txnLen > d.length) return fail("80", "transaction data length $lenHex does not match the data supplied")
+        val txn = bytes(pos, txnLen); pos += txnLen
+        if (d.getOrNull(pos) != ';') return fail("15", "delimiter ';' after the transaction data is missing")
+        pos++
+        if (pos + 8 > d.length) return fail("15", "ARQC/TC/AAC (8B) missing")
+        val arqc = bytes(pos, 8); pos += 8
+        val arc = if (mode == '1' || mode == '2') {
+            if (pos + 2 > d.length) return fail("15", "ARC (2A) missing")
+            bytes(pos, 2)
+        } else null
+
+        hsmLogsListener.onFormattedRequest(buildString {
+            appendLine("Message Header........... = [${cmd.header}]")
+            appendLine("Command Code............. = [KQ] ARQC Verification and/or ARPC Generation")
+            appendLine("Mode Flag................ = [$mode] ${when (mode) { '0' -> "Verify ARQC only"; '1' -> "Verify ARQC and generate ARPC"; else -> "Generate ARPC only" }}")
+            appendLine("Scheme ID................ = [$scheme] ${if (scheme == '0') "Visa (no session key)" else "Mastercard proprietary SKD"}")
+            appendLine("MK-AC.................... = [${mk.display}]")
+            appendLine("PAN/PAN Sequence No...... = [${IsoUtil.bytesToHexString(panPsn)}]")
+            appendLine("ATC...................... = [${IsoUtil.bytesToHexString(atc)}]")
+            appendLine("Unpredictable Number..... = [${IsoUtil.bytesToHexString(un)}]")
+            appendLine("Transaction Data Length.. = [$lenHex]")
+            appendLine("Transaction Data......... = [${IsoUtil.bytesToHexString(txn)}]")
+            appendLine("ARQC/TC/AAC.............. = [${IsoUtil.bytesToHexString(arqc)}]")
+            if (arc != null) appendLine("ARC...................... = [${String(arc, Charsets.ISO_8859_1)}]")
+        })
+
+        // Card key: EMV Option A over the 8-byte PAN/PSN block supplied by the host.
+        val mkCipher = Tdes(mk.clear)
+        val udk = EmvKeys.oddParity(
+            mkCipher.encryptBlock(panPsn) + mkCipher.encryptBlock(ByteArray(8) { (panPsn[it].toInt() xor 0xFF).toByte() })
+        )
+        if (mode != '2') {
+            val (acKey, padding) = if (scheme == '0') udk to Mac.Padding.METHOD_1
+                                   else EmvKeys.deriveMastercardSessionKey(udk, atc, un) to Mac.Padding.METHOD_2
+            val expected = EmvAc.generateAc(acKey, txn, padding)
+            if (!expected.contentEquals(arqc)) return fail("01", "ARQC/TC/AAC failed verification")
+            hsmLogsListener.log("          ARQC/TC/AAC verified")
+        }
+        if (arc == null) return HsmCommandResult.Success(response = "", data = mapOf("verified" to "true"))
+        val arpc = EmvAc.arpcMethod1(udk, arqc, arc)
+        val arpcHex = IsoUtil.bytesToHexString(arpc)
+        hsmLogsListener.log("◄ KQ  ARPC generated: $arpcHex")
+        return HsmCommandResult.Success(response = String(arpc, Charsets.ISO_8859_1), data = mapOf("arpc" to arpcHex))
     }
 
     // ====================================================================================================
