@@ -203,6 +203,88 @@ md.renderer.rules.link_open = (tokens, i, opts, env, self) => {
   return defaultLink(tokens, i, opts, env, self);
 };
 
+/* ---- Browser tools a post links to -----------------------------------------
+ *
+ * Front matter `tools: [bitmap-calculator, /simulator/hsm]` names what a reader
+ * can try while reading. An entry is either the id of a tool in the in-browser
+ * app (pages/site/tools-app.data.ts, linked as /tools/app/<id>) or a site path
+ * from SITE_TOOLS below. An id that is in neither fails the build: a tool that
+ * was renamed must not leave a post pointing at a page that is gone.
+ *
+ * The name and the blurb are read out of tools-app.data.ts as text, because
+ * that file is TypeScript with app imports and cannot be imported from here.
+ * It relies on the layout every entry there has: the T('id', 'label', … line,
+ * the keywords line, then the blurb line. The count check below fails the
+ * build if an entry stops matching, rather than dropping the tool quietly.
+ */
+const TOOLS_DATA = join(ROOT, 'src/app/pages/site/tools-app.data.ts');
+const STR = String.raw`'((?:[^'\\]|\\.)*)'`;
+const unquote = (s) => s.replace(/\\(.)/g, '$1');
+
+function readAppTools() {
+  const src = readFileSync(TOOLS_DATA, 'utf8');
+  const entry = new RegExp(String.raw`^ {2}T\(${STR}, ${STR}, ${STR}, '[A-Z_]+',\n.*\n\s*${STR},`, 'gm');
+  const tools = new Map();
+  for (const m of src.matchAll(entry)) {
+    tools.set(m[1], { id: m[1], label: unquote(m[2]), blurb: unquote(m[4]), href: `/tools/app/${m[1]}` });
+  }
+  const declared = (src.match(/^ {2}T\('/gm) ?? []).length;
+  if (!tools.size || tools.size !== declared) {
+    throw new Error(`tools-app.data.ts: read ${tools.size} of ${declared} tools; `
+      + 'the entry layout changed, update readAppTools() in tools/build-blog-routes.mjs');
+  }
+  return tools;
+}
+
+const APP_TOOLS = readAppTools();
+
+/** Pages of this site a post may name in `tools:` instead of an app tool id. */
+const SITE_TOOLS = {
+  '/simulator/hsm': {
+    label: 'HSM Simulator',
+    blurb: 'A Thales payShield 10K emulator: send host commands over TCP and read the decoded request and response.',
+  },
+  '/simulator/host': {
+    label: 'Host Simulator',
+    blurb: 'An ISO 8583 host in server, client or proxy mode, with transaction rules, templates and a decoded message log.',
+  },
+  '/tools/app': {
+    label: 'Browser tools',
+    blurb: 'The calculators and decoders of the desktop app, running in the browser with nothing to install.',
+  },
+};
+
+function resolveTools(file, value) {
+  if (value == null) return [];
+  if (!Array.isArray(value)) throw new Error(`${file}: \`tools\` must be a list, e.g. tools: [bitmap-calculator]`);
+  return value.map(String).map((id) => {
+    if (id.startsWith('/')) {
+      const page = SITE_TOOLS[id];
+      if (!page) {
+        throw new Error(`${file}: tools entry "${id}" is a site path with no name and blurb; `
+          + 'add it to SITE_TOOLS in tools/build-blog-routes.mjs');
+      }
+      return { id, ...page, href: id };
+    }
+    const tool = APP_TOOLS.get(id);
+    if (!tool) {
+      throw new Error(`${file}: tools entry "${id}" is not a tool id in src/app/pages/site/tools-app.data.ts`);
+    }
+    return tool;
+  });
+}
+
+/**
+ * Splits a post's HTML in front of its second h2, so the page can set the
+ * "Try it now" box between the first section and the rest. A post with one
+ * h2 or none is not split.
+ */
+function splitAfterFirstSection(html) {
+  const first = html.indexOf('<h2');
+  const second = first < 0 ? -1 : html.indexOf('<h2', first + 3);
+  return second < 0 ? [html, ''] : [html.slice(0, second), html.slice(second)];
+}
+
 const files = readdirSync(CONTENT).filter((f) => f.endsWith('.md')).sort();
 if (!files.length) throw new Error(`no markdown found in ${CONTENT}`);
 
@@ -232,6 +314,9 @@ const posts = files.map((file) => {
   }
   const readTime = String(data.read_time ?? '5 min read');
   const env = { ids: new Set(), toc: [] };
+  const tools = resolveTools(file, data.tools);
+  const rendered = md.render(content, env);
+  const [html, tail] = tools.length ? splitAfterFirstSection(rendered) : [rendered, ''];
 
   return {
     slug,
@@ -253,7 +338,12 @@ const posts = files.map((file) => {
     // thing the post has to an outline of what the picture should show.
     headings: [...content.matchAll(/^#{2,3}\s+(.+?)\s*$/gm)]
       .map((m) => m[1].replace(/[`*_]/g, '').trim()),
-    html: md.render(content, env),
+    // Ids only in the index; the name and blurb of each go into the post's own
+    // content module, so the index every blog page loads does not carry them.
+    tools: tools.map((t) => t.id),
+    toolCards: tools,
+    html,
+    tail,
     toc: env.toc,
   };
 });
@@ -285,11 +375,14 @@ for (const post of posts) {
   writeFileSync(
     join(OUT_POSTS, `${post.slug}.ts`),
     `${banner}export const html = ${JSON.stringify(post.html)};\n\n` +
-    `export const toc: { id: string; text: string }[] = ${JSON.stringify(post.toc)};\n`,
+    `export const tail = ${JSON.stringify(post.tail)};\n\n` +
+    `export const toc: { id: string; text: string }[] = ${JSON.stringify(post.toc)};\n\n` +
+    `export const tools: { id: string; label: string; blurb: string; href: string }[] = `
+    + `${JSON.stringify(post.toolCards)};\n`,
   );
 }
 
-const meta = posts.map(({ html, headings, toc, ...rest }) => rest);
+const meta = posts.map(({ html, tail, headings, toc, toolCards, ...rest }) => rest);
 
 const blogTopics = topics.map(({ id, name, icon, summary }) => ({
   id, name, icon, summary,

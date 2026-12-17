@@ -1993,3 +1993,51 @@
     .sol-cycle-toggle { display: none; }
 
 }
+
+/* ---- EMV certification: the answer block under the hero, and the proof row ---- */
+
+.sol-emv-answer { padding-bottom: var(--sp-8); }
+
+.sol-emv-answer-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--sp-8) var(--sp-10);
+    padding: var(--sp-8);
+}
+
+.sol-emv-answer-title { font-size: var(--fs-2xl); font-weight: var(--fw-medium); letter-spacing: var(--ls-tight); line-height: var(--lh-snug); }
+.sol-emv-answer-lede { max-width: 68ch; margin-top: var(--sp-3); color: var(--muted); font-size: var(--fs-md); line-height: 1.6; text-wrap: pretty; }
+.sol-emv-answer-list { display: grid; gap: var(--sp-3); margin: var(--sp-6) 0 0; }
+
+.sol-emv-answer-list > div {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--sp-4);
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--line2);
+}
+
+.sol-emv-answer-list dd { margin: 0; color: var(--text); font-size: var(--fs-base); line-height: 1.55; text-wrap: pretty; }
+.sol-emv-answer-cta { display: grid; justify-items: start; gap: var(--sp-3); }
+.sol-emv-answer-note { color: var(--faint); font-size: var(--fs-sm); }
+
+.sol-emv-proof {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 40px;
+}
+
+.sol-emv-proof-card { display: grid; gap: var(--sp-3); padding: var(--sp-6); }
+.sol-emv-proof-card h3 { font-size: var(--fs-lg); font-weight: var(--fw-medium); letter-spacing: var(--ls-snug); line-height: var(--lh-snug); }
+
+@media (max-width: 900px) {
+    .sol-emv-answer-panel { grid-template-columns: minmax(0, 1fr); padding: var(--sp-6); }
+}
+
+@media (max-width: 600px) {
+    .sol-emv-answer-list > div { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+    .sol-emv-proof { grid-template-columns: minmax(0, 1fr); }
+}

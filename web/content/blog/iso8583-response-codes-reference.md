@@ -2,75 +2,76 @@
 title: "ISO 8583 Response Codes (Field 39): Common Values, Meaning, and Decline Triage"
 description: "A practical guide to ISO 8583 Field 39 response codes—what they mean, how to triage declines, and how to avoid mistaking format errors for issuer decisions."
 date: "2025-03-15"
-updated: "2026-12-14"
+updated: "2026-12-17"
 tags: [Field 39, response code, declines, ISO 8583, troubleshooting]
+tools: [bitmap-calculator, /simulator/host]
 category: "ISO8583 Fundamentals"
 author: "Sourabh Kaushik"
-read_time: "4 min read"
+read_time: "6 min read"
 ---
 
-When a card transaction fails, someone always asks: **“What did the issuer say?”** In many ISO 8583 implementations, the first-pass answer is **Field 39**, the **response code**. It looks simple—two characters—but it sits at the intersection of issuer policy, fraud rules, stand-in processing, merchant category restrictions, and plain old **message formatting mistakes**.
+**Field 39**, the **response code**, is the two characters in an ISO 8583 response that say what happened to the request: approved, declined, or not processed at all. It is the first thing anyone looks at when a transaction fails, and it is often read for more than it says. A `05` is an issuer decision. A `30` is a defect in the message. A `91` means nobody decided anything.
 
-This article provides a **practical** Field 39 mindset: how to interpret common patterns, how to triage declines without jumping to conclusions, and how to separate **host decisions** from **integration errors**. For hands-on inspection of ISO 8583 artifacts, consider **ISO8583Studio**, a **free cross-platform desktop application** for payment developers ([https://iso8583.studio](https://iso8583.studio)).
+This article shows where DE 39 sits in a real `0210`, decodes an approval and a decline side by side, lists every code in the ISO 8583:1987 base set, and sorts the codes by what the sender should do next.
 
-## What Field 39 represents
+## Where Field 39 sits
 
-Field 39 communicates the **authorization outcome** (or a processing outcome for non-financial messages, depending on context). Networks add their own values alongside the base set (`91` and `96`, for instance, are base codes, not private ones), but the base set below has the same meaning in every country and network—**your implementation guide** defines valid values, synonyms, and special stand-in behaviors.
+DE 39 is `an 2`: two alphanumeric characters, fixed length, present in every response and absent from requests (some advices carry it too, to report an outcome that has already happened). Bit 39 is in the fifth bitmap byte (bits 33 to 40), next to DE 37, the retrieval reference number, and DE 38, the authorization identification response.
 
-## The two-character format: not always “obvious”
+An approved purchase response, shown as text with MTI and fields in ASCII and the bitmap as hex characters:
 
-Field 39 is often displayed as:
+```text
+0210723800000EC080001641111111111111110000000000000125501217093015000123093015121763510900012383104200TERM0001MERCHANT0000001840
+```
 
-- Two **numeric digits** (`00`, `05`, `51`, …)
-- Sometimes **alphanumeric** codes in certain environments (rarer, but possible depending on variant)
+| Field | Characters | Meaning |
+|---|---|---|
+| MTI | `0210` | Financial transaction response |
+| Bitmap | `723800000EC08000` | Fields 2, 3, 4, 7, 11, 12, 13, 37, 38, 39, 41, 42, 49 |
+| DE 2 | `16` `4111111111111111` | PAN, echoed |
+| DE 3 | `000000` | Processing code, echoed |
+| DE 4 | `000000012550` | Amount 125.50, echoed |
+| DE 7 | `1217093015` | Transmission date and time, echoed |
+| DE 11 | `000123` | STAN, echoed |
+| DE 12, DE 13 | `093015`, `1217` | Local time and date, echoed |
+| DE 37 | `635109000123` | Retrieval reference number, echoed |
+| DE 38 | `831042` | Authorization code, assigned by the issuer |
+| **DE 39** | `00` | **Approved** |
+| DE 41, DE 42 | `TERM0001`, `MERCHANT0000001` | Terminal and card acceptor, echoed |
+| DE 49 | `840` | Currency, echoed |
 
-Always confirm whether your network uses:
+The same request declined for insufficient funds:
 
-- **Approved** vs **declined** vs **partial approval** conventions
-- **Retry** vs **do-not-retry** guidance for specific codes
+```text
+0210723800000AC080001641111111111111110000000000000125501217093015000123093015121763510900012351TERM0001MERCHANT0000001840
+```
 
-## “Approved” is not always only `00`
+Two things differ, and both matter to a parser:
 
-Many teams anchor on `00` as approval, but some flows use additional approved/partial-approved semantics depending on the processor. If you build merchant UX solely around `00`, you may mishandle legitimate partial approvals where permitted.
+| | Approved | Declined |
+|---|---|---|
+| Bitmap byte 5 | `0E` = `0000 1110`: bits 37, 38, 39 | `0A` = `0000 1010`: bits 37, 39 |
+| DE 38 | `831042` | absent |
+| DE 39 | `00`, at characters 101 to 102 | `51`, at characters 95 to 96 |
+| Message length | 128 characters | 122 characters |
 
-## Common decline families
+A decline carries no authorization code, so bit 38 is clear and DE 39 starts six characters earlier. Code that reads the response code from a fixed offset gets `83` out of the approved message if it was written against a decline, and reports a response code that does not exist. Read the bitmap, then walk the fields. The [bitmap calculator](/tools/app/bitmap-calculator) decodes `723800000EC08000` and `723800000AC08000` into the two field lists.
 
-Learn these **categories** first; the code table further down gives the standard values.
+### Encoding
 
-### Insufficient funds / credit line
+The two characters are sent in the link's character set. `00` is the bytes `30 30` in ASCII and `F0 F0` in EBCDIC; `51` is `35 31` and `F5 F1`. A host that expects EBCDIC and receives ASCII `30 30` sees two unprintable characters, which is a format problem and has nothing to do with the issuer.
 
-Often discussed with codes that imply **not sufficient funds** or credit limits. Merchant messaging typically needs careful wording to avoid asserting “issuer said X” when the code is ambiguous across card brands.
+The field is alphanumeric because not every code is a number. The base set is numeric, and networks add letter codes of their own: Visa's `N7`, a decline for a CVV2 mismatch, is one. Compare DE 39 as a string, never as an integer.
 
-### Expired card / invalid card
+## What the code answers
 
-These declines may correlate with **date issues**, **bad PAN entry**, or token problems—not only “expired plastic.”
+DE 39 answers the message it arrives in, so the same `00` means different things by MTI:
 
-### Restricted card / activity not allowed
+- In a `0110` or `0210`, the transaction is approved.
+- In a `0410` or `0430`, the reversal was accepted. It says nothing about the original transaction.
+- In an `0810`, the sign-on, echo test or key exchange succeeded.
 
-Sometimes the issuer blocks a merchant category, geography, or transaction type.
-
-### Suspected fraud / security
-
-Fraud-related outcomes can be volatile; retries may worsen risk scoring.
-
-### Format / system errors (the integration trap)
-
-Some environments expose codes that effectively mean “this did not reach issuer decisioning” or “system error.” **Do not** treat every non-`00` as a moral judgment from the issuer—first confirm the message was well-formed and MAC-valid.
-
-## Troubleshooting workflow: Field 39 is step three, not step one
-
-A disciplined triage order:
-
-1. **Transport success**: did the message reach the correct endpoint?
-2. **Parsing validity**: MTI, bitmap, field boundaries, required fields present?
-3. **Cryptographic validity**: MAC/HMAC/CMAC correct where required?
-4. **Business outcome**: now interpret Field 39 in context.
-
-Skipping straight to Field 39 is how teams “fix” issuer policies that were never the problem.
-
-## Correlation fields: response matching done right
-
-When debugging declines, capture correlation identifiers your network uses (examples often include STAN/time components, retrieval references, and network-specific tokens—**per your guide**). If your response cannot be matched to a request, your Field 39 interpretation may be analyzing the wrong transaction entirely.
+When no response arrives at all there is no DE 39. A gateway that reports `91` or `68` after a timeout has made that code up locally; the issuer may still have approved, which is why a timed-out `0200` is followed by a reversal.
 
 ## The ISO 8583:1987 base response codes, complete list
 
@@ -154,24 +155,29 @@ The approvals are `00`, `08`, `10`, `11`, `16` and `32`, and only `00` is uncond
 
 **Note:** your network's implementation guide is authoritative for the codes it adds or redefines (Visa, Mastercard and the domestic switches each extend this list), and for which codes a given endpoint may send. See the [complete list of ISO 8583 data elements](/blogs/iso8583-data-elements-complete-list) for where DE 39 sits and the [MCC list](/blogs/merchant-category-codes-mcc-list) for the category blocks that produce `57` and `62`.
 
-## When Field 39 lies (indirectly)
+## Sorting the codes by what to do next
 
-Field 39 can mislead if:
+| Next step | Codes | Why |
+|---|---|---|
+| Complete the sale | `00`, `08`, `10`, `11`, `16`, `32` | Approved. For `10` and `32` use the amount the response carries, which is lower than the amount requested |
+| Decline, tell the cardholder | `01`, `02`, `05`, `51`, `54`, `57`, `61`, `62`, `65` | An issuer decision about this card or account |
+| Ask for the PIN again | `55` | Incorrect PIN; `75` and `38` mean the tries are used up |
+| Retain the card | `04`, `07`, `33` to `38`, `41`, `43`, `67` | Pick-up codes, acted on by ATMs and attended terminals |
+| Retry later | `19`, `68`, `90`, `91`, `96` | Nothing was decided; the same message may succeed |
+| Fix the message or the set-up | `03`, `12`, `13`, `14`, `15`, `30`, `31`, `40`, `58`, `92`, `94`, `95` | The request was wrong for this terminal, merchant or route; retrying the same bytes gives the same answer |
 
-- You parsed the wrong message due to boundary errors
-- You are looking at a gateway-mapped code that differs from the raw issuer code
-- Stand-in authorization substituted a simplified outcome
+`94`, duplicate transmission, deserves care: it means the receiver has already seen this STAN and date and time. Sending the message again with the same trace data will be rejected again; the original may well have been approved.
 
-Always ask: **Are we seeing issuer-native codes or processor-normalized codes?**
+## When the code is not the issuer's
 
-## How ISO8583Studio supports decline investigations
+Three situations put a code in DE 39 that the issuer never chose:
 
-ISO8583Studio helps you validate the mechanical correctness of a message before you debate issuer policy: **ISO 8583** structure inspection, **EMV** TLV parsing for chip contexts, and cryptographic utilities for **MAC** verification—alongside simulators for rehearsing flows.
+- **Stand-in processing.** When the issuer is unreachable the network answers on its behalf from stored limits. The code is a normal `00` or `05`, and other fields say who decided.
+- **Mapping.** A gateway or processor often translates network codes into its own set before passing them on. A support desk looking at `05` may be looking at a dozen different upstream codes folded into one.
+- **Local rejection.** A switch that cannot parse the request, or cannot verify its MAC, answers `30` or `96` itself and the message never reaches the issuer.
 
-Download the latest release for **Windows**, **macOS**, or **Linux**:
-
-[iso8583.studio/download](https://iso8583.studio/download)
+So when a decline is disputed, establish first whether the code came from the issuer, the network or an intermediate host, and get the raw response with its bitmap before reading the two characters.
 
 ## Conclusion
 
-**Field 39** is the headline, but it is rarely the whole story. Use it as the outcome signal **after** you establish that the message was framed correctly, authenticated correctly, and correlated to the right request. Build a network-specific mapping, teach support teams which codes are retry-safe, and keep debugging disciplined. **ISO8583Studio** gives payment developers a local workbench to inspect ISO 8583 traces and related crypto/EMV artifacts—so your next “declined” ticket is solved with evidence, not guesses.
+DE 39 is two characters whose position depends on the bitmap and whose meaning depends on the MTI and on who set it. Parse the response properly, compare the code as text, and sort it into approve, decline, retry or fix before deciding what to show the cardholder. To see each case on a live link, script the response code in the [host simulator](/simulator/host) and send it a `0200`.

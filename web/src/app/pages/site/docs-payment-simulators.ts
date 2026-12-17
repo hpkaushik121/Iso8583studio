@@ -57,6 +57,7 @@ const STATUS: Record<string, Pick<SimCard, 'status' | 'tone' | 'badge'>> = {
                       lede="ISO8583Studio is a free, open-source ISO 8583 simulator suite for the desktop: nine simulators covering every party in a payment network, from the card and the terminal to the switch, the HSM and the issuer. Send a 0200 to a host you control, script the 0210, translate a PIN block through a simulated payShield — with no bank connection and nothing leaving your machine. Each card links to that simulator's full documentation.">
         <a class="btn btn--primary btn--glow" [href]="releases">Download Studio<ui-icon name="arrow-up-right" [size]="16" /></a>
         <a class="btn btn--secondary" [routerLink]="[]" fragment="simulators">Browse the simulators<ui-icon name="arrow-down" [size]="16" /></a>
+        <a class="btn btn--ghost" routerLink="/end-to-end">See the whole transaction, end to end<ui-icon name="arrow-right" [size]="16" /></a>
       </app-guide-hero>
 
       <app-guide-layout [rail]="rail" badge="Simulator index">

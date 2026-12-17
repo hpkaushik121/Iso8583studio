@@ -3,6 +3,7 @@ title: "DEA Key Management: Hierarchies, ZMK, ZPK, ZAK, ZEK, and Exchange Protoc
 description: "Understand DEA-style key hierarchies and roles of ZMK, ZPK, ZAK, and ZEK—plus exchange patterns for payment hosts and HSM testing."
 date: "2025-07-12"
 tags: [DEA, key hierarchy, ZMK, ZPK, key exchange]
+tools: [dea-keys]
 category: "Key Management"
 author: "Sourabh Kaushik"
 read_time: "3 min read"

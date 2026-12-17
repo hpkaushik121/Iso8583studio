@@ -1,5 +1,9 @@
 package `in`.aicortex.iso8583studio.ui.screens.tr31keyblock
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+import `in`.aicortex.iso8583studio.samples.rememberToolTab
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolTab
@@ -134,7 +138,7 @@ private object Tr31LogManager {
  * Verified against reference vectors, e.g. KBPK 2F67…92B6 wrapping key 09B4…9A69
  * under header B0096B0AN00E0000 yields KBEK A062…CF0F / KBAK 3FBD…6124.
  */
-private object Tr31CryptoService {
+internal object Tr31CryptoService {
 
 
     data class EncodeResult(
@@ -372,8 +376,8 @@ private object Tr31CryptoService {
 
 @Composable
 fun Tr31KeyBlockScreen( onBack: () -> Unit) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
     val tabList = Tr31KeyBlockTabs.values().toList()
+    var selectedTabIndex by rememberToolTab(tabList.size)
     val selectedTab = tabList[selectedTabIndex]
 
     val body: @Composable () -> Unit = {
@@ -439,19 +443,19 @@ fun Tr31KeyBlockScreen( onBack: () -> Unit) {
 
 @Composable
 private fun EncodeTab() {
-    var kbpk by remember { mutableStateOf("2F67F1796EA74C01132F808FB3C8AB979E4C6D3EF25192B6") }
+    var kbpk by rememberToolField("kbpk", "2F67F1796EA74C01132F808FB3C8AB979E4C6D3EF25192B6")
 
-    var plainKey by remember { mutableStateOf("09B471B7055CBD564D9596B8B141713C65E4F96AE42E9A69") }
-    var header by remember { mutableStateOf("") }
-    var versionId by remember { mutableStateOf(versionIdOptions()[1]) }
-    var keyUsage by remember { mutableStateOf(keyUsageOptions()[0]) }
-    var algorithm by remember { mutableStateOf("A - AES") }
-    var modeOfUse by remember { mutableStateOf(modeOfUseOptions()[0]) }
-    var keyVersion by remember { mutableStateOf("00") }
-    var exportability by remember { mutableStateOf(exportabilityOptions()[0]) }
-    var optKeyBlocks by remember { mutableStateOf("00") }
-    var reserved by remember { mutableStateOf("00") }
-    var optionalHeaders by remember { mutableStateOf("") }
+    var plainKey by rememberToolField("plainKey", "09B471B7055CBD564D9596B8B141713C65E4F96AE42E9A69")
+    var header by rememberToolField("header")
+    var versionId by rememberToolChoice("versionId", versionIdOptions(), versionIdOptions()[1])
+    var keyUsage by rememberToolChoice("keyUsage", keyUsageOptions(), keyUsageOptions()[0])
+    var algorithm by rememberToolChoice("algorithm", algorithmOptions(), "A - AES")
+    var modeOfUse by rememberToolChoice("modeOfUse", modeOfUseOptions(), modeOfUseOptions()[0])
+    var keyVersion by rememberToolField("keyVersion", "00")
+    var exportability by rememberToolChoice("exportability", exportabilityOptions(), exportabilityOptions()[0])
+    var optKeyBlocks by rememberToolField("optKeyBlocks", "00")
+    var reserved by rememberToolField("reserved", "00")
+    var optionalHeaders by rememberToolField("optionalHeaders")
     var isLoading by remember { mutableStateOf(false) }
 
     val isFormValid = Tr31ValidationUtils.validateHex(plainKey, "Plain Key").state == ValidationState.VALID
@@ -479,7 +483,7 @@ private fun EncodeTab() {
                     ModernDropdownField(label = "", value = keyUsage, options = opts, onSelectionChanged = { keyUsage = opts[it] })
                 }
                 FormRow("Algorithm:") {
-                    val opts = listOf("A - AES", "T - Triple DES", "D - Single DES", "E - Elliptic Curve", "H - HMAC", "R - RSA", "S - DSA")
+                    val opts = algorithmOptions()
                     ModernDropdownField(label = "", value = algorithm, options = opts, onSelectionChanged = { algorithm = opts[it] })
                 }
                 FormRow("Mode of Use:") {
@@ -544,6 +548,8 @@ private fun EncodeTab() {
         }
     }
 }
+
+private fun algorithmOptions(): List<String> = listOf("A - AES", "T - Triple DES", "D - Single DES", "E - Elliptic Curve", "H - HMAC", "R - RSA", "S - DSA")
 
 private fun versionIdOptions(): List<String> = listOf(
     "A - Key Variant Binding Method",
@@ -610,8 +616,8 @@ private fun exportabilityOptions(): List<String> = listOf(
 
 @Composable
 private fun DecodeTab() {
-    var kbpk by remember { mutableStateOf("2F67F1796EA74C01132F808FB3C8AB979E4C6D3EF25192B6") }
-    var keyBlock by remember { mutableStateOf("") }
+    var kbpk by rememberToolField("decode.kbpk", "2F67F1796EA74C01132F808FB3C8AB979E4C6D3EF25192B6")
+    var keyBlock by rememberToolField("decode.keyBlock")
     var dataInput by remember { mutableStateOf("ASCII") }
     var isLoading by remember { mutableStateOf(false) }
 

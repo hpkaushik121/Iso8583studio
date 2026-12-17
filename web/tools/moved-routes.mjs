@@ -1,8 +1,10 @@
 /**
  * Old /docs/* URL -> its new home. Simulator pages live under /simulator/*
  * (suffix dropped: /docs/hsm-simulator -> /simulator/hsm) and tool pages under
- * /tools/*. postbuild.mjs writes a meta-refresh stub at each old route;
- * check-links.mjs verifies every stub points where this map says.
+ * /tools/*. postbuild.mjs turns each entry into a meta-refresh stub on GitHub
+ * Pages (HOSTING=github) or into 301 lines in _redirects on Cloudflare Pages
+ * (HOSTING=cloudflare); check-links.mjs verifies either against this map.
+ * Adding a moved route is one line here, nothing else.
  */
 export const MOVED_ROUTES = {
   '/docs/host-simulator': '/simulator/host',

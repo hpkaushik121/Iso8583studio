@@ -9,6 +9,7 @@ import {
 import { GlassPanel } from './glass-panel';
 import { GlassSpec, HubStage, HubTool } from './glass-model';
 import { ToolHub } from './tool-hub';
+import { ToolRun, ToolStrip } from './tool-launch';
 
 /** Payload of a tool guide's custom block: which glass panel to draw, and its caption. */
 export interface ToolPanelRef {
@@ -44,6 +45,12 @@ export interface ToolSection {
   /** Rich lede. */
   intro?: string;
   blocks: ToolBlock[];
+  /**
+   * Slug of the tool in the in-browser app, when the section's id is not the
+   * id of a hub tile (a tile's own `app` is found by id). Sets the buttons
+   * that close the section.
+   */
+  app?: string;
 }
 
 /** Everything one tool guide page is rendered from. */
@@ -98,6 +105,12 @@ export interface ToolGuideData {
  * (`all-tools`), one section per tool with its glass panels, Tips (`tips`) and
  * the closing download panel (`download`).
  *
+ * The way into the browser app is on the page three times (tool-launch.ts):
+ * the strip under the hero (the guide's `slug` is also the browser app's
+ * category slug), the hub's tiles, and the two buttons closing each tool's
+ * section — "Run in browser, no install" and "Download desktop", or the
+ * download alone for a tool that only runs on the desktop.
+ *
  *   @Component({ …, imports: [ToolGuide], template: `<app-tool-guide [guide]="guide" />` })
  *   export class DocsEmvToolsPage { protected readonly guide = EMV_TOOLS_GUIDE; }
  *
@@ -111,7 +124,7 @@ export interface ToolGuideData {
   selector: 'app-tool-guide',
   imports: [
     RouterLink, UiIcon, GuideHero, GuideFrame, GuideLayout, GuideSection, GuideBlocks, GuideCards,
-    GuideFeatures, GuideTips, GuideCta, GuideRich, GlassPanel, ToolHub,
+    GuideFeatures, GuideTips, GuideCta, GuideRich, GlassPanel, ToolHub, ToolRun, ToolStrip,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'tool-guide' },
@@ -120,6 +133,7 @@ export interface ToolGuideData {
     <app-guide-hero [heading]="g.title" [crumbs]="crumbs()" [meta]="g.meta" [lede]="g.lede" [dots]="true">
       <a class="btn btn--primary btn--glow" [href]="releases">Download Studio<ui-icon name="arrow-up-right" [size]="16" /></a>
       <a class="btn btn--secondary" [routerLink]="[]" fragment="all-tools">Browse the tools<ui-icon name="arrow-down" [size]="16" /></a>
+      <app-tool-strip gdHeroFoot class="gd-hero-foot ds-fade" [style.--d]="1400" [category]="g.slug" />
       <app-guide-frame gdHeroVisual>
         <app-tool-hub [heading]="g.hub.title" [sub]="g.hub.sub" [tools]="g.hub.tools" [stages]="g.hub.stages"
                       [columns]="g.hub.columns" [category]="g.hub.category" [dense]="!!g.hub.dense"
@@ -152,6 +166,7 @@ export interface ToolGuideData {
               </div>
             </ng-template>
           </app-guide-blocks>
+          @if (runs().get(section.id); as run) { <app-tool-run [app]="run.app" /> }
         </app-guide-section>
       }
 
@@ -181,6 +196,23 @@ export class ToolGuide {
     { id: 'tips', label: 'Tips', icon: 'lightbulb' },
     { id: 'download', label: 'Try it', icon: 'download-simple' },
   ]);
+
+  /**
+   * The sections that document one tool, and that tool's slug in the browser
+   * app (null when it runs on the desktop only). A section is a tool's when it
+   * names an `app` itself or shares its id with a hub tile; the reference
+   * sections in between get no buttons.
+   */
+  protected readonly runs = computed(() => {
+    const guide = this.guide();
+    const tiles = new Map(guide.hub.tools.map((tool) => [tool.id, tool]));
+    const runs = new Map<string, { app: string | null }>();
+    for (const section of guide.sections) {
+      const tile = tiles.get(section.id);
+      if (section.app || tile) runs.set(section.id, { app: section.app ?? tile?.app ?? null });
+    }
+    return runs;
+  });
 
   protected caption(ref: ToolPanelRef): string {
     const guide = this.guide();

@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
 import { styleBundles } from '../../core/route-styles';
 import { TOOLS_APP_TOOLS, toolsAppSeo } from './tools-app.data';
+import { TOOLS_APP_VARIANTS, toolsAppVariantPath, toolsAppVariantSeo } from './tools-app.variants';
 import { faqJsonLd } from '../../core/seo';
 import { downloadJsonLd } from './catalog.data';
 import { RELEASE } from '../../core/release';
 import { CLOUD_SIMULATORS_FAQ, EMV_CERTIFICATION_FAQ, HOME_FAQ, KERNEL_FAQ, MIDDLEWARE_FAQ, PRO_FAQ } from './faq.data';
+import { referenceRoutes } from './reference.routes';
 
 /** One lazy component per page. */
 export const siteRoutes: Routes = [
@@ -62,7 +64,7 @@ export const siteRoutes: Routes = [
             "image": "https://iso8583.studio/images/img.png",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Windows 10+, macOS 10.14+",
-            "softwareVersion": "1.0.0",
+            "softwareVersion": RELEASE.installers,
             "releaseNotes": "https://iso8583.studio/docs/versions",
             "downloadUrl": "https://iso8583.studio/download",
             "isAccessibleForFree": true,
@@ -242,7 +244,7 @@ export const siteRoutes: Routes = [
     loadComponent: () => import('./emv-certification').then((c) => c.EmvCertificationPage),
     resolve: { styles: styleBundles('solutions') },
     data: { seo: {
-      "title": "EMV Certification Services — L1, L2, L3 | ISO8583Studio",
+      "title": "EMV Certification Services: L1, L2, L3 | ISO8583Studio",
       "description": "EMV Level 1, 2 and 3 certification and development services: kernel expertise, pre-certification testing and lab submission support.",
       "keywords": "EMV certification, EMV L1 L2 L3 certification, EMV kernel certification, terminal certification services, pre-certification testing, EMVCo lab submission, Visa Mastercard scheme certification",
       "path": "/emv-certification",
@@ -333,7 +335,7 @@ export const siteRoutes: Routes = [
     resolve: { styles: styleBundles('guide', 'tools') },
     data: { seo: {
       "title": "Online EMV & ISO8583 Payment Tools, Free | ISO8583Studio",
-      "description": "Free online payment tools: ISO 8583 bitmap, EMV TLV parser, ARQC, PIN block, DUKPT, TR-31, CVV, MAC, DES/AES and hash calculators in your browser, nothing sent to a server.",
+      "description": "Free online payment tools: ISO 8583 bitmap, EMV TLV parser, ARQC, PIN block, DUKPT, TR-31, CVV, MAC and DES/AES calculators. All run in your browser.",
       "keywords": "online payment tools, EMV tools online, ISO8583 tools online, online DUKPT calculator, pin block calculator online, 3DES calculator online, TR-31 key block calculator, ARQC calculator online, CVV calculator online, payment crypto tools browser",
       "path": "/tools/app",
       "ogType": "website",
@@ -346,6 +348,13 @@ export const siteRoutes: Routes = [
     loadComponent: () => import('./tools-app').then((c) => c.ToolsAppPage),
     resolve: { styles: styleBundles('guide', 'tools') },
     data: { seo: toolsAppSeo(tool) },
+  })),
+  // Mode pages of a tool (the ISO 9564 PIN block formats): own title and canonical, same component.
+  ...TOOLS_APP_VARIANTS.map((v) => ({
+    path: toolsAppVariantPath(v).slice(1),
+    loadComponent: () => import('./tools-app').then((c) => c.ToolsAppPage),
+    resolve: { styles: styleBundles('guide', 'tools') },
+    data: { seo: toolsAppVariantSeo(v) },
   })),
   {
     path: "tools/card-validation",
@@ -428,8 +437,8 @@ export const siteRoutes: Routes = [
     loadComponent: () => import('./docs-host-simulator').then((c) => c.DocsHostSimulatorPage),
     resolve: { styles: styleBundles('guide', 'sims') },
     data: { seo: {
-      "title": "ISO8583 Host Simulator for POS & ATM Testing | ISO8583Studio",
-      "description": "ISO8583 host simulator: play acquirer or issuer for POS and ATM traffic in server, client or proxy mode over TCP/IP, REST or RS232, with scripted 0210 responses.",
+      "title": "ISO 8583 Simulator: Free Host for POS & ATM | ISO8583Studio",
+      "description": "ISO 8583 host simulator: play acquirer or issuer for POS and ATM traffic over TCP/IP, REST or RS232, beside the payShield HSM, POS and APDU simulators.",
       "keywords": "ISO 8583 host simulator, payment host emulator, acquirer simulator, issuer simulator, POS terminal testing, ATM testing tool, ISO8583 message builder, transaction rule engine, payment gateway simulator, TCP/IP payment gateway, REST payment API, RS232 serial payment, dial-up payment connection, ISO 8583 message parser, MTI message type indicator, processing code, ISO 8583 field mapping, ByteArray message format, JSON ISO8583, XML ISO8583, payment proxy server, unsolicited message, host handler, transaction monitoring, payment protocol testing, financial message analysis, payment testing environment, gateway configuration, SSL TLS payment, DES 3DES AES encryption, payment log visualization",
       "path": "/simulator/host",
       "ogType": "article",
@@ -480,8 +489,8 @@ export const siteRoutes: Routes = [
     loadComponent: () => import('./docs-hsm-simulator').then((c) => c.DocsHsmSimulatorPage),
     resolve: { styles: styleBundles('guide', 'sims') },
     data: { seo: {
-      "title": "Thales payShield 10K HSM Simulator, Free | ISO8583Studio",
-      "description": "Free Thales payShield 10K HSM simulator: 41 host commands for LMK storage, key management, PIN block translation, PVV, MAC, RSA and DUKPT, on Windows and macOS.",
+      "title": "payShield 10K Simulator, Free & Open Source | ISO8583Studio",
+      "description": "Free Thales payShield 10K HSM simulator: 41 host commands for keys, PIN, MAC, RSA and DUKPT. Runs beside the ISO 8583 host, POS and APDU simulators.",
       "keywords": "HSM simulator, HSM vendor profiles, SafeNet Luna, Utimaco CryptoServer, Futurex Excrypt, nCipher nShield, Thales payShield 10K emulator, payShield 9000, hardware security module, HSM emulator, payment HSM, key management, PIN block operations, PIN translation, PIN verification, DUKPT key derivation, ZMK zone master key, ZPK zone PIN key, TPK terminal PIN key, BDK base derivation key, ZEK zone encryption key, 3DES encryption, AES encryption, RSA key generation, MAC generation, ISO 9797, LMK local master key, key check value KCV, PIN block format, ISO 9564, VISA PVV, IBM 3624 PIN, cryptographic operations, payment security, HSM host commands, payShield commands, HSM testing, payment cryptography, financial HSM, key injection, secure key storage, HSM API, PIN encryption",
       "path": "/simulator/hsm",
       "ogType": "article",
@@ -570,8 +579,8 @@ export const siteRoutes: Routes = [
     loadComponent: () => import('./docs-payment-simulators').then((c) => c.DocsPaymentSimulatorsPage),
     resolve: { styles: styleBundles('guide', 'docs', 'longform') },
     data: { seo: {
-      "title": "ISO8583 Simulator Suite: Host, HSM, POS, ATM | ISO8583Studio",
-      "description": "Free ISO 8583 simulators for the desktop: host, Thales payShield HSM, HSM console, Android POS and APDU shipping; switch, issuer, ATM and ECR in development.",
+      "title": "ISO 8583 Simulators: Card, POS, Host and HSM | ISO8583Studio",
+      "description": "Free simulators for the whole transaction: card (APDU), Android POS, ISO 8583 host and Thales payShield HSM. Switch, issuer, ATM and ECR in development.",
       "keywords": "payment simulators, ISO 8583 simulator, host simulator, HSM simulator, POS simulator, APDU simulator, payment switch, issuer simulator, ATM simulator, ECR simulator",
       "path": "/simulator",
       "ogType": "website"
@@ -639,4 +648,31 @@ export const siteRoutes: Routes = [
       "ogType": "website"
     } },
   },
+  {
+    path: "end-to-end",
+    loadComponent: () => import('./end-to-end').then((c) => c.EndToEndPage),
+    resolve: { styles: styleBundles('longform') },
+    data: { seo: {
+      "title": "End-to-End Payment Test: Card, POS, Host, HSM | ISO8583Studio",
+      "description": "One chip-and-PIN test transaction, hop by hop: the card's ARQC, the POS 0200 with DE 55, the ISO 8583 host, payShield PIN translation and the 0210.",
+      "keywords": "end to end payment testing, ISO 8583 0200 example, DE 55 example, ARQC ARPC flow, PIN translation CA command, payment transaction flow, POS host HSM simulator",
+      "path": "/end-to-end",
+      "ogType": "article",
+      "author": "Sourabh Kaushik"
+    } },
+  },
+  {
+    path: "compare",
+    loadComponent: () => import('./compare').then((c) => c.ComparePage),
+    resolve: { styles: styleBundles('longform') },
+    data: { seo: {
+      "title": "ISO8583Studio vs Single-Layer HSM and Crypto Tools",
+      "description": "A facts-only capability table: what single-layer HSM or crypto tools cover and what ISO8583Studio covers across card, POS, ISO 8583 host and HSM.",
+      "keywords": "payment test tools comparison, HSM simulator comparison, ISO 8583 simulator vs HSM tool, payment crypto tools, end to end payment test lab",
+      "path": "/compare",
+      "ogType": "website"
+    } },
+  },
+  // /reference/*: EMV tag and payShield command pages (reference.routes.ts).
+  ...referenceRoutes,
 ];

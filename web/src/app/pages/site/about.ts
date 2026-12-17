@@ -163,6 +163,7 @@ export class AboutPage {
     { when: 'Jan 2025', what: 'The first guides are published: ISO 8583 message format, bitmaps and response codes.' },
     { when: 'May 2025', what: 'v1.0.0, the first public release: Host and HSM simulators, cipher tools, REST gateway mode and YAML configuration import and export, with Windows and macOS installers.' },
     { when: 'Apr 2026', what: 'v1.0.7 adds the HSM Command Console, a host-command client for payShield, Futurex, Luna, Utimaco and nShield.' },
-    { when: RELEASE.dateLabel.replace(/^(\w+) \d+, /, '$1 '), what: `v${RELEASE.version}, the current release: payShield M4 and GW host-command fixes in the HSM simulator.` },
+    { when: 'Jun 2026', what: 'v1.0.14: payShield M4 and GW host-command fixes in the HSM simulator.' },
+    { when: RELEASE.dateLabel.replace(/^(\w+) \d+, /, '$1 '), what: `v${RELEASE.version}, the current release: ${RELEASE.summary}` },
   ];
 }

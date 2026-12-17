@@ -69,6 +69,28 @@ export function catalogGroups(): CatalogGroup[] {
 
 export const catalogToolCount = (): number => TOOLS_APP_TOOLS.length + DESKTOP_ONLY_TOOLS.length;
 
+/*
+ * The counts the pages quote. Every "70+ tools", "63 tools in your browser"
+ * and "5 shipping, 4 in development" on the site should come from here, so a
+ * tool added to the catalog moves every number at once.
+ */
+
+/** The tools that run in the browser app (/tools/app). */
+export const browserToolCount = (): number => TOOLS_APP_TOOLS.length;
+
+/** The whole inventory rounded down to the ten, as copy quotes it: "70+". */
+export const catalogToolsLabel = (): string => `${Math.floor(catalogToolCount() / 10) * 10}+`;
+
+/** How many catalog tools (browser and desktop-only) sit in the given TOOLS_APP_CATEGORIES ids. */
+export const catalogCountIn = (...categories: string[]): number =>
+  [...TOOLS_APP_TOOLS, ...DESKTOP_ONLY_TOOLS].filter((t) => categories.includes(t.category)).length;
+
+/** Simulators by release state: 'Dev' on the nav chip is in development, the rest ship. */
+export function simulatorCounts(): { total: number; shipping: number; dev: number } {
+  const dev = SIMULATORS.filter((s) => s.chip === 'Dev').length;
+  return { total: SIMULATORS.length, shipping: SIMULATORS.length - dev, dev };
+}
+
 /** The desktop app as a SoftwareApplication whose featureList is the whole
  *  inventory, on the download page, so an AI engine can quote what the
  *  installer contains from one block. Same @id as the home graph's entry. */

@@ -1,12 +1,15 @@
 /**
  * Shared shapes for the screenshot-based tool references (DUKPT, MAC and Card
  * Validation). Those three pages have no glass panels: they show the app's own
- * screenshots, so their one custom block is a framed figure.
+ * screenshots, so their one custom block is a framed figure. They have no
+ * drawn hub either, so the way into the browser app is the `browser` tiles and
+ * each tool section's `app` (shared/glass/tool-launch.ts renders both).
  *
  * Imported by pages/data/{dukpt,mac,card-validation}-tools.data.ts and the
  * three pages that render them.
  */
 import type { GuideBlock, GuideRailItem } from '../shared/guide';
+import type { ToolAppLink } from '../shared/glass/tool-launch';
 
 /** A documentation screenshot: the WebP under /media/docs and its real pixel size. */
 export interface RefShot {
@@ -45,6 +48,13 @@ export interface RefSection {
   blocks?: RefBlock[];
   /** Rich. Drawn as the numbered tips card instead of blocks. */
   tips?: string[];
+  /**
+   * Set on a section that documents one tool. A slug is that tool in the
+   * browser app (/tools/app/<app>): the section closes on "Run in browser, no
+   * install" and "Download desktop". `null` is a tool that runs on the desktop
+   * only, which gets the download alone. Reference sections leave it unset.
+   */
+  app?: string | null;
 }
 
 export interface RefGuide {
@@ -58,6 +68,12 @@ export interface RefGuide {
   lede: string;
   /** Id of the section the hero's second CTA jumps to. */
   browse: string;
+  /**
+   * The category's tools that run in the browser, drawn as link tiles above
+   * the first section. tools/check-app-links.mjs checks every slug against
+   * the Kotlin catalog.
+   */
+  browser: ToolAppLink[];
   sections: RefSection[];
   cta: { heading: string; text: string };
 }

@@ -275,3 +275,7 @@
 .dx-list-desc { color: var(--muted); }
 .dx-list-chip { margin-left: auto; font-family: var(--mono); font-size: var(--fs-2xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
 .dx-list--tools { gap: 0; }
+
+/* The optional release-notes sign-up under the installers (site/download-updates.ts). */
+.dx-updates[hidden] { display: none; }
+.dx-updates .lead-form-host { margin: var(--sp-10) 0 0; }

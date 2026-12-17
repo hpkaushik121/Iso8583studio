@@ -3,6 +3,7 @@ title: "HSM Simulator Introduction: Why Payment Teams Simulate PayShield 10K"
 description: "Learn what an HSM does, why software simulation matters, and how ISO8583Studio’s PayShield 10K–compatible HSM Simulator accelerates payment development."
 date: "2025-04-20"
 tags: [HSM, PayShield, payment-security, simulation]
+tools: [/simulator/hsm]
 category: "HSM Simulator"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

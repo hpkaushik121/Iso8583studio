@@ -1384,3 +1384,68 @@
     .lf-person { grid-template-columns: minmax(0, 1fr); }
     .lf-timeline li { grid-template-columns: 72px 20px minmax(0, 1fr); }
 }
+
+/* ---- Reference pages (/reference/*, /end-to-end, /compare): `ref-` ---------
+   Built on the long-form shell, so they load this bundle and nothing else. */
+.ref-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 24px; }
+.ref-answer { margin: 0 0 18px; color: var(--text); font-size: var(--fs-lg); line-height: 1.6; text-wrap: pretty; }
+
+/* Tag and command grids on the two index pages. */
+.ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 4px 0 24px; padding: 0; list-style: none; }
+
+.ref-grid a {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    height: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line2);
+    border-radius: var(--r-md);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.ref-grid a:hover { border-color: var(--blue-line); color: var(--text); }
+.ref-grid b { color: var(--blue-hi); font-family: var(--mono); font-weight: 500; }
+.ref-grid--cmd a { grid-template-columns: 34px minmax(0, 1fr); }
+.ref-grid small { display: block; margin-top: 2px; color: var(--faint); font-size: var(--fs-xs); }
+
+/* A request or response on the wire, each field in the colour of its table row. */
+.ref-wire {
+    margin: 4px 0 12px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--card-deep);
+    font-family: var(--mono);
+    font-size: var(--fs-sm);
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.ref-wire-label { display: block; margin-bottom: 4px; color: var(--faint); font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; }
+.ref-seg { padding: 2px 3px; border-bottom: 2px solid currentcolor; }
+.ref-seg + .ref-seg { margin-left: 3px; }
+.ref-seg--ph { font-style: italic; opacity: .85; }
+.ref-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: var(--r-pill); background: currentcolor; }
+.ref-c0 { color: var(--faint); }
+.ref-c1 { color: var(--blue-hi); }
+.ref-c2 { color: var(--teal-hi); }
+.ref-c3 { color: var(--amber-hi); }
+.ref-c4 { color: var(--green-hi); }
+.ref-c5 { color: var(--red-hi); }
+.ref-c6 { color: var(--blue-lo); }
+.ref-c7 { color: var(--teal-lo); }
+.ref-field { color: var(--text); }
+.ref-mono { font-family: var(--mono); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+
+/* The hop-by-hop walk on /end-to-end. */
+.ref-hop-who { display: inline-flex; gap: 8px; align-items: center; margin: 0 0 10px; color: var(--teal-hi); font-family: var(--mono); font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; }
+.ref-yes { color: var(--teal-hi); }
+.ref-no { color: var(--faint); }

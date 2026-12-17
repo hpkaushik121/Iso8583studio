@@ -1,5 +1,9 @@
 package `in`.aicortex.iso8583studio.ui.screens.Emv.applicationCryptogram.emvCrypto41
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolEnum
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.platform.epochMillis
@@ -48,13 +52,13 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun CryptogramTab(calculatorLogManager: CalculatorLogManager,calculatorTab: CalculatorTab) {
-    var sessionKey by remember { mutableStateOf("022551C4FDF76E45988089BA31DC077C") }
-    var terminalData by remember { mutableStateOf("0000000010000000000000000710000000000007101302050030901B6A") }
-    var iccData by remember { mutableStateOf("3C00000103A4A082") }
-    var cryptogramType by remember { mutableStateOf(CryptogramType.ARQC) }
-    var paddingMethod by remember { mutableStateOf(PaddingMethods.METHOD_1_ISO_9797) }
-    var dataFormat by remember { mutableStateOf("Raw (concatenated values)") }
     val dataFormats = listOf("Raw (concatenated values)", "TLV (tags and lengths)")
+    var sessionKey by rememberToolField("ac.sessionKey", "022551C4FDF76E45988089BA31DC077C")
+    var terminalData by rememberToolField("ac.terminalData", "0000000010000000000000000710000000000007101302050030901B6A")
+    var iccData by rememberToolField("ac.iccData", "3C00000103A4A082")
+    var cryptogramType by rememberToolEnum("ac.type", CryptogramType.values().filter { it != CryptogramType.ARPC }, CryptogramType.ARQC)
+    var paddingMethod by rememberToolEnum("ac.padding", listOf(PaddingMethods.METHOD_1_ISO_9797, PaddingMethods.METHOD_2_ISO_9797), PaddingMethods.METHOD_1_ISO_9797)
+    var dataFormat by rememberToolChoice("ac.dataFormat", dataFormats, "Raw (concatenated values)")
     var isLoading by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }
 

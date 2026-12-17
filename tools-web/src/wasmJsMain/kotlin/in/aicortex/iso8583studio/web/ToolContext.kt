@@ -1,6 +1,7 @@
 package `in`.aicortex.iso8583studio.web
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import `in`.aicortex.iso8583studio.samples.ToolInputs
 import `in`.aicortex.iso8583studio.tools.ToolCategory
 import `in`.aicortex.iso8583studio.tools.WebTool
 
@@ -12,6 +13,14 @@ data class BrowseTools(val shown: Boolean, val toggle: () -> Unit)
 
 /** Provided by the shell; null only outside it (tests). */
 val LocalBrowseTools = staticCompositionLocalOf<BrowseTools?> { null }
+
+/**
+ * The inputs of the open tool and what the chrome's example row can do with them. Null on the
+ * home screen and for a tool that has no example yet.
+ */
+class ToolSession(val inputs: ToolInputs, val loadExample: () -> Unit)
+
+val LocalToolSession = staticCompositionLocalOf<ToolSession?> { null }
 
 /** Short badge for a category, as the site's panels show it. */
 fun ToolCategory.badge(): String = when (this) {

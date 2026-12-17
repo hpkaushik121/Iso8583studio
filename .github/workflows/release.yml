@@ -1,0 +1,407 @@
+# Builds the desktop installers for a version tag and publishes them as a
+# GitHub Release.
+#
+#   push a tag `1.0.18` (or `v1.0.18`)     -> builds and releases that version
+#   Actions > Release desktop installers
+#     > Run workflow, tag = 1.0.17         -> releases a tag that already exists
+#
+# The assets are named ISO8583Studio-<version>.dmg / .exe, the pattern 1.0.0
+# used. The site's download page and its analytics key on those two names:
+# web/tools/build-release.mjs picks the newest release that has both, so once
+# this workflow has published, the `site` job below rebuilds the site and every
+# download link, checksum and "installers are vX" line moves to the new version
+# with no code change.
+#
+# Installers are built with the Compose Desktop tasks composeApp/build.gradle.kts
+# defines through `targetFormats(Dmg, Msi, Deb, Exe)`:
+#   :composeApp:packageDmg  (macOS runner)
+#   :composeApp:packageExe  (Windows runner)
+#   :composeApp:packageDeb  (Linux runner)
+# They are unsigned, as 1.0.0 was (`signing { sign.set(false) }`).
+#
+# The package-manager jobs at the bottom (winget, Homebrew, Chocolatey,
+# SourceForge) are skipped until their secret exists. Each one says which
+# secret and which repository variables switch it on.
+name: Release desktop installers
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing version tag to build and release, e.g. 1.0.17'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  # Resolves the version, refuses a tag whose source declares a different
+  # packageVersion (the installers would be named for the wrong version), and
+  # works out which package-manager jobs have their secret.
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      winget: ${{ steps.channels.outputs.winget }}
+      homebrew: ${{ steps.channels.outputs.homebrew }}
+      chocolatey: ${{ steps.channels.outputs.chocolatey }}
+      sourceforge: ${{ steps.channels.outputs.sourceforge }}
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - name: Resolve the version
+        id: version
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::'$TAG' is not a version tag (expected 1.2.3 or v1.2.3)"; exit 1
+          fi
+          version="${TAG#v}"
+          declared=$(sed -n 's/^[[:space:]]*packageVersion[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' composeApp/build.gradle.kts | head -1)
+          if [ "$declared" != "$version" ]; then
+            echo "::error::tag $TAG does not match packageVersion \"$declared\" in composeApp/build.gradle.kts at that tag. Tag the commit that sets packageVersion = \"$version\"."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version from tag $TAG"
+      # A job-level `if:` cannot read `secrets`, so each secret is passed
+      # through the environment here and turned into a true/false output.
+      - name: Which package managers are configured
+        id: channels
+        env:
+          WINGET: ${{ secrets.WINGET_GITHUB_TOKEN }}
+          HOMEBREW: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          CHOCOLATEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+          SOURCEFORGE: ${{ secrets.SOURCEFORGE_SSH_KEY }}
+        run: |
+          for name in WINGET HOMEBREW CHOCOLATEY SOURCEFORGE; do
+            key=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')
+            if [ -n "${!name}" ]; then echo "$key=true"; else echo "$key=false"; fi >> "$GITHUB_OUTPUT"
+          done
+
+  build:
+    needs: prepare
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    # The .dmg and the .exe are the release. The other two are extras: if one
+    # fails, the release still goes out without it.
+    continue-on-error: ${{ matrix.optional }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # jpackage builds for the machine it runs on. The Intel image is the
+          # one every Mac can open (Apple silicon runs it under Rosetta 2), so
+          # it carries the plain name the site links to.
+          - name: macOS .dmg (Intel, runs on every Mac)
+            os: macos-15-intel
+            task: packageDmg
+            format: dmg
+            suffix: ''
+            optional: false
+          - name: macOS .dmg (Apple silicon)
+            os: macos-latest
+            task: packageDmg
+            format: dmg
+            suffix: '-arm64'
+            optional: true
+          - name: Windows .exe
+            os: windows-latest
+            task: packageExe
+            format: exe
+            suffix: ''
+            optional: false
+          # 22.04 rather than latest: jpackage copies the build machine's
+          # package names into the .deb's dependencies, and the names 24.04
+          # uses (libasound2t64 and friends) do not exist on older releases.
+          - name: Linux .deb
+            os: ubuntu-22.04
+            task: packageDeb
+            format: deb
+            suffix: ''
+            optional: true
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      # 21, the JDK static.yml already runs this Gradle build with. jpackage
+      # bundles this runtime into the installer, so users need no Java.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the installer
+        shell: bash
+        run: ./gradlew ":composeApp:${{ matrix.task }}" --no-daemon --stacktrace
+
+      # Compose writes to composeApp/build/compose/binaries/main/<format>/.
+      # The .dmg and .exe already carry the release name; the .deb comes out
+      # as iso8583studio_<version>_amd64.deb. All are copied to one pattern.
+      - name: Collect the installer
+        shell: bash
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          dir="composeApp/build/compose/binaries/main/${{ matrix.format }}"
+          ls -l "$dir"
+          count=$(find "$dir" -maxdepth 1 -type f -name '*.${{ matrix.format }}' | wc -l | tr -d ' ')
+          if [ "$count" != "1" ]; then echo "::error::expected one .${{ matrix.format }} in $dir, found $count"; exit 1; fi
+          mkdir -p dist
+          cp "$(find "$dir" -maxdepth 1 -type f -name '*.${{ matrix.format }}')" "dist/ISO8583Studio-${VERSION}${{ matrix.suffix }}.${{ matrix.format }}"
+          ls -l dist
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.format }}${{ matrix.suffix }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+          # Installers are already compressed.
+          compression-level: 0
+
+  # Publishes the release: not a draft, not a pre-release, marked latest.
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Fetch the installers
+        uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: dist
+          merge-multiple: true
+
+      # The site lists these sums on the download page, and falls back to this
+      # file when the API reports no digest for an asset.
+      - name: Checksums
+        working-directory: dist
+        run: |
+          for required in "ISO8583Studio-${VERSION}.dmg" "ISO8583Studio-${VERSION}.exe"; do
+            [ -f "$required" ] || { echo "::error::$required was not built"; exit 1; }
+          done
+          sha256sum ISO8583Studio-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      # `gh release create` uploads to a draft and publishes it once every
+      # asset is up, so the site never sees a half-uploaded release. A re-run
+      # for a tag that is already released replaces the assets instead.
+      - name: Publish the GitHub Release
+        working-directory: dist
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" ISO8583Studio-* SHA256SUMS.txt --clobber
+            gh release edit "$TAG" --draft=false --prerelease=false --latest
+          else
+            gh release create "$TAG" ISO8583Studio-* SHA256SUMS.txt \
+              --verify-tag --title "ISO8583Studio ${VERSION}" --generate-notes --latest
+          fi
+          gh release view "$TAG" --json tagName,isPrerelease,isDraft,assets --jq '{tagName, isPrerelease, isDraft, assets: [.assets[].name]}'
+
+  # Rebuilds and redeploys the site so the download page picks the new release
+  # up. A release published with GITHUB_TOKEN starts no workflow by itself;
+  # workflow_dispatch is the one event that token is allowed to raise.
+  site:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Redeploy the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run static.yml --ref "${{ github.event.repository.default_branch }}"
+
+  # ---------------------------------------------------------------------------
+  # Package managers. Each job is skipped until its secret is added under
+  # Settings > Secrets and variables > Actions, and reads its identifiers from
+  # repository VARIABLES (same page, Variables tab) so nothing here guesses a
+  # publisher name. None of them can fail the release: it is already out.
+  # ---------------------------------------------------------------------------
+
+  # winget: opens a pull request against microsoft/winget-pkgs with the new
+  # version. The package must already exist there; the first submission is done
+  # once by hand with `wingetcreate new <exe url>`.
+  #   secret   WINGET_GITHUB_TOKEN  classic PAT with `public_repo`, from the
+  #                                 account that will own the pull requests
+  #   variable WINGET_PACKAGE_ID    the identifier chosen at first submission,
+  #                                 in the form Publisher.Package
+  winget:
+    needs: [prepare, publish]
+    if: needs.prepare.outputs.winget == 'true'
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      PACKAGE_ID: ${{ vars.WINGET_PACKAGE_ID }}
+      WINGET_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
+    steps:
+      - name: Submit the new version
+        shell: pwsh
+        run: |
+          if (-not $env:PACKAGE_ID) { Write-Error "Set the repository variable WINGET_PACKAGE_ID"; exit 1 }
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/ISO8583Studio-$env:VERSION.exe"
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          .\wingetcreate.exe update $env:PACKAGE_ID --version $env:VERSION --urls $url --submit --token $env:WINGET_TOKEN
+
+  # Homebrew: writes Casks/<name>.rb in a tap repository you own, so users can
+  # `brew install --cask <owner>/<tap>/<name>`.
+  #   secret   HOMEBREW_TAP_TOKEN   fine-grained PAT with Contents: read/write
+  #                                 on the tap repository
+  #   variable HOMEBREW_TAP_REPO    the tap, as owner/homebrew-<tap>
+  #   variable HOMEBREW_CASK_NAME   the cask token (lower case, hyphens)
+  homebrew:
+    needs: [prepare, publish]
+    if: needs.prepare.outputs.homebrew == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAP_REPO: ${{ vars.HOMEBREW_TAP_REPO }}
+      CASK: ${{ vars.HOMEBREW_CASK_NAME }}
+    steps:
+      - name: Check the configuration
+        run: |
+          [ -n "$TAP_REPO" ] && [ -n "$CASK" ] || { echo "::error::Set the repository variables HOMEBREW_TAP_REPO and HOMEBREW_CASK_NAME"; exit 1; }
+      - name: Checkout the tap
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.HOMEBREW_TAP_REPO }}
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+      - name: Write the cask
+        run: |
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          sha=$(curl -sfL "$base/SHA256SUMS.txt" | awk -v f="ISO8583Studio-${VERSION}.dmg" '$2 == f { print $1 }')
+          [ -n "$sha" ] || { echo "::error::no checksum for the .dmg in SHA256SUMS.txt"; exit 1; }
+          mkdir -p Casks
+          cat > "Casks/${CASK}.rb" <<EOF
+          cask "${CASK}" do
+            version "${VERSION}"
+            sha256 "${sha}"
+
+            url "${base}/ISO8583Studio-#{version}.dmg"
+            name "ISO8583Studio"
+            desc "ISO 8583 host, HSM, POS and APDU simulators with payment testing tools"
+            homepage "https://iso8583.studio/"
+
+            app "ISO8583Studio.app"
+          end
+          EOF
+          cat "Casks/${CASK}.rb"
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks
+          git diff --cached --quiet && { echo "cask already at ${VERSION}"; exit 0; }
+          git commit -m "${CASK} ${VERSION}"
+          git push
+
+  # Chocolatey: packs a .nupkg that downloads the release .exe and pushes it to
+  # the community repository, where it waits for moderation.
+  #   secret   CHOCOLATEY_API_KEY       from your chocolatey.org account
+  #   variable CHOCOLATEY_PACKAGE_ID    the package id (lower case)
+  #   variable CHOCOLATEY_SILENT_ARGS   the installer's silent switches. Not
+  #       known for this installer: find them on a test machine and set this
+  #       before the first push, because moderation installs unattended.
+  chocolatey:
+    needs: [prepare, publish]
+    if: needs.prepare.outputs.chocolatey == 'true'
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      PACKAGE_ID: ${{ vars.CHOCOLATEY_PACKAGE_ID }}
+      SILENT_ARGS: ${{ vars.CHOCOLATEY_SILENT_ARGS }}
+      CHOCO_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+    steps:
+      - name: Pack and push
+        shell: pwsh
+        run: |
+          if (-not $env:PACKAGE_ID -or -not $env:SILENT_ARGS) { Write-Error "Set the repository variables CHOCOLATEY_PACKAGE_ID and CHOCOLATEY_SILENT_ARGS"; exit 1 }
+          $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG"
+          $file = "ISO8583Studio-$env:VERSION.exe"
+          Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile SHA256SUMS.txt
+          $sha = (Get-Content SHA256SUMS.txt | Where-Object { $_ -match [regex]::Escape($file) } | Select-Object -First 1) -split '\s+' | Select-Object -First 1
+          if (-not $sha) { Write-Error "no checksum for $file in SHA256SUMS.txt"; exit 1 }
+          New-Item -ItemType Directory -Force pkg/tools | Out-Null
+          @"
+          <?xml version="1.0" encoding="utf-8"?>
+          <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+            <metadata>
+              <id>$env:PACKAGE_ID</id>
+              <version>$env:VERSION</version>
+              <title>ISO8583Studio</title>
+              <authors>AiCortex Solutions Pvt. Ltd.</authors>
+              <projectUrl>https://iso8583.studio/</projectUrl>
+              <projectSourceUrl>https://github.com/$env:GITHUB_REPOSITORY</projectSourceUrl>
+              <packageSourceUrl>https://github.com/$env:GITHUB_REPOSITORY</packageSourceUrl>
+              <licenseUrl>https://github.com/$env:GITHUB_REPOSITORY/blob/main/LICENSE</licenseUrl>
+              <requireLicenseAcceptance>false</requireLicenseAcceptance>
+              <docsUrl>https://iso8583.studio/docs</docsUrl>
+              <releaseNotes>https://github.com/$env:GITHUB_REPOSITORY/releases/tag/$env:TAG</releaseNotes>
+              <tags>iso8583 payments emv hsm simulator</tags>
+              <summary>ISO 8583 simulator suite and payment testing tools.</summary>
+              <description>Free, open-source desktop studio for ISO 8583 payment testing: host, Thales payShield HSM, POS and APDU simulators plus EMV, PIN block, DUKPT, MAC and key tools.</description>
+            </metadata>
+            <files><file src="tools\**" target="tools" /></files>
+          </package>
+          "@ | Set-Content "pkg/$env:PACKAGE_ID.nuspec" -Encoding utf8
+          @"
+          `$ErrorActionPreference = 'Stop'
+          Install-ChocolateyPackage -PackageName '$env:PACKAGE_ID' -FileType 'exe' -Url64bit '$base/$file' -Checksum64 '$sha' -ChecksumType64 'sha256' -SilentArgs '$env:SILENT_ARGS' -ValidExitCodes @(0)
+          "@ | Set-Content pkg/tools/chocolateyinstall.ps1 -Encoding utf8
+          Set-Location pkg
+          choco pack "$env:PACKAGE_ID.nuspec"
+          choco push "$env:PACKAGE_ID.$env:VERSION.nupkg" --source https://push.chocolatey.org/ --api-key $env:CHOCO_KEY
+
+  # SourceForge: mirrors the release files into the project's file area, under
+  # a folder named for the version.
+  #   secret   SOURCEFORGE_SSH_KEY   private key whose public half is added to
+  #                                  the SourceForge account (Account > SSH Settings)
+  #   variable SOURCEFORGE_USER      the SourceForge username
+  #   variable SOURCEFORGE_PROJECT   the project's unix name
+  sourceforge:
+    needs: [prepare, publish]
+    if: needs.prepare.outputs.sourceforge == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      SF_USER: ${{ vars.SOURCEFORGE_USER }}
+      SF_PROJECT: ${{ vars.SOURCEFORGE_PROJECT }}
+      SF_KEY: ${{ secrets.SOURCEFORGE_SSH_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Sync the release files
+        run: |
+          [ -n "$SF_USER" ] && [ -n "$SF_PROJECT" ] || { echo "::error::Set the repository variables SOURCEFORGE_USER and SOURCEFORGE_PROJECT"; exit 1; }
+          mkdir -p "files/${VERSION}" ~/.ssh
+          gh release download "$TAG" --dir "files/${VERSION}"
+          printf '%s\n' "$SF_KEY" > ~/.ssh/sourceforge && chmod 600 ~/.ssh/sourceforge
+          ssh-keyscan -t ed25519,rsa frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null
+          rsync -av -e "ssh -i ~/.ssh/sourceforge" "files/${VERSION}" "${SF_USER}@frs.sourceforge.net:/home/frs/project/${SF_PROJECT}/"

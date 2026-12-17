@@ -11,7 +11,7 @@ import type { PostContent } from './blog-meta';
  */
 export const postResolver: ResolveFn<PostContent> = async (route) => {
   const load = route.data['load'] as (() => Promise<PostContent>) | undefined;
-  if (!load) return { html: '', toc: [] };
-  const { html, toc } = await load();
-  return { html, toc };
+  if (!load) return { html: '', tail: '', toc: [], tools: [] };
+  const { html, tail, toc, tools } = await load();
+  return { html, tail, toc, tools };
 };

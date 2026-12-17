@@ -1,5 +1,9 @@
 package `in`.aicortex.iso8583studio.ui.screens.generic
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+import `in`.aicortex.iso8583studio.samples.rememberToolTab
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolTab
@@ -666,7 +670,7 @@ enum class PinBlockTabs(val title: String, val icon: ImageVector) {
 
 @Composable
 fun PinBlockGeneralScreen(onBack: () -> Unit) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
+    var selectedTabIndex by rememberToolTab(PinBlockTabs.values().size)
     val pinBlockFormats = remember {
         listOf(
             "Format 0 (ISO-0)",
@@ -692,7 +696,7 @@ fun PinBlockGeneralScreen(onBack: () -> Unit) {
             "AS2805 Format 8"
         )
     }
-    var selectedFormat by remember { mutableStateOf(pinBlockFormats.first()) }
+    var selectedFormat by rememberToolChoice("format", pinBlockFormats)
     val tabList = PinBlockTabs.values().toList()
     val selectedTab = tabList[selectedTabIndex]
 
@@ -759,10 +763,10 @@ fun PinBlockGeneralScreen(onBack: () -> Unit) {
 private fun EncodeCard(format: String) {
     val config = remember(format) { getPinBlockFormatConfig(format) }
 
-    var pan by remember { mutableStateOf("") }
-    var pin by remember { mutableStateOf("") }
-    var pad by remember { mutableStateOf("F") }
-    var seqNum by remember { mutableStateOf("0000") }
+    var pan by rememberToolField("pan")
+    var pin by rememberToolField("pin")
+    var pad by rememberToolField("pad", "F")
+    var seqNum by rememberToolField("seqNum", "0000")
     var isLoading by remember { mutableStateOf(false) }
 
     val panValidation = when {
@@ -877,9 +881,9 @@ private fun EncodeCard(format: String) {
 private fun DecodeCard(format: String) {
     val config = remember(format) { getPinBlockFormatConfig(format) }
 
-    var pinBlock by remember { mutableStateOf("") }
-    var pan by remember { mutableStateOf("") }
-    var panBlock by remember { mutableStateOf("") }
+    var pinBlock by rememberToolField("decode.pinBlock")
+    var pan by rememberToolField("decode.pan")
+    var panBlock by rememberToolField("decode.panBlock")
     var isLoading by remember { mutableStateOf(false) }
 
     val pinBlockValidation = PinBlockValidationUtils.validatePinBlock(pinBlock, config.pinBlockHexLen)

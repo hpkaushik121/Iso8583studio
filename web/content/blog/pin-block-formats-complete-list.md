@@ -3,6 +3,7 @@ title: "PIN Block Formats: Complete List, ISO 9564 0 to 4 and OEM"
 description: "All ISO 9564 PIN block formats 0, 1, 2, 3 and 4 plus ANSI X9.8, VISA, OEM and ECI variants, with byte layouts, worked examples for one PIN and PAN, and when each is allowed."
 date: "2026-12-14"
 tags: [PIN block, ISO 9564, format 0, format 4, AES PIN block, reference]
+tools: [pin-block-calculator, pin-block-aes]
 category: "PIN Security"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

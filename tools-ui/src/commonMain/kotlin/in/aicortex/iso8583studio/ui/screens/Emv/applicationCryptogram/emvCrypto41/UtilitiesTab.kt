@@ -1,5 +1,7 @@
 package `in`.aicortex.iso8583studio.ui.screens.Emv.applicationCryptogram.emvCrypto41
 
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import io.cryptocalc.crypto.engines.encryption.TdesCalculatorEngine
@@ -45,7 +47,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalStdlibApi::class)
 @Composable
 fun UtilitiesTab(calculatorLogManager: CalculatorLogManager,calculatorTab: CalculatorTab) {
-    var inputKey by remember { mutableStateOf("0123456789ABCDEF0123456789ABCDEF") }
+    var inputKey by rememberToolField("util.key", "0123456789ABCDEF0123456789ABCDEF")
     var isLoading by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }
 

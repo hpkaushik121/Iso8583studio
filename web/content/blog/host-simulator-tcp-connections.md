@@ -3,6 +3,7 @@ title: "Host Simulator TCP/IP: Ports, TLS, and Reliable Connection Testing"
 description: "Master TCP/IP testing with ISO8583Studio: ports, listeners, TLS/SSL considerations, and connection lifecycle for payment integrations."
 date: "2025-04-01"
 tags: [TCP, TLS, host-simulator, ISO8583]
+tools: [/simulator/host]
 category: "Host Simulator"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

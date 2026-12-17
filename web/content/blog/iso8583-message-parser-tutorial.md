@@ -3,6 +3,7 @@ title: "How to Parse ISO 8583 Messages with ISO8583Studio: A Step-by-Step Tutori
 description: "Step-by-step: parse ISO 8583 messages in ISO8583Studio—MTI, bitmaps, fields, EMV checks, and exporting results for QA and certification evidence."
 date: "2025-03-20"
 tags: [ISO 8583 parser, tutorial, ISO8583Studio, debugging, DE55]
+tools: [bitmap-calculator]
 category: "ISO8583 Fundamentals"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

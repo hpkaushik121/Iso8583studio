@@ -1,5 +1,22 @@
 /**
- * Post-build: sitemap, llms.txt, legacy redirect stubs and 404.html.
+ * Post-build: sitemap, llms.txt, the host-specific URL shape and 404.html.
+ *
+ * The output shape is a build mode, chosen with the HOSTING environment
+ * variable, because the two hosts resolve URLs differently and the wrong shape
+ * on either one publishes every page at three addresses:
+ *
+ *   HOSTING=github (default)  GitHub Pages. <route>/index.html plus a
+ *       <route>.html mirror, and a meta-refresh stub per moved route. GitHub
+ *       Pages cannot issue a redirect, so this is as good as it gets there.
+ *   HOSTING=cloudflare        Cloudflare Pages. <route>.html only, no mirror
+ *       and no stubs; moved routes become 301 lines in _redirects. Pages then
+ *       serves /route with a 200 and answers /route/ and /route.html with a
+ *       308 to /route by itself.
+ *
+ * The output directory is dist/iso8583-studio/browser unless one is given as
+ * the first argument or in DIST_DIR. Cloudflare mode accepts the raw `ng build`
+ * output, a tree GitHub mode has already processed, or its own output, so CI
+ * builds once and derives the second shape from the first.
  *
  * The sitemap is derived from what was actually emitted rather than from a
  * separate list. build_blogs.py kept a hardcoded STATIC_SITEMAP_ENTRIES of 11
@@ -7,23 +24,105 @@
  * were never submitted. Reading the build output makes that class of drift
  * impossible.
  */
-import { readdirSync, readFileSync, writeFileSync, statSync, copyFileSync, existsSync, mkdirSync } from 'node:fs';
-import { join, dirname, relative } from 'node:path';
+import {
+  readdirSync, readFileSync, writeFileSync, statSync, copyFileSync, existsSync, mkdirSync, renameSync, rmSync, rmdirSync,
+} from 'node:fs';
+import { join, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MOVED_ROUTES } from './moved-routes.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DIST = join(ROOT, 'dist/iso8583-studio/browser');
+const DIST_ARG = process.argv[2] || process.env.DIST_DIR;
+const DIST = DIST_ARG ? resolve(process.cwd(), DIST_ARG) : join(ROOT, 'dist/iso8583-studio/browser');
 const SITE = 'https://iso8583.studio';
+
+const HOSTING = (process.env.HOSTING || 'github').toLowerCase();
+if (HOSTING !== 'github' && HOSTING !== 'cloudflare') {
+  throw new Error(`HOSTING must be "github" or "cloudflare", got "${process.env.HOSTING}"`);
+}
+const CLOUDFLARE = HOSTING === 'cloudflare';
 
 if (!existsSync(DIST)) throw new Error(`build output not found at ${DIST} — run ng build first`);
 
-/** Every emitted page, as { route, file, html }. */
+/**
+ * Top-level folders that hold an index.html but are not site routes. app/ is
+ * the Kotlin/Wasm bundle: it is framed at /app/ and loads its files relative
+ * to that folder, so it has to stay a folder on every host.
+ */
+const NOT_ROUTES = ['app'];
+const isRouteFile = (rel) => !NOT_ROUTES.some((d) => rel === d || rel.startsWith(`${d}/`));
+const isStub = (file) => /http-equiv="refresh"/i.test(readFileSync(file, 'utf8'));
+
+// ---- Cloudflare Pages: one file per route -------------------------------------
+
+/**
+ * Cloudflare Pages serves <route>.html at /<route> and redirects /<route>.html
+ * and /<route>/ to it with a 308. A <route>/index.html is served at /<route>/
+ * instead, with /<route> redirecting to the slash form, which is the opposite
+ * of what the canonical tags say. So every <route>/index.html becomes
+ * <route>.html, replacing the GitHub-mode mirror if one is there.
+ *
+ * A route that is both a page and a parent (/docs, /blogs, /tools/app) ends up
+ * as docs.html beside a docs/ folder. Pages looks for docs/index.html first on
+ * /docs/, finds none, and redirects to /docs, so the two coexist.
+ *
+ * Moved-route stubs are deleted rather than flattened: _redirects replaces
+ * them, and a stub left behind would be a second, weaker answer at that URL.
+ */
+function flatten(dir = DIST) {
+  let moved = 0;
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (!statSync(full).isDirectory()) continue;
+    const rel = relative(DIST, full);
+    if (!isRouteFile(rel)) continue;
+    moved += flatten(full);
+
+    const index = join(full, 'index.html');
+    if (existsSync(index)) {
+      const flat = `${full}.html`;
+      if (MOVED_ROUTES[`/${rel}`]) {
+        if (!isStub(index)) throw new Error(`a real page was emitted at the moved route /${rel}; remove it from moved-routes.mjs or from the routes`);
+        rmSync(index);
+      } else {
+        renameSync(index, flat);
+        moved++;
+      }
+    }
+    if (!readdirSync(full).length) rmdirSync(full);
+  }
+  return moved;
+}
+
+let flattened = 0;
+if (CLOUDFLARE) {
+  flattened = flatten();
+  // The stub's .html sibling, when this tree came from a GitHub-mode build.
+  for (const oldRoute of Object.keys(MOVED_ROUTES)) {
+    const sibling = join(DIST, `${oldRoute.slice(1)}.html`);
+    if (!existsSync(sibling)) continue;
+    if (!isStub(sibling)) throw new Error(`a real page was emitted at the moved route ${oldRoute}`);
+    rmSync(sibling);
+  }
+}
+
+/**
+ * Every emitted page, as { route, file, html }. GitHub mode reads the
+ * <route>/index.html files; Cloudflare mode, after flatten(), the <route>.html
+ * files, which are then the only copy of each page.
+ */
 function emittedPages(dir = DIST) {
   const out = [];
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) { out.push(...emittedPages(full)); continue; }
+    if (CLOUDFLARE) {
+      const rel = relative(DIST, full);
+      if (!entry.endsWith('.html') || rel === 'index.csr.html' || !isRouteFile(rel)) continue;
+      const route = rel === 'index.html' ? '/' : `/${rel.replace(/\.html$/, '')}`;
+      out.push({ route, file: full, html: readFileSync(full, 'utf8') });
+      continue;
+    }
     if (entry !== 'index.html') continue;
     const rel = relative(DIST, full).replace(/index\.html$/, '').replace(/\/$/, '');
     out.push({ route: `/${rel}`.replace(/^\/$/, '/'), file: full, html: readFileSync(full, 'utf8') });
@@ -103,6 +202,7 @@ const SECTIONS = [
   ['Simulators', (r) => r === '/simulator' || r.startsWith('/simulator/')],
   ['Tool guides', (r) => r.startsWith('/tools/') && !r.startsWith('/tools/app')],
   ['Tools in the browser', (r) => r.startsWith('/tools/app')],
+  ['Reference', (r) => r.startsWith('/reference/')],
   ['Documentation and download', (r) => r === '/docs' || r.startsWith('/docs/') || r === '/download'],
   ['Services and Pro', (r) => ['/emv-certification', '/middleware', '/kernel', '/cloud-simulators', '/pro'].includes(r)],
   ['Blog', (r) => r === '/blogs' || r.startsWith('/blogs/')],
@@ -159,14 +259,17 @@ writeFileSync(join(DIST, 'llms-full.txt'), `${full.join('\n').trimEnd()}\n`);
  * and the canonical tag consolidates them. A redirect stub here would be
  * ambiguous for exactly that reason and could loop.
  */
-const aliases = indexable
-  .filter((p) => p.route !== '/')
-  .map((p) => [`${p.route.slice(1)}.html`, p.route]);
+let aliases = [];
+if (!CLOUDFLARE) {
+  aliases = indexable
+    .filter((p) => p.route !== '/')
+    .map((p) => [`${p.route.slice(1)}.html`, p.route]);
 
-for (const [file, route] of aliases) {
-  const source = join(DIST, route.slice(1), 'index.html');
-  if (!existsSync(source)) throw new Error(`alias has no page to mirror: ${route}`);
-  copyFileSync(source, join(DIST, file));
+  for (const [file, route] of aliases) {
+    const source = join(DIST, route.slice(1), 'index.html');
+    if (!existsSync(source)) throw new Error(`alias has no page to mirror: ${route}`);
+    copyFileSync(source, join(DIST, file));
+  }
 }
 
 // ---- moved /docs/* routes --------------------------------------------------
@@ -191,34 +294,106 @@ for (const [file, route] of aliases) {
  * check-links.mjs matches the refresh URL exactly, so that tag stays a bare
  * path — do not append anything to it.
  */
-for (const [oldRoute, newRoute] of Object.entries(MOVED_ROUTES)) {
-  if (!existsSync(join(DIST, newRoute.slice(1), 'index.html'))) {
-    throw new Error(`moved route points at a page that was not emitted: ${oldRoute} -> ${newRoute}`);
+if (!CLOUDFLARE) {
+  for (const [oldRoute, newRoute] of Object.entries(MOVED_ROUTES)) {
+    if (!existsSync(join(DIST, newRoute.slice(1), 'index.html'))) {
+      throw new Error(`moved route points at a page that was not emitted: ${oldRoute} -> ${newRoute}`);
+    }
+    const dir = join(DIST, oldRoute.slice(1));
+    mkdirSync(dir, { recursive: true });
+    const stub =
+      `<!doctype html>\n<html lang="en">\n<head>\n` +
+      `<meta charset="utf-8">\n` +
+      `<title>Moved to ${SITE}${newRoute} - ISO8583Studio</title>\n` +
+      `<meta name="robots" content="noindex">\n` +
+      `<link rel="canonical" href="${SITE}${newRoute}">\n` +
+      `<script>location.replace(${JSON.stringify(newRoute)}+location.search+location.hash)</script>\n` +
+      `<meta http-equiv="refresh" content="0; url=${newRoute}">\n` +
+      `</head>\n<body>\n` +
+      `<p>This page has moved to <a href="${newRoute}">${SITE}${newRoute}</a>.</p>\n` +
+      `</body>\n</html>\n`;
+    writeFileSync(join(dir, 'index.html'), stub);
+    // Without the .html sibling the old extensionless URL 301s to its slash form
+    // before the stub can forward it — a three-hop chain for every inbound link.
+    writeFileSync(join(DIST, `${oldRoute.slice(1)}.html`), stub);
   }
-  const dir = join(DIST, oldRoute.slice(1));
-  mkdirSync(dir, { recursive: true });
-  const stub =
-    `<!doctype html>\n<html lang="en">\n<head>\n` +
-    `<meta charset="utf-8">\n` +
-    `<title>Moved to ${SITE}${newRoute} - ISO8583Studio</title>\n` +
-    `<meta name="robots" content="noindex">\n` +
-    `<link rel="canonical" href="${SITE}${newRoute}">\n` +
-    `<script>location.replace(${JSON.stringify(newRoute)}+location.search+location.hash)</script>\n` +
-    `<meta http-equiv="refresh" content="0; url=${newRoute}">\n` +
-    `</head>\n<body>\n` +
-    `<p>This page has moved to <a href="${newRoute}">${SITE}${newRoute}</a>.</p>\n` +
-    `</body>\n</html>\n`;
-  writeFileSync(join(dir, 'index.html'), stub);
-  // Without the .html sibling the old extensionless URL 301s to its slash form
-  // before the stub can forward it — a three-hop chain for every inbound link.
-  writeFileSync(join(DIST, `${oldRoute.slice(1)}.html`), stub);
+}
+
+// ---- Cloudflare Pages: _redirects and _headers -----------------------------
+
+/**
+ * On Cloudflare Pages the moved routes are real 301s. Three lines per route,
+ * because a static rule matches one exact path and all three forms of the old
+ * URL are indexed and linked: the bare path, the slash form and the .html form
+ * (the stubs answered all three).
+ *
+ * No rule sends trailing-slash URLs to the bare form. Pages already does that,
+ * and for .html too, for every page that exists as <route>.html; a rule of our
+ * own could only add a second hop or a loop.
+ *
+ * A same-origin redirect whose destination has no query string keeps the
+ * request's, so ?gclid=... and ?src=ads survive without the inline script the
+ * stubs needed. Rules run before assets are looked up, so nothing here may name
+ * a path that is also a page.
+ *
+ * Anything written by hand in public/_redirects or public/_headers is kept;
+ * only the block between the markers is replaced. Limits: 2,000 static and 100
+ * dynamic redirects, 1,000 characters a line; check-links.mjs enforces them.
+ */
+const BEGIN = '# ---- BEGIN generated by tools/postbuild.mjs — do not edit ----';
+const END = '# ---- END generated ----';
+function writeGenerated(name, body) {
+  const file = join(DIST, name);
+  let kept = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const at = kept.indexOf(BEGIN);
+  if (at !== -1) {
+    const end = kept.indexOf(END, at);
+    kept = kept.slice(0, at) + (end === -1 ? '' : kept.slice(end + END.length));
+  }
+  kept = kept.trim();
+  writeFileSync(file, `${kept ? `${kept}\n\n` : ''}${BEGIN}\n${body.trimEnd()}\n${END}\n`);
+}
+
+let redirects = 0;
+if (CLOUDFLARE) {
+  const routes = new Set(pages.map((p) => p.route));
+  const rules = [];
+  for (const [oldRoute, newRoute] of Object.entries(MOVED_ROUTES)) {
+    if (!routes.has(newRoute)) {
+      throw new Error(`moved route points at a page that was not emitted: ${oldRoute} -> ${newRoute}`);
+    }
+    if (routes.has(oldRoute)) throw new Error(`moved route is also a page: ${oldRoute}`);
+    rules.push(`${oldRoute} ${newRoute} 301`, `${oldRoute}/ ${newRoute} 301`, `${oldRoute}.html ${newRoute} 301`);
+  }
+  redirects = rules.length;
+  writeGenerated('_redirects', `# Moved routes, from tools/moved-routes.mjs.\n${rules.join('\n')}`);
+
+  // The project's own *.pages.dev address serves the same pages as the custom
+  // domain. The canonical tags already point at iso8583.studio; this keeps the
+  // copy, and every preview deployment, out of search indexes altogether.
+  writeGenerated('_headers',
+    `https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\n` +
+    `https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex`);
 }
 
 // ---- 404 -------------------------------------------------------------------
 
-const notFound = join(DIST, '404/index.html');
-if (!existsSync(notFound)) throw new Error('the /404 route was not prerendered');
-copyFileSync(notFound, join(DIST, '404.html'));
+// Both hosts serve the root 404.html, with a real 404 status, for any path
+// they cannot resolve. In Cloudflare mode flatten() has already produced it
+// from 404/index.html; its presence also turns off Pages' single-page-app
+// fallback, which would otherwise answer unknown paths with the home page.
+if (CLOUDFLARE) {
+  if (!existsSync(join(DIST, '404.html'))) throw new Error('the /404 route was not prerendered');
+} else {
+  const notFound = join(DIST, '404/index.html');
+  if (!existsSync(notFound)) throw new Error('the /404 route was not prerendered');
+  copyFileSync(notFound, join(DIST, '404.html'));
+}
 
-console.log(`sitemap: ${urls.length} urls | .html aliases: ${aliases.length} | ` +
-  `moved-route stubs: ${Object.keys(MOVED_ROUTES).length} | 404.html written`);
+if (CLOUDFLARE) {
+  console.log(`cloudflare: sitemap: ${urls.length} urls | pages flattened: ${flattened} | ` +
+    `_redirects: ${redirects} rules for ${Object.keys(MOVED_ROUTES).length} moved routes | _headers and 404.html written`);
+} else {
+  console.log(`sitemap: ${urls.length} urls | .html aliases: ${aliases.length} | ` +
+    `moved-route stubs: ${Object.keys(MOVED_ROUTES).length} | 404.html written`);
+}

@@ -1,0 +1,2542 @@
+[
+ {
+  "tag": "42",
+  "name": "Issuer Identification Number (IIN)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 6",
+  "template": "BF0C or 73",
+  "length": "3",
+  "description": "The number that identifies the major industry and the card issuer and that forms the first part of the PAN."
+ },
+ {
+  "tag": "4F",
+  "name": "Application Dedicated File (ADF) Name",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "61",
+  "length": "5-16",
+  "description": "Identifies the application as described in ISO/IEC 7816-5 (RID + PIX)."
+ },
+ {
+  "tag": "50",
+  "name": "Application Label",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "ans 1-16",
+  "template": "61 or A5",
+  "length": "1-16",
+  "description": "Mnemonic associated with the AID according to ISO/IEC 7816-5."
+ },
+ {
+  "tag": "56",
+  "name": "Track 1 Data",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "ans",
+  "template": "70 or 77",
+  "length": "var",
+  "description": "Track 1 data per ISO/IEC 7813 Structure B, without sentinels and LRC."
+ },
+ {
+  "tag": "57",
+  "name": "Track 2 Equivalent Data",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "up to 19",
+  "description": "Contains the data elements of track 2 according to ISO/IEC 7813, excluding start sentinel, end sentinel and LRC."
+ },
+ {
+  "tag": "5A",
+  "name": "Application Primary Account Number (PAN)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "cn var. up to 19",
+  "template": "70 or 77",
+  "length": "up to 10",
+  "description": "Valid cardholder account number."
+ },
+ {
+  "tag": "5F20",
+  "name": "Cardholder Name",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "ans 2-26",
+  "template": "70 or 77",
+  "length": "2-26",
+  "description": "Indicates cardholder name according to ISO 7813."
+ },
+ {
+  "tag": "5F24",
+  "name": "Application Expiration Date",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 6 (YYMMDD)",
+  "template": "70 or 77",
+  "length": "3",
+  "description": "Date after which application expires."
+ },
+ {
+  "tag": "5F25",
+  "name": "Application Effective Date",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 6 (YYMMDD)",
+  "template": "70 or 77",
+  "length": "3",
+  "description": "Date from which the application may be used."
+ },
+ {
+  "tag": "5F28",
+  "name": "Issuer Country Code",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 3",
+  "template": "70 or 77",
+  "length": "2",
+  "description": "Indicates the country of the issuer according to ISO 3166."
+ },
+ {
+  "tag": "5F2A",
+  "name": "Transaction Currency Code",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 3",
+  "template": "-",
+  "length": "2",
+  "description": "Indicates the currency code of the transaction according to ISO 4217."
+ },
+ {
+  "tag": "5F2D",
+  "name": "Language Preference",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "an 2-8",
+  "template": "A5",
+  "length": "2-8",
+  "description": "1-4 languages stored in order of preference, each represented by 2 alphabetical characters according to ISO 639."
+ },
+ {
+  "tag": "5F30",
+  "name": "Service Code",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 3",
+  "template": "70 or 77",
+  "length": "2",
+  "description": "Service code as defined in ISO/IEC 7813 for track 1 and track 2."
+ },
+ {
+  "tag": "5F34",
+  "name": "Application PAN Sequence Number",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 2",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Identifies and differentiates cards with the same PAN."
+ },
+ {
+  "tag": "5F36",
+  "name": "Transaction Currency Exponent",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 1",
+  "template": "-",
+  "length": "1",
+  "description": "Indicates the implied position of the decimal point from the right of the transaction amount."
+ },
+ {
+  "tag": "5F50",
+  "name": "Issuer URL",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "ans",
+  "template": "BF0C or 73",
+  "length": "var",
+  "description": "The URL provides the location of the Issuer's Library Server on the Internet."
+ },
+ {
+  "tag": "5F53",
+  "name": "International Bank Account Number (IBAN)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "var",
+  "template": "BF0C or 73",
+  "length": "up to 34",
+  "description": "Uniquely identifies the account of a customer at a financial institution as defined in ISO 13616."
+ },
+ {
+  "tag": "5F54",
+  "name": "Bank Identifier Code (BIC)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "var",
+  "template": "BF0C or 73",
+  "length": "8 or 11",
+  "description": "Uniquely identifies a bank as defined in ISO 9362."
+ },
+ {
+  "tag": "5F55",
+  "name": "Issuer Country Code (alpha2 format)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "a 2",
+  "template": "BF0C or 73",
+  "length": "2",
+  "description": "Indicates the country of the issuer as defined in ISO 3166 (using a 2 character alphabetic code)."
+ },
+ {
+  "tag": "5F56",
+  "name": "Issuer Country Code (alpha3 format)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "a 3",
+  "template": "BF0C or 73",
+  "length": "3",
+  "description": "Indicates the country of the issuer as defined in ISO 3166 (using a 3 character alphabetic code)."
+ },
+ {
+  "tag": "5F57",
+  "name": "Account Type",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 2",
+  "template": "-",
+  "length": "1",
+  "description": "Indicates the type of account selected on the terminal, coded as specified in Annex G."
+ },
+ {
+  "tag": "61",
+  "name": "Application Template",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70",
+  "length": "up to 252",
+  "description": "Contains one or more data objects relevant to an application directory entry according to ISO/IEC 7816-5."
+ },
+ {
+  "tag": "6F",
+  "name": "File Control Information (FCI) Template",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "var",
+  "template": "-",
+  "length": "up to 252",
+  "description": "Identifies the FCI template according to ISO/IEC 7816-4."
+ },
+ {
+  "tag": "70",
+  "name": "READ RECORD Response Message Template",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "var",
+  "template": "-",
+  "length": "up to 252",
+  "description": "Contains the contents of the record read."
+ },
+ {
+  "tag": "71",
+  "name": "Issuer Script Template 1",
+  "kernel": "EMV",
+  "source": "Issuer",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Contains proprietary issuer data for transmission to the ICC before the second GENERATE AC command."
+ },
+ {
+  "tag": "72",
+  "name": "Issuer Script Template 2",
+  "kernel": "EMV",
+  "source": "Issuer",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Contains proprietary issuer data for transmission to the ICC after the second GENERATE AC command."
+ },
+ {
+  "tag": "73",
+  "name": "Directory Discretionary Template",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "var",
+  "template": "61",
+  "length": "up to 252",
+  "description": "Issuer discretionary part of the directory according to ISO/IEC 7816-5."
+ },
+ {
+  "tag": "77",
+  "name": "Response Message Template Format 2",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "var",
+  "template": "-",
+  "length": "up to 252",
+  "description": "Contains the data objects (with tags and lengths) returned by the ICC in response to a command."
+ },
+ {
+  "tag": "80",
+  "name": "Response Message Template Format 1",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "var",
+  "template": "-",
+  "length": "up to 252",
+  "description": "Contains the data objects (without tags and lengths) returned by the ICC in response to a command."
+ },
+ {
+  "tag": "81",
+  "name": "Amount, Authorised (Binary)",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "Authorised amount of the transaction (excluding adjustments)."
+ },
+ {
+  "tag": "82",
+  "name": "Application Interchange Profile",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "2",
+  "description": "Indicates the capabilities of the card to support specific functions in the application."
+ },
+ {
+  "tag": "83",
+  "name": "Command Template",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Identifies the data field of a command message."
+ },
+ {
+  "tag": "84",
+  "name": "Dedicated File (DF) Name",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "6F",
+  "length": "5-16",
+  "description": "Identifies the name of the DF as described in ISO/IEC 7816-4."
+ },
+ {
+  "tag": "86",
+  "name": "Issuer Script Command",
+  "kernel": "EMV",
+  "source": "Issuer",
+  "format": "b",
+  "template": "71 or 72",
+  "length": "up to 261",
+  "description": "Contains a command for transmission to the ICC."
+ },
+ {
+  "tag": "87",
+  "name": "Application Priority Indicator",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "61 or A5",
+  "length": "1",
+  "description": "Indicates the priority of a given application or group of applications in a directory."
+ },
+ {
+  "tag": "88",
+  "name": "Short File Identifier (SFI)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "A5",
+  "length": "1",
+  "description": "Identifies the AEF referenced in commands related to a given ADF or DDF."
+ },
+ {
+  "tag": "89",
+  "name": "Authorisation Code",
+  "kernel": "EMV",
+  "source": "Issuer",
+  "format": "var",
+  "template": "-",
+  "length": "6",
+  "description": "Value generated by the authorisation authority for an approved transaction."
+ },
+ {
+  "tag": "8A",
+  "name": "Authorisation Response Code",
+  "kernel": "EMV",
+  "source": "Issuer/Terminal",
+  "format": "an 2",
+  "template": "-",
+  "length": "2",
+  "description": "Code that defines the disposition of a message."
+ },
+ {
+  "tag": "8C",
+  "name": "Card Risk Management Data Object List 1 (CDOL1)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "up to 252",
+  "description": "List of data objects (tag and length) to be passed to the ICC in the first GENERATE AC command."
+ },
+ {
+  "tag": "8D",
+  "name": "Card Risk Management Data Object List 2 (CDOL2)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "up to 252",
+  "description": "List of data objects (tag and length) to be passed to the ICC in the second GENERATE AC command."
+ },
+ {
+  "tag": "8E",
+  "name": "Cardholder Verification Method (CVM) List",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "10-252",
+  "description": "Identifies a method of verification of the cardholder supported by the application."
+ },
+ {
+  "tag": "8F",
+  "name": "Certification Authority Public Key Index",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Identifies the certification authority's public key in conjunction with the RID."
+ },
+ {
+  "tag": "90",
+  "name": "Issuer Public Key Certificate",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "NCA",
+  "description": "Issuer public key certified by a certification authority."
+ },
+ {
+  "tag": "91",
+  "name": "Issuer Authentication Data",
+  "kernel": "EMV",
+  "source": "Issuer",
+  "format": "b",
+  "template": "-",
+  "length": "8-16",
+  "description": "Data sent to the ICC for online issuer authentication."
+ },
+ {
+  "tag": "92",
+  "name": "Issuer Public Key Remainder",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "NI - NCA + 36",
+  "description": "Remaining digits of the Issuer Public Key Modulus."
+ },
+ {
+  "tag": "93",
+  "name": "Signed Static Application Data",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "NI",
+  "description": "Digital signature on critical application parameters for SDA."
+ },
+ {
+  "tag": "94",
+  "name": "Application File Locator (AFL)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "var",
+  "template": "77 or 80",
+  "length": "up to 252",
+  "description": "Indicates the location (SFI, range of records) of the AEFs related to a given application."
+ },
+ {
+  "tag": "95",
+  "name": "Terminal Verification Results",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "5",
+  "description": "Status of the different functions as seen from the terminal."
+ },
+ {
+  "tag": "97",
+  "name": "Transaction Certificate Data Object List (TDOL)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "up to 252",
+  "description": "List of data objects (tag and length) to be used by the terminal in generating the TC Hash Value."
+ },
+ {
+  "tag": "98",
+  "name": "Transaction Certificate (TC) Hash Value",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "20",
+  "description": "Result of a hash function specified in Book 2, Annex B3.1."
+ },
+ {
+  "tag": "99",
+  "name": "Transaction Personal Identification Number (PIN) Data",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Data entered by the cardholder for the purpose of the PIN verification."
+ },
+ {
+  "tag": "9A",
+  "name": "Transaction Date",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 6 (YYMMDD)",
+  "template": "-",
+  "length": "3",
+  "description": "Local date that the transaction was authorised."
+ },
+ {
+  "tag": "9B",
+  "name": "Transaction Status Information",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Indicates the functions performed in a transaction."
+ },
+ {
+  "tag": "9C",
+  "name": "Transaction Type",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 2",
+  "template": "-",
+  "length": "1",
+  "description": "Indicates the type of financial transaction, represented by the first two digits of the ISO 8583:1987 Processing Code."
+ },
+ {
+  "tag": "9D",
+  "name": "Directory Definition File (DDF) Name",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "61",
+  "length": "5-16",
+  "description": "Identifies the name of a DF associated with a directory."
+ },
+ {
+  "tag": "9F01",
+  "name": "Acquirer Identifier",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 6-11",
+  "template": "-",
+  "length": "6",
+  "description": "Uniquely identifies the acquirer within each payment system."
+ },
+ {
+  "tag": "9F02",
+  "name": "Amount, Authorised (Numeric)",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Authorised amount of the transaction (excluding adjustments)."
+ },
+ {
+  "tag": "9F03",
+  "name": "Amount, Other (Numeric)",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Secondary amount associated with the transaction representing a cashback amount."
+ },
+ {
+  "tag": "9F04",
+  "name": "Amount, Other (Binary)",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "Secondary amount associated with the transaction representing a cashback amount."
+ },
+ {
+  "tag": "9F05",
+  "name": "Application Discretionary Data",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1-32",
+  "description": "Issuer or payment system specified data relating to the application."
+ },
+ {
+  "tag": "9F06",
+  "name": "Application Identifier (AID) - terminal",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "5-16",
+  "description": "Identifies the application as described in ISO/IEC 7816-5."
+ },
+ {
+  "tag": "9F07",
+  "name": "Application Usage Control",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "2",
+  "description": "Indicates issuer's specified restrictions on the geographic usage and services allowed for the application."
+ },
+ {
+  "tag": "9F08",
+  "name": "Application Version Number",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "2",
+  "description": "Version number assigned by the payment system for the application."
+ },
+ {
+  "tag": "9F09",
+  "name": "Application Version Number - terminal",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Version number assigned by the payment system for the application."
+ },
+ {
+  "tag": "9F0B",
+  "name": "Cardholder Name Extended",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "ans 27-45",
+  "template": "70 or 77",
+  "length": "27-45",
+  "description": "Indicates the whole cardholder name when greater than 26 characters using the same coding convention as in ISO 7813."
+ },
+ {
+  "tag": "9F0D",
+  "name": "Issuer Action Code - Default",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "5",
+  "description": "Specifies the issuer's conditions that cause a transaction to be rejected if it might have been approved online, but the terminal is unable to process the transaction online."
+ },
+ {
+  "tag": "9F0E",
+  "name": "Issuer Action Code - Denial",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "5",
+  "description": "Specifies the issuer's conditions that cause the denial of a transaction without attempt to go online."
+ },
+ {
+  "tag": "9F0F",
+  "name": "Issuer Action Code - Online",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "5",
+  "description": "Specifies the issuer's conditions that cause a transaction to be transmitted online."
+ },
+ {
+  "tag": "9F10",
+  "name": "Issuer Application Data",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "up to 32",
+  "description": "Contains proprietary application data for transmission to the issuer in an online transaction."
+ },
+ {
+  "tag": "9F11",
+  "name": "Issuer Code Table Index",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 2",
+  "template": "A5",
+  "length": "1",
+  "description": "Indicates the code table according to ISO/IEC 8859 for displaying the Application Preferred Name."
+ },
+ {
+  "tag": "9F12",
+  "name": "Application Preferred Name",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "ans 1-16",
+  "template": "61 or A5",
+  "length": "1-16",
+  "description": "Preferred mnemonic associated with the AID."
+ },
+ {
+  "tag": "9F13",
+  "name": "Last Online Application Transaction Counter (ATC) Register",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "ATC value of the last transaction that went online."
+ },
+ {
+  "tag": "9F14",
+  "name": "Lower Consecutive Offline Limit",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Issuer-specified preference for the maximum number of consecutive offline transactions for this ICC application allowed in a terminal with online capability."
+ },
+ {
+  "tag": "9F15",
+  "name": "Merchant Category Code",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 4",
+  "template": "-",
+  "length": "2",
+  "description": "Classifies the type of business being done by the merchant, represented according to ISO 8583:1993 for Card Acceptor Business Code."
+ },
+ {
+  "tag": "9F16",
+  "name": "Merchant Identifier",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "ans 15",
+  "template": "-",
+  "length": "15",
+  "description": "When concatenated with the Acquirer Identifier, uniquely identifies a given merchant."
+ },
+ {
+  "tag": "9F17",
+  "name": "Personal Identification Number (PIN) Try Counter",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Number of PIN tries remaining."
+ },
+ {
+  "tag": "9F18",
+  "name": "Issuer Script Identifier",
+  "kernel": "EMV",
+  "source": "Issuer",
+  "format": "b",
+  "template": "71 or 72",
+  "length": "4",
+  "description": "Identification of the Issuer Script."
+ },
+ {
+  "tag": "9F1A",
+  "name": "Terminal Country Code",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 3",
+  "template": "-",
+  "length": "2",
+  "description": "Indicates the country of the terminal, represented according to ISO 3166."
+ },
+ {
+  "tag": "9F1B",
+  "name": "Terminal Floor Limit",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "Indicates the floor limit in the terminal in conjunction with the AID."
+ },
+ {
+  "tag": "9F1C",
+  "name": "Terminal Identification",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "an 8",
+  "template": "-",
+  "length": "8",
+  "description": "Designates the unique location of a terminal at a merchant."
+ },
+ {
+  "tag": "9F1D",
+  "name": "Terminal Risk Management Data",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1-8",
+  "description": "Application-specific value used by the card for risk management purposes."
+ },
+ {
+  "tag": "9F1E",
+  "name": "Interface Device (IFD) Serial Number",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "an 8",
+  "template": "-",
+  "length": "8",
+  "description": "Unique and permanent serial number assigned to the IFD by the manufacturer."
+ },
+ {
+  "tag": "9F1F",
+  "name": "Track 1 Discretionary Data",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "ans",
+  "template": "70 or 77",
+  "length": "var",
+  "description": "Discretionary part of track 1 according to ISO/IEC 7813."
+ },
+ {
+  "tag": "9F20",
+  "name": "Track 2 Discretionary Data",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "cn",
+  "template": "70 or 77",
+  "length": "var",
+  "description": "Discretionary part of track 2 according to ISO/IEC 7813."
+ },
+ {
+  "tag": "9F21",
+  "name": "Transaction Time",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 6 (HHMMSS)",
+  "template": "-",
+  "length": "3",
+  "description": "Local time that the transaction was authorised."
+ },
+ {
+  "tag": "9F22",
+  "name": "Certification Authority Public Key Index - terminal",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Identifies the certification authority's public key in conjunction with the RID."
+ },
+ {
+  "tag": "9F23",
+  "name": "Upper Consecutive Offline Limit",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Issuer-specified preference for the maximum number of consecutive offline transactions for this ICC application allowed in a terminal without online capability."
+ },
+ {
+  "tag": "9F26",
+  "name": "Application Cryptogram",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "8",
+  "description": "Cryptogram returned by the ICC in response of the GENERATE AC command."
+ },
+ {
+  "tag": "9F27",
+  "name": "Cryptogram Information Data",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "1",
+  "description": "Indicates the type of cryptogram and the actions to be performed by the terminal."
+ },
+ {
+  "tag": "9F2D",
+  "name": "ICC PIN Encipherment Public Key Certificate",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "NI",
+  "description": "ICC PIN Encipherment Public Key certified by the issuer."
+ },
+ {
+  "tag": "9F2E",
+  "name": "ICC PIN Encipherment Public Key Exponent",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1 or 3",
+  "description": "ICC PIN Encipherment Public Key Exponent used for PIN encipherment."
+ },
+ {
+  "tag": "9F2F",
+  "name": "ICC PIN Encipherment Public Key Remainder",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "NPE - NI + 42",
+  "description": "Remaining digits of the ICC PIN Encipherment Public Key Modulus."
+ },
+ {
+  "tag": "9F32",
+  "name": "Issuer Public Key Exponent",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1 or 3",
+  "description": "Issuer public key exponent used for the verification of the Signed Static Application Data and the ICC Public Key Certificate."
+ },
+ {
+  "tag": "9F33",
+  "name": "Terminal Capabilities",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "3",
+  "description": "Indicates the card data input, CVM, and security capabilities of the terminal."
+ },
+ {
+  "tag": "9F34",
+  "name": "Cardholder Verification Method (CVM) Results",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "3",
+  "description": "Indicates the results of the last CVM performed."
+ },
+ {
+  "tag": "9F35",
+  "name": "Terminal Type",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 2",
+  "template": "-",
+  "length": "1",
+  "description": "Indicates the environment of the terminal, its communications capability, and its operational control."
+ },
+ {
+  "tag": "9F36",
+  "name": "Application Transaction Counter (ATC)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "2",
+  "description": "Counter maintained by the application in the ICC (incrementing the ATC is managed by the ICC)."
+ },
+ {
+  "tag": "9F37",
+  "name": "Unpredictable Number",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "Value to provide variability and uniqueness to the generation of a cryptogram."
+ },
+ {
+  "tag": "9F38",
+  "name": "Processing Options Data Object List (PDOL)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "A5",
+  "length": "var",
+  "description": "Contains a list of terminal resident data objects (tags and lengths) needed by the ICC in processing the GET PROCESSING OPTIONS command."
+ },
+ {
+  "tag": "9F39",
+  "name": "Point-of-Service (POS) Entry Mode",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 2",
+  "template": "-",
+  "length": "1",
+  "description": "Indicates the method by which the PAN was entered, according to the first two digits of the ISO 8583:1987 POS Entry Mode."
+ },
+ {
+  "tag": "9F3A",
+  "name": "Amount, Reference Currency",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "Authorised amount expressed in the reference currency."
+ },
+ {
+  "tag": "9F3B",
+  "name": "Application Reference Currency",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 3",
+  "template": "70 or 77",
+  "length": "2-8",
+  "description": "1-4 currency codes used between the terminal and the ICC when the Transaction Currency Code is different from the Application Currency Code."
+ },
+ {
+  "tag": "9F3C",
+  "name": "Transaction Reference Currency Code",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 3",
+  "template": "-",
+  "length": "2",
+  "description": "Code defining the common currency used by the terminal in case the Transaction Currency Code is different from the Application Currency Code."
+ },
+ {
+  "tag": "9F3D",
+  "name": "Transaction Reference Currency Exponent",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 1",
+  "template": "-",
+  "length": "1",
+  "description": "Indicates the implied position of the decimal point from the right of the transaction amount, with the Transaction Reference Currency Code represented according to ISO 4217."
+ },
+ {
+  "tag": "9F40",
+  "name": "Additional Terminal Capabilities",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "5",
+  "description": "Indicates the data input and output capabilities of the terminal."
+ },
+ {
+  "tag": "9F41",
+  "name": "Transaction Sequence Counter",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "n 4-8",
+  "template": "-",
+  "length": "2-4",
+  "description": "Counter maintained by the terminal that is incremented by one for each transaction."
+ },
+ {
+  "tag": "9F42",
+  "name": "Application Currency Code",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 3",
+  "template": "70 or 77",
+  "length": "2",
+  "description": "Indicates the currency in which the account is managed according to ISO 4217."
+ },
+ {
+  "tag": "9F43",
+  "name": "Application Currency Exponent",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 1",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Indicates the implied position of the decimal point from the right of the amount represented according to ISO 4217."
+ },
+ {
+  "tag": "9F44",
+  "name": "Application Currency Exponent",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n 1",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Indicates the implied position of the decimal point from the right of the amount represented according to ISO 4217."
+ },
+ {
+  "tag": "9F45",
+  "name": "Data Authentication Code",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "An issuer assigned value that is retained by the terminal during the verification process of the Signed Static Application Data."
+ },
+ {
+  "tag": "9F46",
+  "name": "ICC Public Key Certificate",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "NI",
+  "description": "ICC Public Key certified by the issuer."
+ },
+ {
+  "tag": "9F47",
+  "name": "ICC Public Key Exponent",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1 to 3",
+  "description": "ICC Public Key Exponent used for the verification of the Signed Dynamic Application Data."
+ },
+ {
+  "tag": "9F48",
+  "name": "ICC Public Key Remainder",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "NIC - NI + 42",
+  "description": "Remaining digits of the ICC Public Key Modulus."
+ },
+ {
+  "tag": "9F49",
+  "name": "Dynamic Data Authentication Data Object List (DDOL)",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "up to 252",
+  "description": "List of data objects (tag and length) to be passed to the ICC in the INTERNAL AUTHENTICATE command."
+ },
+ {
+  "tag": "9F4A",
+  "name": "Static Data Authentication Tag List",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "-",
+  "template": "70 or 77",
+  "length": "var",
+  "description": "List of tags of primitive data objects defined in this specification whose value fields are to be included in the Signed Static or Dynamic Application Data."
+ },
+ {
+  "tag": "9F4B",
+  "name": "Signed Dynamic Application Data",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "NIC",
+  "description": "Digital signature on critical application parameters for DDA or CDA."
+ },
+ {
+  "tag": "9F4C",
+  "name": "ICC Dynamic Number",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "2-8",
+  "description": "Time-variant number generated by the ICC, to be captured by the terminal."
+ },
+ {
+  "tag": "9F4D",
+  "name": "Log Entry",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "BF0C",
+  "length": "2",
+  "description": "Provides the SFI of the Transaction Log file and its number of records."
+ },
+ {
+  "tag": "9F4E",
+  "name": "Merchant Name and Location",
+  "kernel": "EMV",
+  "source": "Terminal",
+  "format": "ans",
+  "template": "-",
+  "length": "var",
+  "description": "Indicates the name and location of the merchant."
+ },
+ {
+  "tag": "9F4F",
+  "name": "Log Format",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "List (in tag and length format) of data objects representing the logged data elements that are passed to the terminal when a transaction log record is read."
+ },
+ {
+  "tag": "A5",
+  "name": "File Control Information (FCI) Proprietary Template",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "var",
+  "template": "6F",
+  "length": "var",
+  "description": "Identifies the data object proprietary to this specification in the FCI template according to ISO/IEC 7816-4."
+ },
+ {
+  "tag": "BF0C",
+  "name": "File Control Information (FCI) Issuer Discretionary Data",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "var",
+  "template": "A5",
+  "length": "up to 222",
+  "description": "Issuer discretionary part of the FCI."
+ },
+ {
+  "tag": "DF01",
+  "name": "Reference PIN",
+  "kernel": "EMV",
+  "source": "ICC",
+  "format": "n",
+  "template": "-",
+  "length": "var",
+  "description": "Reference PIN used for offline plaintext PIN verification (proprietary; often used in simulators)."
+ },
+ {
+  "tag": "9F66",
+  "name": "Terminal Transaction Qualifiers (TTQ)",
+  "kernel": "Visa",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "Indicates reader capabilities, requirements and preferences to the card (Visa kernel 3 / EMV Book C-3)."
+ },
+ {
+  "tag": "9F6C",
+  "name": "Card Transaction Qualifiers (CTQ)",
+  "kernel": "Visa",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "2",
+  "description": "Used to indicate to the device the card CVM requirements, issuer preferences and card capabilities."
+ },
+ {
+  "tag": "9F6E",
+  "name": "Form Factor Indicator / Third Party Data",
+  "kernel": "Visa",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "4+",
+  "description": "Indicates the form factor of the consumer payment device and additional capabilities (Visa); Third Party Data for Mastercard."
+ },
+ {
+  "tag": "9F7A",
+  "name": "VLP Terminal Support Indicator",
+  "kernel": "Visa",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Indicates whether the terminal supports Visa Low-value Payment."
+ },
+ {
+  "tag": "9F7B",
+  "name": "VLP Terminal Transaction Limit",
+  "kernel": "Visa",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Visa Low-value Payment terminal transaction limit."
+ },
+ {
+  "tag": "9F77",
+  "name": "VLP Funds Limit",
+  "kernel": "Visa",
+  "source": "ICC",
+  "format": "n 12",
+  "template": "70 or 77",
+  "length": "6",
+  "description": "Visa Low-value Payment funds limit on the card."
+ },
+ {
+  "tag": "9F78",
+  "name": "VLP Single Transaction Limit",
+  "kernel": "Visa",
+  "source": "ICC",
+  "format": "n 12",
+  "template": "70 or 77",
+  "length": "6",
+  "description": "Visa Low-value Payment single transaction limit."
+ },
+ {
+  "tag": "9F79",
+  "name": "VLP Available Funds",
+  "kernel": "Visa",
+  "source": "ICC",
+  "format": "n 12",
+  "template": "70 or 77",
+  "length": "6",
+  "description": "Visa Low-value Payment available funds."
+ },
+ {
+  "tag": "9F5A",
+  "name": "Application Program Identifier (Program ID)",
+  "kernel": "Visa",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1-16",
+  "description": "Identifies the program under which the card application was issued (Visa Application Program ID)."
+ },
+ {
+  "tag": "9F7C",
+  "name": "Customer Exclusive Data (CED)",
+  "kernel": "Visa",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "up to 32",
+  "description": "Data exclusive to the issuer, returned in the GPO response for contactless transactions (Visa)."
+ },
+ {
+  "tag": "9F7F",
+  "name": "Card Production Life Cycle (CPLC) Data",
+  "kernel": "Generic",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "42",
+  "description": "Card production life cycle history data as defined by GlobalPlatform."
+ },
+ {
+  "tag": "9F5B",
+  "name": "Issuer Script Results",
+  "kernel": "Visa",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Indicates the result of the terminal script processing (also DF Name in some kernels)."
+ },
+ {
+  "tag": "9F6B",
+  "name": "Track 2 Data (contactless)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "up to 19",
+  "description": "Track 2 Data contains the data objects of the track 2 according to ISO/IEC 7813 (PayPass mag-stripe mode)."
+ },
+ {
+  "tag": "9F6D",
+  "name": "Mag-stripe Application Version Number (Reader)",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Version number assigned by the payment system for the specific mag-stripe mode functionality of the Kernel."
+ },
+ {
+  "tag": "9F6F",
+  "name": "DS Slot Management Control",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Contains the data storage slot management control (Mastercard Data Storage, Book C-2)."
+ },
+ {
+  "tag": "9F70",
+  "name": "Protected Data Envelope 1",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "up to 192",
+  "description": "Protected data envelope for Mastercard Data Storage."
+ },
+ {
+  "tag": "9F71",
+  "name": "Protected Data Envelope 2",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "up to 192",
+  "description": "Protected data envelope for Mastercard Data Storage."
+ },
+ {
+  "tag": "9F72",
+  "name": "Protected Data Envelope 3",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "up to 192",
+  "description": "Protected data envelope for Mastercard Data Storage."
+ },
+ {
+  "tag": "9F73",
+  "name": "Protected Data Envelope 4",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "up to 192",
+  "description": "Protected data envelope for Mastercard Data Storage."
+ },
+ {
+  "tag": "9F74",
+  "name": "Protected Data Envelope 5",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "up to 192",
+  "description": "Protected data envelope for Mastercard Data Storage."
+ },
+ {
+  "tag": "9F75",
+  "name": "Unprotected Data Envelope 1",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "up to 192",
+  "description": "Unprotected data envelope for Mastercard Data Storage."
+ },
+ {
+  "tag": "9F76",
+  "name": "Unprotected Data Envelope 2",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "up to 192",
+  "description": "Unprotected data envelope for Mastercard Data Storage."
+ },
+ {
+  "tag": "9F7D",
+  "name": "DS Summary 1",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "8 or 16",
+  "description": "Contains the hash of the data stored in the data storage (Mastercard)."
+ },
+ {
+  "tag": "9F7E",
+  "name": "Mobile Support Indicator",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Indicates the reader's mobile support (Mastercard kernel 2)."
+ },
+ {
+  "tag": "9F5D",
+  "name": "Available Offline Spending Amount (AOSA)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "n 12",
+  "template": "77 or 80",
+  "length": "6",
+  "description": "Kernel 2: the amount still available for offline spending; also Application Capabilities Information in some docs."
+ },
+ {
+  "tag": "9F5E",
+  "name": "Data Storage Identifier (DS ID)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "8-11",
+  "description": "Constructed as the PAN padded with PSN, used for Mastercard Data Storage key derivation."
+ },
+ {
+  "tag": "9F60",
+  "name": "CVC3 (Track 1)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "2",
+  "description": "Dynamic Card Validation Code for track 1 (PayPass mag-stripe)."
+ },
+ {
+  "tag": "9F61",
+  "name": "CVC3 (Track 2)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "77 or 80",
+  "length": "2",
+  "description": "Dynamic Card Validation Code for track 2 (PayPass mag-stripe)."
+ },
+ {
+  "tag": "9F62",
+  "name": "PCVC3 (Track 1)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "6",
+  "description": "Bitmap indicating which positions of track 1 discretionary data carry the CVC3."
+ },
+ {
+  "tag": "9F63",
+  "name": "PUNATC (Track 1)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "6",
+  "description": "Bitmap indicating which positions of track 1 discretionary data carry the unpredictable number and ATC."
+ },
+ {
+  "tag": "9F64",
+  "name": "NATC (Track 1)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Number of ATC digits in track 1 discretionary data."
+ },
+ {
+  "tag": "9F65",
+  "name": "PCVC3 (Track 2)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "2",
+  "description": "Bitmap indicating which positions of track 2 discretionary data carry the CVC3."
+ },
+ {
+  "tag": "9F66",
+  "name": "PUNATC (Track 2)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "2",
+  "description": "Bitmap indicating which positions of track 2 discretionary data carry the unpredictable number and ATC (Mastercard kernel 2 meaning of 9F66)."
+ },
+ {
+  "tag": "9F67",
+  "name": "NATC (Track 2) / MSD Offset",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Number of ATC digits in track 2 discretionary data."
+ },
+ {
+  "tag": "9F68",
+  "name": "Card Additional Processes",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "4",
+  "description": "Indicates the card's additional processing capabilities (Mastercard); Visa uses 9F68 for Card CVM Limit."
+ },
+ {
+  "tag": "9F69",
+  "name": "UDOL / Card Authentication Related Data",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "var",
+  "description": "Unpredictable Number Data Object List (Mastercard mag-stripe); Visa fDDA Card Authentication Related Data."
+ },
+ {
+  "tag": "9F6A",
+  "name": "Unpredictable Number (Numeric)",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "n 8",
+  "template": "-",
+  "length": "4",
+  "description": "Numeric unpredictable number for PayPass mag-stripe mode."
+ },
+ {
+  "tag": "9F50",
+  "name": "Offline Accumulator Balance",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Kernel 2: the offline accumulator balance (M/Chip Advance)."
+ },
+ {
+  "tag": "9F51",
+  "name": "Application Currency Code / DRDOL",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "n 3",
+  "template": "70 or 77",
+  "length": "2",
+  "description": "Application currency code for M/Chip (also DRDOL in kernel 2)."
+ },
+ {
+  "tag": "9F52",
+  "name": "Application Default Action (ADA) / Terminal Compatibility Indicator",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "2",
+  "description": "Card issuer action codes for M/Chip."
+ },
+ {
+  "tag": "9F53",
+  "name": "Consecutive Transaction Limit (International) / Transaction Category Code",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Mastercard: consecutive transaction limit (international); kernel 2: Transaction Category Code."
+ },
+ {
+  "tag": "9F54",
+  "name": "Cumulative Total Transaction Amount Limit",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "n 12",
+  "template": "70 or 77",
+  "length": "6",
+  "description": "Cumulative total transaction amount limit for M/Chip offline risk management."
+ },
+ {
+  "tag": "9F55",
+  "name": "Geographic Indicator / Issuer Authentication Flags",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "M/Chip geographic indicator; CAP IAF (Issuer Authentication Flags) when used with CAP."
+ },
+ {
+  "tag": "9F56",
+  "name": "Issuer Authentication Indicator / Issuer Proprietary Bitmap (IPB)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "var",
+  "description": "Indicates whether issuer authentication is mandatory; CAP: Issuer Proprietary Bitmap selecting the token bits."
+ },
+ {
+  "tag": "9F57",
+  "name": "Issuer Country Code",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "n 3",
+  "template": "70 or 77",
+  "length": "2",
+  "description": "Issuer country code for M/Chip."
+ },
+ {
+  "tag": "9F58",
+  "name": "Lower Consecutive Offline Limit (Card Check)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Lower consecutive offline limit checked by the card (M/Chip)."
+ },
+ {
+  "tag": "9F59",
+  "name": "Upper Consecutive Offline Limit (Card Check)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "70 or 77",
+  "length": "1",
+  "description": "Upper consecutive offline limit checked by the card (M/Chip)."
+ },
+ {
+  "tag": "9F5C",
+  "name": "Cumulative Total Transaction Amount Upper Limit / DS Requested Operator ID",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "n 12",
+  "template": "70 or 77",
+  "length": "6",
+  "description": "Upper limit for the cumulative offline amount; Data Storage requested operator ID in kernel 2."
+ },
+ {
+  "tag": "9F7B",
+  "name": "Terminal Transaction Limit",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Reader contactless transaction limit (Mastercard kernel 2; Visa uses 9F7B for the VLP limit)."
+ },
+ {
+  "tag": "DF4B",
+  "name": "POS Cardholder Interaction Information",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "3",
+  "description": "Kernel 2: indicates the result of cardholder interaction on the device."
+ },
+ {
+  "tag": "DF60",
+  "name": "DS Input (Card)",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "8",
+  "description": "Data storage input value from the card (Mastercard Data Storage)."
+ },
+ {
+  "tag": "DF61",
+  "name": "DS Digest H",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "8",
+  "description": "Data storage digest H (Mastercard Data Storage)."
+ },
+ {
+  "tag": "DF62",
+  "name": "DS ODS Info",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Data storage operator data set info."
+ },
+ {
+  "tag": "DF63",
+  "name": "DS ODS Term",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "up to 160",
+  "description": "Data storage operator data set from the terminal."
+ },
+ {
+  "tag": "DF8101",
+  "name": "DS Summary 2",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "8 or 16",
+  "description": "Data storage summary 2 (kernel 2)."
+ },
+ {
+  "tag": "DF8102",
+  "name": "DS Summary 3",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "8 or 16",
+  "description": "Data storage summary 3 (kernel 2)."
+ },
+ {
+  "tag": "DF8104",
+  "name": "Balance Read Before Gen AC",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Offline balance read before GENERATE AC (kernel 2)."
+ },
+ {
+  "tag": "DF8105",
+  "name": "Balance Read After Gen AC",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Offline balance read after GENERATE AC (kernel 2)."
+ },
+ {
+  "tag": "DF8106",
+  "name": "Data Needed",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Kernel 2: list of tags the kernel needs from the reader."
+ },
+ {
+  "tag": "DF8107",
+  "name": "CDOL1 Related Data",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Kernel 2: the data sent in the GENERATE AC command."
+ },
+ {
+  "tag": "DF8108",
+  "name": "DS AC Type",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2: the AC type requested when data storage is used."
+ },
+ {
+  "tag": "DF8109",
+  "name": "DS Input (Term)",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "8",
+  "description": "Kernel 2: terminal data storage input."
+ },
+ {
+  "tag": "DF810A",
+  "name": "DS ODS Info For Reader",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2: data storage ODS info for the reader."
+ },
+ {
+  "tag": "DF810B",
+  "name": "DS Summary Status",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2: result of the data storage summary check."
+ },
+ {
+  "tag": "DF810C",
+  "name": "DS Unpredictable Number",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "Kernel 2: unpredictable number used for data storage."
+ },
+ {
+  "tag": "DF810D",
+  "name": "DS Operator ID",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "8",
+  "description": "Kernel 2: the operator identifier for data storage."
+ },
+ {
+  "tag": "DF810E",
+  "name": "DS Slot Availability",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2: data storage slot availability."
+ },
+ {
+  "tag": "DF8110",
+  "name": "Proceed To First Write Flag",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2: indicates that the kernel may proceed to the first write."
+ },
+ {
+  "tag": "DF8111",
+  "name": "PDOL Related Data",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Kernel 2: data sent in GET PROCESSING OPTIONS."
+ },
+ {
+  "tag": "DF8112",
+  "name": "Tags To Read",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Kernel 2: list of tags to read with GET DATA."
+ },
+ {
+  "tag": "DF8113",
+  "name": "DRDOL Related Data",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Kernel 2: data for the RECOVER AC command."
+ },
+ {
+  "tag": "DF8114",
+  "name": "Reference Control Parameter",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2: P1 of GENERATE AC (AC type and CDA request)."
+ },
+ {
+  "tag": "DF8115",
+  "name": "Error Indication",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "6",
+  "description": "Kernel 2: error indication in the outcome parameter set."
+ },
+ {
+  "tag": "DF8116",
+  "name": "User Interface Request Data",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "22",
+  "description": "Kernel 2: data for the user interface request."
+ },
+ {
+  "tag": "DF8117",
+  "name": "Card Data Input Capability",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 terminal capability (card data input)."
+ },
+ {
+  "tag": "DF8118",
+  "name": "CVM Capability - CVM Required",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 CVM capability when a CVM is required."
+ },
+ {
+  "tag": "DF8119",
+  "name": "CVM Capability - No CVM Required",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 CVM capability when no CVM is required."
+ },
+ {
+  "tag": "DF811A",
+  "name": "Default UDOL",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "3",
+  "description": "Kernel 2 default UDOL (9F6A 04)."
+ },
+ {
+  "tag": "DF811B",
+  "name": "Kernel Configuration",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 configuration bits (mag-stripe / EMV mode support, on-device CVM, relay resistance)."
+ },
+ {
+  "tag": "DF811C",
+  "name": "Max Lifetime of Torn Transaction Log Record",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 torn transaction log record lifetime."
+ },
+ {
+  "tag": "DF811D",
+  "name": "Max Number of Torn Transaction Log Records",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 torn transaction log size."
+ },
+ {
+  "tag": "DF811E",
+  "name": "Mag-stripe CVM Capability - CVM Required",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 mag-stripe CVM capability."
+ },
+ {
+  "tag": "DF811F",
+  "name": "Security Capability",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 security capability (SDA/DDA/CDA support)."
+ },
+ {
+  "tag": "DF8120",
+  "name": "Terminal Action Code - Default",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "5",
+  "description": "Kernel 2 TAC default."
+ },
+ {
+  "tag": "DF8121",
+  "name": "Terminal Action Code - Denial",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "5",
+  "description": "Kernel 2 TAC denial."
+ },
+ {
+  "tag": "DF8122",
+  "name": "Terminal Action Code - Online",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "5",
+  "description": "Kernel 2 TAC online."
+ },
+ {
+  "tag": "DF8123",
+  "name": "Reader Contactless Floor Limit",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Kernel 2 contactless floor limit."
+ },
+ {
+  "tag": "DF8124",
+  "name": "Reader Contactless Transaction Limit (No On-device CVM)",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Kernel 2 contactless limit without on-device CVM."
+ },
+ {
+  "tag": "DF8125",
+  "name": "Reader Contactless Transaction Limit (On-device CVM)",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Kernel 2 contactless limit with on-device CVM."
+ },
+ {
+  "tag": "DF8126",
+  "name": "Reader CVM Required Limit",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "Kernel 2 CVM required limit."
+ },
+ {
+  "tag": "DF8127",
+  "name": "Time Out Value",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 timer value in milliseconds."
+ },
+ {
+  "tag": "DF8128",
+  "name": "IDS Status",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 integrated data storage status."
+ },
+ {
+  "tag": "DF8129",
+  "name": "Outcome Parameter Set",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "8",
+  "description": "Kernel 2 outcome parameter set."
+ },
+ {
+  "tag": "DF812A",
+  "name": "DD Card (Track 1)",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "ans",
+  "template": "-",
+  "length": "up to 56",
+  "description": "Kernel 2 track 1 discretionary data from the card."
+ },
+ {
+  "tag": "DF812B",
+  "name": "DD Card (Track 2)",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "cn",
+  "template": "-",
+  "length": "up to 11",
+  "description": "Kernel 2 track 2 discretionary data from the card."
+ },
+ {
+  "tag": "DF812C",
+  "name": "Mag-stripe CVM Capability - No CVM Required",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 mag-stripe CVM capability when no CVM is required."
+ },
+ {
+  "tag": "DF812D",
+  "name": "Message Hold Time",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "n 6",
+  "template": "-",
+  "length": "3",
+  "description": "Kernel 2 message hold time."
+ },
+ {
+  "tag": "DF8130",
+  "name": "Hold Time Value",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 hold time value (relay resistance)."
+ },
+ {
+  "tag": "DF8131",
+  "name": "Phone Message Table",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Kernel 2 phone message table."
+ },
+ {
+  "tag": "DF8132",
+  "name": "Minimum Relay Resistance Grace Period",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 RRP grace period minimum."
+ },
+ {
+  "tag": "DF8133",
+  "name": "Maximum Relay Resistance Grace Period",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 RRP grace period maximum."
+ },
+ {
+  "tag": "DF8134",
+  "name": "Terminal Expected Transmission Time For Relay Resistance C-APDU",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 RRP expected C-APDU transmission time."
+ },
+ {
+  "tag": "DF8135",
+  "name": "Terminal Expected Transmission Time For Relay Resistance R-APDU",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 RRP expected R-APDU transmission time."
+ },
+ {
+  "tag": "DF8136",
+  "name": "Relay Resistance Accuracy Threshold",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 RRP accuracy threshold."
+ },
+ {
+  "tag": "DF8137",
+  "name": "Relay Resistance Transmission Time Mismatch Threshold",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 RRP mismatch threshold."
+ },
+ {
+  "tag": "DF8301",
+  "name": "Measured Relay Resistance Processing Time",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 measured RRP time."
+ },
+ {
+  "tag": "DF8302",
+  "name": "RRP Counter",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Kernel 2 relay resistance protocol counter."
+ },
+ {
+  "tag": "DF8303",
+  "name": "Device Estimated Transmission Time For Relay Resistance R-APDU",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 device estimated RRP R-APDU time."
+ },
+ {
+  "tag": "DF8304",
+  "name": "Device Relay Resistance Entropy",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "Kernel 2 device relay resistance entropy."
+ },
+ {
+  "tag": "DF8305",
+  "name": "Terminal Relay Resistance Entropy",
+  "kernel": "Mastercard",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "Kernel 2 terminal relay resistance entropy."
+ },
+ {
+  "tag": "DF8306",
+  "name": "Min Time For Processing Relay Resistance APDU",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 device minimum RRP processing time."
+ },
+ {
+  "tag": "DF8307",
+  "name": "Max Time For Processing Relay Resistance APDU",
+  "kernel": "Mastercard",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "Kernel 2 device maximum RRP processing time."
+ },
+ {
+  "tag": "9F8101",
+  "name": "Terminal Country Code (Amex proprietary)",
+  "kernel": "Amex",
+  "source": "Terminal",
+  "format": "n 3",
+  "template": "-",
+  "length": "2",
+  "description": "American Express Expresspay: proprietary terminal country code."
+ },
+ {
+  "tag": "9F6E",
+  "name": "Enhanced Contactless Reader Capabilities",
+  "kernel": "Amex",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "Expresspay 3.x: enhanced contactless reader capabilities (Amex meaning of 9F6E)."
+ },
+ {
+  "tag": "9F6D",
+  "name": "Contactless Reader Capabilities",
+  "kernel": "Amex",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "Expresspay: contactless reader capabilities (Amex meaning of 9F6D)."
+ },
+ {
+  "tag": "9F71",
+  "name": "Mobile CVM Results",
+  "kernel": "Amex",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "3",
+  "description": "Expresspay mobile CVM results."
+ },
+ {
+  "tag": "9F7D",
+  "name": "Application Specific Transparent Template",
+  "kernel": "Amex",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "Expresspay application-specific transparent template."
+ },
+ {
+  "tag": "9F7F",
+  "name": "Card Production Life Cycle Data",
+  "kernel": "JCB",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "42",
+  "description": "J/Speedy: CPLC data."
+ },
+ {
+  "tag": "9F7E",
+  "name": "Issuer Script Command / Application Version (JCB)",
+  "kernel": "JCB",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "J/Speedy proprietary."
+ },
+ {
+  "tag": "9F7B",
+  "name": "Terminal Transaction Limit (JCB)",
+  "kernel": "JCB",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "J/Speedy terminal transaction limit."
+ },
+ {
+  "tag": "9F7C",
+  "name": "Merchant Custom Data (Discover)",
+  "kernel": "Discover",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "var",
+  "description": "D-PAS: merchant custom data."
+ },
+ {
+  "tag": "9F5D",
+  "name": "D-PAS Kernel Indicator",
+  "kernel": "Discover",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "D-PAS: kernel indicator (Discover meaning of 9F5D)."
+ },
+ {
+  "tag": "9F66",
+  "name": "Terminal Transaction Qualifiers (Discover)",
+  "kernel": "Discover",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "4",
+  "description": "D-PAS: TTQ with Discover-specific bits."
+ },
+ {
+  "tag": "9F7F",
+  "name": "Card Production Life Cycle (UnionPay)",
+  "kernel": "UnionPay",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "42",
+  "description": "QuickPass: CPLC data."
+ },
+ {
+  "tag": "9F74",
+  "name": "Electronic Cash Issuer Authorization Code",
+  "kernel": "UnionPay",
+  "source": "ICC",
+  "format": "b",
+  "template": "-",
+  "length": "6",
+  "description": "QuickPass: electronic cash issuer authorization code."
+ },
+ {
+  "tag": "9F79",
+  "name": "Electronic Cash Balance",
+  "kernel": "UnionPay",
+  "source": "ICC",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "QuickPass: electronic cash balance."
+ },
+ {
+  "tag": "9F77",
+  "name": "Electronic Cash Balance Limit",
+  "kernel": "UnionPay",
+  "source": "ICC",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "QuickPass: electronic cash balance limit."
+ },
+ {
+  "tag": "9F78",
+  "name": "Electronic Cash Single Transaction Limit",
+  "kernel": "UnionPay",
+  "source": "ICC",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "QuickPass: electronic cash single transaction limit."
+ },
+ {
+  "tag": "9F7A",
+  "name": "Electronic Cash Terminal Support Indicator",
+  "kernel": "UnionPay",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "1",
+  "description": "QuickPass: EC terminal support indicator."
+ },
+ {
+  "tag": "9F7B",
+  "name": "Electronic Cash Terminal Transaction Limit",
+  "kernel": "UnionPay",
+  "source": "Terminal",
+  "format": "n 12",
+  "template": "-",
+  "length": "6",
+  "description": "QuickPass: EC terminal transaction limit."
+ },
+ {
+  "tag": "DF4A",
+  "name": "Transaction Attributes",
+  "kernel": "UnionPay",
+  "source": "Terminal",
+  "format": "b",
+  "template": "-",
+  "length": "2",
+  "description": "QuickPass transaction attributes."
+ }
+]

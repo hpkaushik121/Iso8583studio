@@ -3,6 +3,7 @@ title: "APDU Status Words: Complete List of SW1 SW2 Codes"
 description: "Every APDU status word from 9000 to 6F00: the ISO 7816-4 meaning, the EMV reading and what the terminal does next. Includes 61xx, 63Cx retry counters, 6A82, 6A83, 6983 and 6985."
 date: "2026-12-14"
 tags: [APDU, status word, SW1 SW2, ISO 7816, EMV, reference]
+tools: [apdu-response-query]
 category: "EMV Tools"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

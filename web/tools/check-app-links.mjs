@@ -1,4 +1,4 @@
-// Every `app:` slug on a tool tile must name a web-ready tool in the Kotlin catalog, so a docs
+// Every `app:` slug on a tool tile or tool section must name a web-ready tool in the Kotlin catalog, so a docs
 // page never links into the browser app for a tool the app hides. Web-ready tools without a
 // tile are listed as a reminder, not an error.
 import { readFileSync, readdirSync } from 'node:fs';
@@ -21,7 +21,8 @@ const slugs = new Map();
 for (const file of readdirSync(dataDir).filter((f) => f.endsWith('.data.ts'))) {
   const text = readFileSync(join(dataDir, file), 'utf8');
   for (const line of text.split('\n')) {
-    if (!/\bstage:\s*\d/.test(line)) continue; // hub tiles only
+    // Hub tiles (stage:), tool sections (title:) and the reference pages' browser tiles (name:).
+    if (!/\b(stage:\s*\d|title:\s*'|name:\s*')/.test(line)) continue;
     const m = line.match(/\bapp:\s*'([a-z0-9-]+)'/);
     if (m) slugs.set(m[1], file);
   }

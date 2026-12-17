@@ -1,5 +1,8 @@
 package `in`.aicortex.iso8583studio.ui.screens.generic
 
+import `in`.aicortex.iso8583studio.samples.BindToolFields
+import `in`.aicortex.iso8583studio.samples.LocalToolInputs
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
@@ -32,8 +35,10 @@ fun EmvTagDecoderScreen(onBack: () -> Unit, presetTag: String? = null) {
 private fun EmvTagCard(presetTag: String?) {
     val tags = remember { EmvBitFields.SUPPORTED_TAGS }
     val labels = remember { tags.map { "${it.first}  ${it.second}" } }
-    var index by remember { mutableStateOf(tags.indexOfFirst { it.first == presetTag }.coerceAtLeast(0)) }
-    var value by remember { mutableStateOf(SAMPLES[tags[index].first] ?: "") }
+    val inputs = LocalToolInputs.current
+    var index by remember { mutableStateOf(tags.indexOfFirst { it.first.equals(inputs?.initial("tag"), ignoreCase = true) }.takeIf { it >= 0 } ?: tags.indexOfFirst { it.first == presetTag }.coerceAtLeast(0)) }
+    var value by remember { mutableStateOf(inputs?.initial("value") ?: SAMPLES[tags[index].first] ?: "") }
+    BindToolFields("tag" to { tags[index].first }, "value" to { value })
     var result by remember { mutableStateOf("") }
     var showInfo by remember { mutableStateOf(false) }
 

@@ -3,6 +3,7 @@ title: "PIN Block Calculator Guide: Generate, Validate, and Debug AES PIN Blocks
 description: "Step-by-step guide to PIN block calculators: test vectors, validation checks, and AES PIN blocks for modern payment integrations."
 date: "2025-07-18"
 tags: [PIN block, AES, validation, payment testing, cryptography]
+tools: [pin-block-calculator]
 category: "PIN Security"
 author: "Sourabh Kaushik"
 read_time: "3 min read"

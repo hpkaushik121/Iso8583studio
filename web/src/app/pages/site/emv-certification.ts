@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, ElementRef, viewChild, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AnalyticsService } from '../../core/analytics';
 import { EXTERNAL } from '../../core/site-nav';
 import { AccordionItem, UiAccordion, UiIcon, UiReveal, UiSectionHeading } from '../../ui';
 import { SolArt, SolBento, SolClose, SolHero, SolLive, SolMark, SolStrip, solCycle } from '../solutions';
@@ -35,6 +36,25 @@ const EXPERTISE: Expertise[] = [
   { title: 'Testing & QA', desc: 'Repeatable regression suites with simulated hosts, HSMs and card profiles.', at: '-4% 12%' },
 ];
 
+
+/**
+ * The answer block under the hero: the page in four lines, for a visitor (or
+ * an AI assistant quoting the page) who arrived with one question. Every line
+ * restates something the sections below already say; nothing here may add a
+ * number, a duration or a scheme name the rest of the page does not carry.
+ */
+const ANSWER: [term: string, text: string][] = [
+  ['Levels', 'EMV Level 1, Level 2 and Level 3, on contact and contactless interfaces.'],
+  ['Schemes', 'The scheme test plans of the networks your acceptance environment needs to support, scoped per engagement.'],
+  ['Timeline', 'Scoped per kernel, level and scheme. The assessment produces a certification plan with milestones for your project.'],
+  ['Process', STEPS.map((s) => s.label).join(' → ') + '.'],
+];
+
+/** Work already delivered, in generic terms: no client or employer is named on this page. */
+const DELIVERED: [where: string, kind: string, title: string][] = [
+  ['Angola', 'Card scheme', 'A national card-scheme launch in Angola'],
+  ['Nigeria', 'POS acceptance', 'POS acceptance rollout in Nigeria'],
+];
 
 const MARKS: SolMark[] = [
   ['cpu', 'Kernel'], ['identification-card', 'Chip'], ['device-mobile-camera', 'Terminal'],
@@ -85,6 +105,26 @@ const SPARKS: [x: string, rise: string][] = [
         <div class="sol-emv-badges"><span>L1</span><span>L2</span><span>L3</span></div>
       </div>
     </sol-hero>
+
+    <!-- The short answer, straight under the hero: most visitors here arrive from an AI
+         assistant or a search with one question, and left before reaching the sections. -->
+    <section class="sol-sec sol-emv-answer" id="answer" data-sect="answer" uiReveal>
+      <div class="sol-panel sol-emv-answer-panel ds-hold">
+        <div class="sol-emv-answer-copy">
+          <h2 class="sol-emv-answer-title">EMV certification, in short</h2>
+          <p class="sol-emv-answer-lede">EMV Level 1, 2 and 3 certification and development services for terminals, kernels and hosts: gap analysis, pre-certification testing and lab submission support.</p>
+          <dl class="sol-emv-answer-list">
+            @for (row of answer; track row[0]) {
+              <div><dt class="sol-mono sol-mono--teal">{{ row[0] }}</dt><dd>{{ row[1] }}</dd></div>
+            }
+          </dl>
+        </div>
+        <div class="sol-emv-answer-cta">
+          <a class="btn btn--primary btn--glow" [routerLink]="[]" fragment="enquiry">Book a free 30-min readiness review<ui-icon name="arrow-down" [size]="16" /></a>
+          <span class="sol-emv-answer-note">Takes you to the form below.</span>
+        </div>
+      </div>
+    </section>
 
     <sol-strip caption="EMVCo L1, L2 and L3 · scheme certification · kernel engineering" [marks]="marks" />
 
@@ -251,10 +291,23 @@ const SPARKS: [x: string, rise: string][] = [
       </div>
     </section>
 
+    <section class="sol-sec" id="delivered" data-sect="Delivered for" uiReveal [uiRevealDelay]="250">
+      <ui-section-heading align="left" heading="Delivered for"
+                          sub="Work the team has delivered. Clients are not named on this page." />
+      <div class="sol-emv-proof">
+        @for (d of delivered; track d[0]; let i = $index) {
+          <div class="sol-panel sol-emv-proof-card ds-item" [style.--d]="500 + i * 120">
+            <span class="sol-mono sol-mono--teal">{{ d[1] }} · {{ d[0] }}</span>
+            <h3>{{ d[2] }}</h3>
+          </div>
+        }
+      </div>
+    </section>
+
     <section class="sol-sec sol-sec--faq" id="faq" data-sect="faq" uiReveal [uiRevealDelay]="250">
       <ui-section-heading heading="Certification questions"
-                          sub="Scope, kernels, lab submission and what happens after sign-off." />
-      <div class="sol-faq"><ui-accordion [items]="faq" [stagger]="110" [base]="500" /></div>
+                          sub="Cost, timeline, schemes, kernels, lab submission and what happens after sign-off." />
+      <div class="sol-faq"><ui-accordion [items]="faq" [stagger]="110" [base]="500" (opened)="faqOpened($event)" /></div>
     </section>
 
     <aside class="pro-nudge sol-pro">
@@ -284,7 +337,11 @@ export class EmvCertificationPage {
   protected readonly steps = STEPS;
   protected readonly expertise = EXPERTISE;
   protected readonly faq = FAQ;
+  protected readonly answer = ANSWER;
+  protected readonly delivered = DELIVERED;
   protected readonly marks = MARKS;
+
+  private readonly analytics = inject(AnalyticsService);
   protected readonly sparks = SPARKS;
 
   private readonly scene = viewChild<ElementRef<HTMLElement>>('scene');
@@ -295,6 +352,11 @@ export class EmvCertificationPage {
     { count: STEPS.length, interval: 4200, resumeAfter: 14000 },
     () => this.scene()?.nativeElement,
   );
+
+  /** faq_open: which question a reader opened. */
+  protected faqOpened(i: number): void {
+    this.analytics.reportFaqOpen(i, FAQ[i]?.q ?? '');
+  }
 
   protected pad(i: number): string {
     return String(i + 1).padStart(2, '0');

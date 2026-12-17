@@ -207,7 +207,7 @@ const SECTIONS: SimSection<HsmScreenId>[] = [
       { t: 'table', head: CMD_HEAD, cols: CMD_COLS, rows: [
         ['`BA`', '`BB`', 'Encrypt PIN Block', 'Encrypts a clear-text PIN into a PIN block under TPK or ZPK.'],
         ['`CA`', '`CB`', 'Translate PIN (TPK → ZPK)', 'Re-encrypts a PIN block from Terminal PIN Key to Zone PIN Key.'],
-        ['`CI`', '`CJ`', 'Translate PIN (ZPK → TPK)', 'Re-encrypts a PIN block from Zone PIN Key to Terminal PIN Key.'],
+        ['`CI`', '`CJ`', 'Translate PIN (DUKPT → ZPK)', 'Re-encrypts a DUKPT (BDK) encrypted PIN block under a Zone PIN Key. Legacy form of G0.'],
         ['`BC`', '`BD`', 'Translate PIN Block', 'Translates PIN block between encryption keys.'],
         ['`G0`', '`G1`', 'Translate PIN (DUKPT → ZPK)', 'Translates a DUKPT-encrypted PIN block to ZPK encryption.'],
         ['`JC`', '`JD`', 'Translate PIN (TPK → LMK)', 'Re-encrypts a TPK-encrypted PIN block under LMK.'],
@@ -444,7 +444,7 @@ const SECTIONS: SimSection<HsmScreenId>[] = [
 export const HSM_SIMULATOR_GUIDE: SimGuideData<HsmScreenId> = {
   slug: 'hsm-simulator',
   meta: 'Thales · SafeNet Luna · Utimaco · Futurex · nCipher · Generic',
-  title: 'HSM Simulator',
+  title: 'Thales payShield HSM Simulator',
   lede: 'A free, open-source payShield 10K simulator for host application development: emulate a payment Hardware Security Module on your own machine, with no appliance and no vendor licence. Device profiles cover six HSM vendors and their models, with a Thales payShield command engine behind them — key management, PIN operations, encryption, MAC generation, and more.',
   clips: ['hsm-1', 'hsm-2'],
   poster: 'hsm',

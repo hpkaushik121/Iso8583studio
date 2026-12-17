@@ -150,41 +150,8 @@ home-hero-dashboard { display: contents; }
 .hero-dash .hd-tool-desc { margin-top: calc(var(--u) * 8); color: var(--muted); font-size: calc(var(--u) * 9.5); line-height: 1.5; text-wrap: pretty; }
 .hero-dash .hd-foot { display: flex; align-items: stretch; gap: calc(var(--u) * 14); margin-top: calc(var(--u) * 10); }
 
-/* The card the payment journey lifts out of the dashboard. The engine finds
-   it by these three class names and fades the face out once it has left. */
-.hero-dash .hero-card-view { position: relative; flex: none; width: calc(var(--u) * 150); aspect-ratio: 1.586 / 1; border: 1px solid rgba(106, 183, 255, .2); border-radius: calc(var(--u) * 10); }
-
-.hero-dash .hero-card-face {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: calc(var(--u) * 9) calc(var(--u) * 10);
-    border-radius: calc(var(--u) * 9);
-    background: linear-gradient(145deg, rgba(30, 136, 229, .34), rgba(15, 16, 23, .9));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
-}
-
-.hero-dash .hero-departed-note {
-    position: absolute;
-    inset: 0;
-    display: none;
-    border: 1px dashed rgba(106, 183, 255, .28);
-    border-radius: calc(var(--u) * 9);
-    background: rgba(15, 16, 23, .35);
-}
-
-.hero-dash .hd-card-row { --icon-size: calc(var(--u) * 10); display: flex; align-items: center; justify-content: space-between; color: var(--blue-hi); }
-.hero-dash .hd-card-row--end { --icon-size: calc(var(--u) * 11); align-items: flex-end; color: var(--faint); }
-.hero-dash .hd-card-kind { font-size: calc(var(--u) * 7.5); font-weight: var(--fw-semibold); letter-spacing: .13em; }
-.hero-dash .hd-card-pan { display: flex; align-items: center; gap: calc(var(--u) * 7); color: var(--text); font-family: var(--mono); font-size: calc(var(--u) * 8.5); letter-spacing: .02em; }
-.hero-dash .hd-card-chip { flex: none; width: calc(var(--u) * 13); height: calc(var(--u) * 10); border-radius: calc(var(--u) * 2.5); background: linear-gradient(160deg, rgba(255, 255, 255, .55), rgba(151, 168, 214, .25)); }
-.hero-dash .hd-card-exp { color: var(--muted); font-family: var(--mono); font-size: calc(var(--u) * 7.5); }
-
 .hero-dash .hd-note { flex: 1; min-width: 0; padding: calc(var(--u) * 12) calc(var(--u) * 15); border-radius: calc(var(--u) * 12); }
 .hero-dash .hd-note-text { margin-top: calc(var(--u) * 6); color: var(--muted); font-size: calc(var(--u) * 10.5); }
-.hero-dash .hd-note-text--quote { font-style: italic; }
 .hero-dash .hd-narrow { display: none; }
 
 /* Two tool rows when the frame is too shallow for three. */
@@ -194,7 +161,7 @@ home-hero-dashboard { display: contents; }
 
 @container herodash (max-width: 559px) {
     .hero-dash .hd-in { --u: calc(100cqw / 600); height: max(100cqh, calc(var(--u) * 560)); }
-    .hero-dash .hd-side, .hero-dash .hd-wide { display: none; }
+    .hero-dash .hd-side, .hero-dash .hd-wide, .hero-dash .hd-foot { display: none; }
     .hero-dash .hd-logo.hd-narrow { display: grid; }
     .hero-dash .hd-search.hd-narrow { display: flex; }
     .hero-dash .hd-main { gap: calc(var(--u) * 14); padding: calc(var(--u) * 18) calc(var(--u) * 18) 0; }

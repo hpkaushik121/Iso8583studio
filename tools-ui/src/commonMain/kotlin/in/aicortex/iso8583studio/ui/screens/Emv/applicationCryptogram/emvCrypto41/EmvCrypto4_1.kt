@@ -1,5 +1,7 @@
 package `in`.aicortex.iso8583studio.ui.screens.Emv.applicationCryptogram.emvCrypto41
 
+import `in`.aicortex.iso8583studio.samples.rememberToolTab
+
 import `in`.aicortex.iso8583studio.ui.screens.components.CalculatorLogManager
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolLog
@@ -55,8 +57,8 @@ enum class EmvCryptoTabs(val title: String, val icon: ImageVector) {
 fun EmvCrypto4_1(
     onBack: () -> Unit
 ) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
     val tabList = EmvCryptoTabs.values().toList()
+    var selectedTabIndex by rememberToolTab(tabList.size)
     val selectedTab = tabList[selectedTabIndex]
 
     val chrome = LocalToolChrome.current

@@ -1,5 +1,9 @@
 package `in`.aicortex.iso8583studio.ui.screens.payments.macAlgorithms
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+import `in`.aicortex.iso8583studio.samples.rememberToolFlag
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolScreenSpec
@@ -195,15 +199,15 @@ fun CMACScreen(onBack: () -> Unit) {
 private fun CMACGenerationCard() {
     // --- State Management ---
     val encryptionTypes = remember { listOf("3DES", "AES") }
-    var selectedEncryptionType by remember { mutableStateOf(encryptionTypes.first()) }
+    var selectedEncryptionType by rememberToolChoice("algorithm", encryptionTypes)
 
     val inputTypes = remember { listOf("ASCII", "Hexadecimal") }
-    var keyInputType by remember { mutableStateOf(inputTypes.first()) }
-    var dataInputType by remember { mutableStateOf(inputTypes.first()) }
+    var keyInputType by rememberToolChoice("keyInput", inputTypes)
+    var dataInputType by rememberToolChoice("dataInput", inputTypes)
 
-    var cmacKey by remember { mutableStateOf("") }
-    var data by remember { mutableStateOf("") }
-    var isAesCmac96 by remember { mutableStateOf(false) }
+    var cmacKey by rememberToolField("key")
+    var data by rememberToolField("data")
+    var isAesCmac96 by rememberToolFlag("aes96")
 
     var isLoading by remember { mutableStateOf(false) }
 

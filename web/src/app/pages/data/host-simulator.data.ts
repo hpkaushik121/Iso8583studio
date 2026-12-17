@@ -362,7 +362,7 @@ const SECTIONS: SimSection<HostScreenId>[] = [
 export const HOST_SIMULATOR_GUIDE: SimGuideData<HostScreenId> = {
   slug: 'host-simulator',
   meta: 'Server · Client · Proxy · TCP/IP · REST · RS232',
-  title: 'Host Simulator',
+  title: 'ISO 8583 Host Simulator',
   lede: 'Simulate acquirer and issuer host responses for payment terminals, ATMs, and client applications. Test your ISO8583 integrations without a production host.',
   clips: ['host'],
   poster: 'host',

@@ -3,6 +3,7 @@ title: "EMV ATR Parser: Reading Answer-to-Reset on Smart Cards"
 description: "Decode smart card ATR bytes: TS, T0, T1, historical bytes, and protocol info for EMV and payment testing with ISO8583Studio."
 date: "2025-06-01"
 tags: [ATR, smart card, EMV, ISO7816, payment testing]
+tools: [atr-parser]
 category: "EMV Tools"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

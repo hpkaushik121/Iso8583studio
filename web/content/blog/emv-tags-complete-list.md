@@ -3,6 +3,7 @@ title: "Complete List of EMV Tags (254) With Format and Meaning"
 description: "Every EMV tag from 42 to DF8130: name, who creates it (card, terminal, issuer), format, length, the template it lives in and what it means. Sorted by tag, searchable."
 date: "2026-12-14"
 tags: [EMV, EMV tags, BER-TLV, field 55, reference]
+tools: [emv-tag-dictionary, emv-data-parser]
 category: "EMV Tools"
 author: "Sourabh Kaushik"
 read_time: "10 min read"

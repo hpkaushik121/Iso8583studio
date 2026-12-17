@@ -5,6 +5,7 @@ import { EXTERNAL } from '../../core/site-nav';
 import { Crumb, UiIcon } from '../../ui';
 import { GuideBlocks, GuideCta, GuideHero, GuideLayout, GuideSection, GuideTips } from '../shared/guide';
 import { railOf } from '../data/docs-reference.data';
+import { ToolLinks, ToolRun, ToolStrip } from '../shared/glass/tool-launch';
 import { DUKPT_TOOLS_GUIDE } from '../data/dukpt-tools.data';
 
 /**
@@ -18,7 +19,10 @@ import { DUKPT_TOOLS_GUIDE } from '../data/dukpt-tools.data';
 @Component({
   selector: 'page-docs-dukpt-tools',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UiIcon, GuideHero, GuideLayout, GuideSection, GuideBlocks, GuideTips, GuideCta],
+  imports: [
+    RouterLink, UiIcon, GuideHero, GuideLayout, GuideSection, GuideBlocks, GuideTips, GuideCta,
+    ToolLinks, ToolRun, ToolStrip,
+  ],
   hostDirectives: [SitePage],
   host: { class: 'static-page page-docs-dukpt-tools' },
   template: `
@@ -26,9 +30,11 @@ import { DUKPT_TOOLS_GUIDE } from '../data/dukpt-tools.data';
       <app-guide-hero [heading]="g.title" [crumbs]="crumbs" [meta]="g.meta" [lede]="g.lede" [dots]="true">
         <a class="btn btn--primary btn--glow" [href]="releases">Download Studio<ui-icon name="arrow-up-right" [size]="16" /></a>
         <a class="btn btn--secondary" [routerLink]="[]" [fragment]="g.browse">Browse the tools<ui-icon name="arrow-down" [size]="16" /></a>
+        <app-tool-strip gdHeroFoot class="gd-hero-foot ds-fade" [style.--d]="1400" [category]="g.slug" />
       </app-guide-hero>
 
       <app-guide-layout [rail]="rail" badge="Tool reference">
+        <app-tool-links [tools]="g.browser" />
         @for (section of g.sections; track section.id) {
           <app-guide-section [anchor]="section.id" [heading]="section.title" [eyebrow]="section.eyebrow ?? null"
                              [intro]="section.intro ?? null">
@@ -49,6 +55,7 @@ import { DUKPT_TOOLS_GUIDE } from '../data/dukpt-tools.data';
               </app-guide-blocks>
             }
             @if (section.tips; as tips) { <app-guide-tips [items]="tips" /> }
+            @if (section.app !== undefined) { <app-tool-run [app]="section.app" /> }
           </app-guide-section>
         }
 

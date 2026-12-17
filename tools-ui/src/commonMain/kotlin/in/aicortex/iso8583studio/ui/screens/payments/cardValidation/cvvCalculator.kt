@@ -1,5 +1,9 @@
 package `in`.aicortex.iso8583studio.ui.screens.payments.cardValidation
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+import `in`.aicortex.iso8583studio.samples.rememberToolTab
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolTab
@@ -133,8 +137,8 @@ private object CvvCryptoService {
 
 @Composable
 fun CvvCalculatorScreen( onBack: () -> Unit) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
     val tabList = CvvTabs.values().toList()
+    var selectedTabIndex by rememberToolTab(tabList.size)
     val selectedTab = tabList[selectedTabIndex]
 
     val body: @Composable () -> Unit = {
@@ -201,13 +205,15 @@ fun CvvCalculatorScreen( onBack: () -> Unit) {
 private fun CvvGeneratorTab(isValidation: Boolean) {
     val verificationTypes = remember { listOf("CVV/CVC", "iCVV", "CVV2/CVC2", "dCVV") }
 
-    var cvkAB by remember { mutableStateOf("") }
-    var pan by remember { mutableStateOf("") }
-    var expDate by remember { mutableStateOf("") }
-    var serviceCode by remember { mutableStateOf("") }
-    var atc by remember { mutableStateOf("") }
-    var verificationValue by remember { mutableStateOf("") } // Only used in validation tab
-    var selectedVerificationType by remember { mutableStateOf(verificationTypes.first()) }
+    // Share keys: the validate tab repeats the generate tab's under "v." (see ToolSamples).
+    val p = if (isValidation) "v." else ""
+    var cvkAB by rememberToolField("${p}cvk")
+    var pan by rememberToolField("${p}pan")
+    var expDate by rememberToolField("${p}expDate")
+    var serviceCode by rememberToolField("${p}serviceCode")
+    var atc by rememberToolField("${p}atc")
+    var verificationValue by if (isValidation) rememberToolField("v.value") else remember { mutableStateOf("") } // Only used in validation tab
+    var selectedVerificationType by rememberToolChoice("${p}type", verificationTypes)
 
     val isFormValid = listOf(cvkAB, pan, expDate).all { it.isNotBlank() } &&
             (selectedVerificationType == "dCVV" || serviceCode.isNotBlank()) &&

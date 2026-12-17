@@ -3,6 +3,7 @@ title: "HMAC-SHA256 vs CMAC-AES: Choosing the Right Message Authentication Appro
 description: "Compare HMAC-SHA256 and CMAC-AES for payment systems: strengths, common profiles, implementation notes, and testing patterns that scale."
 date: "2025-08-05"
 tags: [HMAC, CMAC, AES, SHA-256, payment security]
+tools: [hmac, cmac]
 category: "Payment Security"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

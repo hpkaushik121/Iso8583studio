@@ -64,19 +64,39 @@ object WebBridge {
     fun readPref(key: String): String? = readPrefJs(key)
     fun writePref(key: String, value: String) = writePrefJs(key, value)
 
-    /** The current hash without the leading "#/" (or "#"). */
-    fun currentHash(): String = window.location.hash.removePrefix("#").removePrefix("/")
+    /** The whole hash without the leading "#/" (or "#"): `<route>` or `<route>?s=<payload>`. */
+    fun rawHash(): String = window.location.hash.removePrefix("#").removePrefix("/")
+
+    /** The route of the current hash (a tool id, `c/<category>` or empty), without any `?s=` share payload. */
+    fun currentHash(): String = routeOf(rawHash())
+
+    fun routeOf(rawHash: String): String = rawHash.substringBefore('?')
+
+    /** The `s` payload of a `<route>?s=<payload>` hash (see ToolSamples for the contract), or null. */
+    fun shareOf(rawHash: String): String? =
+        rawHash.substringAfter('?', "").split('&').firstOrNull { it.startsWith("s=") }?.removePrefix("s=")?.takeIf { it.isNotEmpty() }
+
+    /** The site's origin. The app is only ever framed by its own origin, so this is the parent page's too. */
+    fun origin(): String = window.location.origin
+
+    /** An example filled the open tool's form: on its own when the tool opened ([automatic]) or from "Load example". */
+    fun postExampleLoad(toolId: String, automatic: Boolean) = post("example_load", mapOf("tool_id" to toolId, "automatic" to automatic))
+
+    /** A share link was copied. Only the tool's id is reported, never what the link carries. */
+    fun postShareLinkCopy(toolId: String) = post("share_link_copy", mapOf("tool_id" to toolId))
 
     /**
-     * `{source:'iso8583-site', type:'navigate', tool}` from the same-origin parent sets the
-     * route; the hash change then flows through the app's normal router.
+     * `{source:'iso8583-site', type:'navigate', tool, share?}` from the same-origin parent sets the
+     * route; the hash change then flows through the app's normal router. A `share` payload rides
+     * along as `?s=`; a message without one leaves the payload of the tool already open alone.
      */
     fun listenForParentNavigation() {
         window.addEventListener("message", { event ->
             val tool = navigateTargetFrom(event)
             if (tool != null) {
-                val target = if (tool.isEmpty()) "/" else "/$tool"
-                if (currentHash() != tool) window.location.hash = target
+                val share = navigateShareFrom(event)
+                val target = if (tool.isEmpty()) "/" else if (share.isEmpty()) "/$tool" else "/$tool?s=$share"
+                if (currentHash() != tool || (share.isNotEmpty() && shareOf(rawHash()) != share)) window.location.hash = target
             }
             when (fullscreenFrom(event)) { 1 -> fullscreen = true; 0 -> fullscreen = false }
         })
@@ -102,6 +122,11 @@ private fun fullscreenFrom(event: JsAny?): Int =
 @Suppress("UNUSED_PARAMETER")
 private fun navigateTargetFrom(event: JsAny?): String? =
     js("(function(){ try { var e = event; if (!e || e.origin !== window.location.origin) return null; var d = e.data; if (!d || d.source !== 'iso8583-site' || d.type !== 'navigate') return null; return String(d.tool || ''); } catch (x) { return null; } })()")
+
+/** The base64url `share` payload of a parent `navigate` message, "" when it carries none. */
+@Suppress("UNUSED_PARAMETER")
+private fun navigateShareFrom(event: JsAny?): String =
+    js("(function(){ try { var s = event && event.data ? event.data.share : ''; return typeof s === 'string' && /^[A-Za-z0-9_=-]+$/.test(s) ? s : ''; } catch (x) { return ''; } })()")
 
 /** Forwards the shared screens' events to the parent page, which applies the site's consent rules. */
 object WebAnalyticsSink : AnalyticsSink {

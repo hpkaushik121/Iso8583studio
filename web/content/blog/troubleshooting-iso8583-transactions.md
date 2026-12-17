@@ -3,6 +3,7 @@ title: "Troubleshooting ISO8583 Transactions: Common Errors, Parsing, and Log Di
 description: "Debug ISO8583 transactions faster: typical failure modes, field-level tips, message parsing, and how structured logs beat guesswork in production incidents."
 date: "2025-08-30"
 tags: [ISO8583, troubleshooting, debugging, payments, logs]
+tools: [bitmap-calculator, /simulator/host]
 category: "Use Cases"
 author: "Sourabh Kaushik"
 read_time: "3 min read"

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SitePage } from './site-page';
 import { EXTERNAL } from '../../core/site-nav';
+import { INSTALLERS, INSTALLERS_CURRENT, RELEASE } from '../../core/release';
 import { UiBadge, UiCtaPanel, UiIcon, UiReveal, UiWords } from '../../ui';
 import { LONGFORM, LfBadge } from '../shared/longform';
 
@@ -15,15 +16,15 @@ interface Release { v: string; date: string; note: string; latest?: boolean; }
   host: { class: 'static-page page-docs-versions' },
   template: `
     <lf-header [crumbs]="crumbs" [badge]="badge" title="Versions"
-               lede="Every version with its date and changes. The 1.0.0 installers for Windows and macOS are on GitHub Releases; 1.0.14 is the current source release and Linux builds from source." />
+               [lede]="lede" />
 
     <lf-body>
-      <section lfSection id="current" n="01" heading="Current release, v1.0.14" [hold]="false">
+      <section lfSection id="current" n="01" [heading]="'Current release, v' + release.version" [hold]="false">
         <div class="lf-ver-grid">
           <div class="lf-spec-panel ds-hold" [style.--d]="260">
             <div class="lf-spec">
               <span class="lf-spec-ico"><ui-icon name="tag" [size]="16" /></span>
-              <div class="lf-spec-text"><span class="lf-caps">Version</span><span class="lf-spec-value"><code>v1.0.14</code> · current source release · installers are v1.0.0</span></div>
+              <div class="lf-spec-text"><span class="lf-caps">Version</span><span class="lf-spec-value"><code>v{{ release.version }}</code> · current source release · installers are v{{ release.installers }}</span></div>
             </div>
             <div class="lf-spec">
               <span class="lf-spec-ico"><ui-icon name="stack" [size]="16" /></span>
@@ -41,7 +42,7 @@ interface Release { v: string; date: string; note: string; latest?: boolean; }
           <div class="lf-latest ds-hold" [style.--d]="360">
             <div class="lf-latest-head">
               <span class="lf-caps">Latest source release</span>
-              <span class="lf-latest-v">v1.0.14</span>
+              <span class="lf-latest-v">v{{ release.version }}</span>
             </div>
             <a class="btn btn--primary btn--block btn--glow" [href]="releases">Download the studio <ui-icon name="arrow-up-right" [size]="16" /></a>
             <div class="lf-latest-block">
@@ -78,7 +79,11 @@ interface Release { v: string; date: string; note: string; latest?: boolean; }
 
       <section lfSection id="channel" n="03" heading="Release channel">
         <ul class="lf-ul lf-ul--def">
-          <li><strong>Installers</strong> for 1.0.0 are on <a href="https://github.com/hpkaushik121/Iso8583studio/releases">GitHub Releases</a>; the later versions listed here were built from source and have not yet been published there.</li>
+          @if (installersCurrent) {
+            <li><strong>Installers</strong> for {{ release.installers }} are on <a href="https://github.com/hpkaushik121/Iso8583studio/releases">GitHub Releases</a>, built from the version tag and published with their SHA-256 checksums. Get them from the <a routerLink="/download">download page</a>.</li>
+          } @else {
+            <li><strong>Installers</strong> for {{ release.installers }} are on <a href="https://github.com/hpkaushik121/Iso8583studio/releases">GitHub Releases</a>; the later versions listed here were built from source and have not yet been published there.</li>
+          }
           <li><strong>What's next</strong> — the ATM, ECR, Switch and Issuer simulators are in active development; follow the <a href="https://github.com/users/hpkaushik121/projects/1">roadmap</a>.</li>
           <li><strong>Upgrading</strong> — replace the JAR; saved simulator configurations are kept alongside it and carry over.</li>
         </ul>
@@ -105,10 +110,20 @@ export class DocsVersionsPage {
   protected readonly crumbs = [
     { label: 'Home', link: '/' }, { label: 'Documentation', link: '/docs' }, { label: 'Versions' },
   ];
-  protected readonly badge: LfBadge = { tone: 'teal', label: 'Current: v1.0.14' };
+  protected readonly release = RELEASE;
+  /** True once the published installers are the current source release. */
+  protected readonly installersCurrent = INSTALLERS_CURRENT;
+  protected readonly lede = 'Every version with its date and changes. ' + (INSTALLERS_CURRENT
+    ? `The ${RELEASE.version} installers for Windows and macOS are on GitHub Releases`
+    : `The ${RELEASE.installers} installers for Windows and macOS are on GitHub Releases; ${RELEASE.version} is the current source release`)
+    + (INSTALLERS.deb ? ', with a .deb for Linux.' : ' and Linux builds from source.');
+  protected readonly badge: LfBadge = { tone: 'teal', label: `Current: v${RELEASE.version}` };
 
   protected readonly history: Release[] = [
-    { v: 'v1.0.14', date: 'Jun 12, 2026', note: 'HSM simulator fixes: payShield M4 and GW host-command handling.', latest: true },
+    { v: 'v1.0.17', date: 'Dec 14, 2026', note: 'Faster log rendering in the simulator log tab; fixes BINARY fields reading back at half their length.', latest: true },
+    { v: 'v1.0.16', date: 'Dec 14, 2026', note: 'Host Simulator transaction history.' },
+    { v: 'v1.0.15', date: 'Dec 14, 2026', note: 'BINARY field validation fix.' },
+    { v: 'v1.0.14', date: 'Jun 12, 2026', note: 'HSM simulator fixes: payShield M4 and GW host-command handling.' },
     { v: 'v1.0.12', date: 'May 2, 2026', note: 'Maintenance release.' },
     { v: 'v1.0.10', date: 'Apr 29, 2026', note: 'Maintenance release.' },
     { v: 'v1.0.9', date: 'Apr 17, 2026', note: 'Maintenance release.' },

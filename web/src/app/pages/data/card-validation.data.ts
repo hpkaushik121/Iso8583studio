@@ -11,6 +11,12 @@ export const CARD_VALIDATION_GUIDE: RefGuide = {
   title: 'Card Validation Tools',
   lede: 'Generate and validate the card security codes used by MasterCard and American Express — dynamic CVC3 for contactless taps, and the Amex CSC in its 3, 4 and 5-digit forms.',
   browse: 'cvc-mc',
+  browser: [
+    { app: 'cvv-calculator', name: 'CVV Calculator' },
+    { app: 'mastercard-cvc3', name: 'MasterCard CVC3' },
+    { app: 'test-card-generator', name: 'Test Card Generator' },
+    { app: 'cavv-aav-decoder', name: 'CAVV / AAV Decoder' },
+  ],
   sections: [
     {
       id: 'overview', title: 'Introduction', rail: 'Introduction', icon: 'book-open',
@@ -38,7 +44,7 @@ export const CARD_VALIDATION_GUIDE: RefGuide = {
       ],
     },
     {
-      id: 'cvc-mc', title: 'MasterCard CVC3 Calculator', rail: 'MasterCard CVC3', icon: 'credit-card',
+      id: 'cvc-mc', app: 'mastercard-cvc3', title: 'MasterCard CVC3 Calculator', rail: 'MasterCard CVC3', icon: 'credit-card',
       intro: 'CVC3 is the dynamic card verification code a contactless (PayPass) card computes for every tap, from a master key, the terminal’s unpredictable number and the Application Transaction Counter. The calculator has a **Generate** tab and a **Validate** tab, with the activity log beside them.',
       blocks: [
         shot('mastercard-cvc3-generate', 1600, 1039, 1512, 'Generate CVC3',
@@ -63,7 +69,7 @@ export const CARD_VALIDATION_GUIDE: RefGuide = {
       ],
     },
     {
-      id: 'amex', title: 'AMEX CSC Calculator', rail: 'AMEX CSC', icon: 'identification-card',
+      id: 'amex', app: null, title: 'AMEX CSC Calculator', rail: 'AMEX CSC', icon: 'identification-card',
       intro: 'American Express uses a Card Security Code (CSC) printed on the card front above the embossed PAN. The calculator generates one from the card data, or checks a presented value.',
       blocks: [
         shot('amex-csc-generate', 1516, 1632, 758, 'Generate CSC',

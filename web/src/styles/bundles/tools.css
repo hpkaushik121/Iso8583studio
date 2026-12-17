@@ -720,7 +720,34 @@
 .th-tile-name { flex: 1; min-width: 0; overflow: hidden; font-size: calc(11 * var(--u)); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
 .th-tile-n { font-family: var(--mono); font-size: calc(9.5 * var(--u)); color: var(--faint); transition: color .5s var(--ease); }
 .th-tile.on .ui-icon, .th-tile.on .th-tile-n { color: var(--blue-hi); }
-.th-tile-desc { min-height: calc(28 * var(--u)); margin-top: calc(8 * var(--u)); font-size: calc(9.5 * var(--u)); line-height: 1.5; text-wrap: pretty; color: var(--muted); }
+.th-tile-desc { display: block; min-height: calc(28 * var(--u)); margin-top: calc(8 * var(--u)); font-size: calc(9.5 * var(--u)); line-height: 1.5; text-wrap: pretty; color: var(--muted); }
+
+/* A tool that runs in the browser: the whole tile is the link to it, and
+   "Open in browser" is drawn as the tile's button. */
+.th-tile--app { display: block; color: inherit; text-decoration: none; cursor: pointer; }
+.th-tile--app:hover { border-color: rgba(106, 183, 255, .42); background: rgba(30, 136, 229, .14); }
+.th-tile--app:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.th-tile-app {
+    --icon-size: calc(10 * var(--u));
+    display: inline-flex;
+    align-items: center;
+    gap: calc(5 * var(--u));
+    margin-top: calc(9 * var(--u));
+    padding: calc(5 * var(--u)) calc(10 * var(--u));
+    border-radius: calc(7 * var(--u));
+    background: var(--blue);
+    color: var(--on-accent);
+    font-size: calc(9.5 * var(--u));
+    font-weight: var(--fw-medium);
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background .2s var(--ease);
+}
+
+.th-tile-app .ui-icon,
+.th-tile.on .th-tile-app .ui-icon { color: inherit; }
+.th-tile--app:hover .th-tile-app { background: var(--blue-hover); }
 .th-foot { display: flex; align-items: stretch; gap: calc(14 * var(--u)); margin-top: auto; padding-top: calc(12 * var(--u)); }
 
 .th-note {
@@ -745,7 +772,7 @@
 
 @container th (max-width: 559px) {
     .th-in { --u: calc(100cqw / 600); height: max(calc(560 * var(--u)), 100cqh); }
-    .th-side, .th-search, .th-stage-sub, .th-tile-desc, .th-note-desc, .th-log { display: none; }
+    .th-side, .th-search, .th-stage-sub, .th-tile-desc, .th-tile-app, .th-note-desc, .th-log { display: none; }
     .th-logo--narrow { display: grid; }
     .th-main { gap: calc(14 * var(--u)); padding: calc(18 * var(--u)) calc(18 * var(--u)) 0; }
     .th-title { font-size: calc(17 * var(--u)); }
@@ -786,6 +813,10 @@
 .page-tools-app .ta-about-in { max-width: var(--nav-max, 1300px); margin: 0 auto; }
 .page-tools-app .ta-about-title { margin: 0.3rem 0 0.75rem; font-size: var(--fs-xl); font-weight: 500; letter-spacing: var(--ls-snug); line-height: 1.25; text-wrap: balance; }
 .page-tools-app .ta-about-blurb { margin: 0; max-width: 78ch; font-size: var(--fs-base); line-height: 1.6; color: var(--muted); }
+.page-tools-app .ta-about-blurb + .ta-about-blurb { margin-top: 0.75rem; }
+.page-tools-app .ta-about-links + .ta-about-title { margin-top: 2rem; }
+/* The line under the H1 of every tool page: where the inputs go. */
+.page-tools-app .ta-local { display: inline-flex; gap: 6px; align-items: center; margin: 6px 0 0; color: var(--teal-hi); font-family: var(--mono); font-size: var(--fs-xs); letter-spacing: 0.04em; }
 .page-tools-app .ta-about-known { margin: 1.25rem 0 0.5rem; font-family: var(--mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
 .page-tools-app .ta-keywords { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .page-tools-app .ta-keywords li { padding: 0.3rem 0.7rem; border-radius: var(--r-pill); background: var(--neutral-wash); box-shadow: inset 0 0 0 1px var(--line2); font-size: var(--fs-sm); color: var(--text); }

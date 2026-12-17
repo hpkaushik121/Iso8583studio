@@ -1,5 +1,8 @@
 package `in`.aicortex.iso8583studio.ui.screens.Emv
 
+import `in`.aicortex.iso8583studio.samples.rememberToolChoice
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import `in`.aicortex.iso8583studio.ui.chrome.ToolScreenSpec
@@ -141,8 +144,8 @@ fun EmvDataParserScreen(
 @Composable
 private fun DataParserCard() {
     val tagTypes = remember { listOf("TLV", "TVR (95)", "TSI (9B)", "AIP (82)", "CVR - Visa (4 bytes from 9F10)", "CVR - Mastercard (6 bytes from 9F10)", "IAD - Visa (9F10)", "IAD - Mastercard (9F10)") }
-    var selectedTag by remember { mutableStateOf(tagTypes.first()) }
-    var data by remember { mutableStateOf("") }
+    var selectedTag by rememberToolChoice("type", tagTypes)
+    var data by rememberToolField("data")
     var showInfoDialog by remember { mutableStateOf(false) }
 
     if (showInfoDialog) {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { UiIcon } from './icon';
 
 export interface AccordionItem { q: string; a: string; }
@@ -44,6 +44,8 @@ export class UiAccordion {
   readonly defaultOpen = input(0);
   readonly stagger = input(0);
   readonly base = input(0);
+  /** Index of a row the reader has just opened (not the one open at first). */
+  readonly opened = output<number>();
 
   protected readonly uid = `acc-${nextId++}`;
   /** undefined until the reader first toggles a row, so defaultOpen applies. */
@@ -54,6 +56,8 @@ export class UiAccordion {
   }
 
   protected toggle(i: number): void {
-    this.chosen.set(this.open() === i ? -1 : i);
+    const opening = this.open() !== i;
+    this.chosen.set(opening ? i : -1);
+    if (opening) this.opened.emit(i);
   }
 }

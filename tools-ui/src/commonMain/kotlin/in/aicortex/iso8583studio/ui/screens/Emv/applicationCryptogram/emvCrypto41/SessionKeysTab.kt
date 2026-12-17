@@ -1,5 +1,8 @@
 package `in`.aicortex.iso8583studio.ui.screens.Emv.applicationCryptogram.emvCrypto41
 
+import `in`.aicortex.iso8583studio.samples.rememberToolEnum
+import `in`.aicortex.iso8583studio.samples.rememberToolField
+
 import `in`.aicortex.iso8583studio.ui.chrome.toolScroll
 
 import ai.cortex.core.IsoUtil
@@ -47,12 +50,12 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun SessionKeysTab(calculatorLogManager: CalculatorLogManager,calculatorTab: CalculatorTab) {
-    var masterKey by remember { mutableStateOf("C9B406126D931ED05965C81E78F3D20B") }
-    var initialVector by remember { mutableStateOf("00000000000000000000000000000000") }
-    var atc by remember { mutableStateOf("0003") }
-    var branchFactor by remember { mutableStateOf("50") }
-    var height by remember { mutableStateOf("8") }
-    var keyParity by remember { mutableStateOf(KeyParity.ODD) }
+    var masterKey by rememberToolField("sk.masterKey", "C9B406126D931ED05965C81E78F3D20B")
+    var initialVector by rememberToolField("sk.iv", "00000000000000000000000000000000")
+    var atc by rememberToolField("sk.atc", "0003")
+    var branchFactor by rememberToolField("sk.branchFactor", "50")
+    var height by rememberToolField("sk.height", "8")
+    var keyParity by rememberToolEnum("sk.parity", KeyParity.values().toList(), KeyParity.ODD)
     var isLoading by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }
 

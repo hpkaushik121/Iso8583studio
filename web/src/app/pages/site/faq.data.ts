@@ -27,6 +27,13 @@ export const EMV_CERTIFICATION_FAQ: FaqItem[] = [
   { q: 'Do you handle the lab submission itself?', a: 'We prepare and coordinate it: log packages, evidence bundles and submission paperwork, then work through lab findings with a defect-resolution loop until sign-off.' },
   { q: 'What happens after sign-off?', a: 'Rollout support, parameter management across the estate, and a plan for the next kernel update or re-certification window so the approval does not expire unnoticed.' },
   { q: 'Which standards do you test against?', a: 'EMVCo Level 1, 2 and 3 specifications, ISO 8583 and ISO 9564, plus scheme requirements from the networks your acceptance environment needs to support.' },
+  // Five questions visitors arrive with. No figures: cost, duration and scheme
+  // coverage are scoped per engagement, and the answers say so rather than quote one.
+  { q: 'How is the cost of EMV certification scoped?', a: 'Per engagement, not from a price list. The scope is set by the levels involved (L1, L2, L3), the kernels and interfaces (contact, contactless), the schemes whose test plans apply, and how far the current build is from the target requirements. The assessment step establishes that scope first, so the quote follows your project.' },
+  { q: 'How long does EMV certification take?', a: 'It is scoped per kernel, level and scheme, and it depends on how many gaps the assessment finds. The assessment step produces a certification plan with milestones, so you get a timeline for your project rather than a generic one.' },
+  { q: 'Are test cards and test tools included?', a: 'Pre-certification runs use the Studio simulators — hosts, HSMs and card profiles — which are free and open source. Whether physical test cards or scheme-qualified test tools are needed, and who supplies them, is scoped per kernel and scheme during the assessment.' },
+  { q: 'Can the work be delivered remotely?', a: 'That is scoped per engagement. Pre-certification runs against simulated hosts, HSMs and card profiles happen on your own machines; anything that needs the physical terminal or a lab is agreed during the assessment.' },
+  { q: 'Which card schemes do you cover?', a: 'Scheme coverage is scoped per engagement: we work to the scheme test plans of the networks your acceptance environment needs to support, on top of EMVCo Level 1, 2 and 3.' },
 ];
 
 export const KERNEL_FAQ: FaqItem[] = [

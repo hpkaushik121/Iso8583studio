@@ -1,0 +1,2198 @@
+{
+  "_readme": "Hand-written notes for /reference/payshield-commands/<code>. Structure (code, response code, name) comes from src/app/pages/data/hsm-simulator.data.ts; this file adds layouts, an example, production notes, errors and mistakes. Every entry is \"review\": \"draft\" until the owner has checked it against the payShield 10K Core Host Commands manual and replaced the production notes with first-hand ones; then set \"review\": \"approved\". Test keys only. tools/build-reference.mjs fails the build if one of NC, A0, A6, A8, CA, CI, G0, CY, M6, GK has empty production_notes.",
+  "commands": {
+    "NC": {
+      "review": "draft",
+      "title": "Diagnostics and LMK Check Value",
+      "answer": "NC runs the HSM self-test and returns the check value of the loaded LMK and the firmware number.",
+      "production_notes": "NC is the health check of a payShield estate. A host application sends it when it opens a connection, on a timer as a heartbeat, and before it puts an HSM back into a load-balanced pool.\n\nThe LMK check value in the response is the useful part: every HSM that serves the same key database must return the same value, so comparing it across the pool catches an HSM that was loaded with a different LMK before it corrupts a transaction. After an LMK migration the value changes, and monitoring thresholds have to change with it.\n\nNC needs no keys and no authorisation, so it is also the first command to send when a new integration cannot tell whether a failure is in its framing or in its key material. For HSM status and port settings use `NO`; for the full LMK table use `VT`.",
+      "request": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Command code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`NC`"
+        },
+        {
+          "name": "LMK identifier",
+          "length": "1 + 2",
+          "format": "A + N",
+          "required": "No",
+          "note": "Delimiter `%` and a two-digit LMK id, when the HSM holds more than one LMK."
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Response code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`ND`"
+        },
+        {
+          "name": "Error code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`00` on success. The fields below are returned only when the code is `00` (or a warning code the command defines)."
+        },
+        {
+          "name": "LMK check value",
+          "length": "16",
+          "format": "H",
+          "required": "Yes",
+          "note": "Check value of the LMK the command addressed."
+        },
+        {
+          "name": "Firmware number",
+          "length": "9",
+          "format": "A",
+          "required": "Yes",
+          "note": "In the form `xxxx-xxxx`."
+        }
+      ],
+      "example_request": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "NC",
+          "field": 1
+        }
+      ],
+      "example_response": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "ND",
+          "field": 1
+        },
+        {
+          "text": "00",
+          "field": 2
+        },
+        {
+          "text": "<16H LMK check value>",
+          "field": 3,
+          "placeholder": true
+        },
+        {
+          "text": "0010-E000",
+          "field": 4
+        }
+      ],
+      "example_note": "The check value depends on the LMK that is loaded, so it is a placeholder here. `0010-E000` is the firmware number the ISO8583Studio simulator reports. Over TCP the request is preceded by a two-byte length: `00 06` for the six characters `0000NC`.",
+      "common_errors": [
+        {
+          "code": "13",
+          "meaning": "LMK error",
+          "causes": "No LMK is loaded in the addressed slot, or the stored LMK fails its own integrity check. Usual after a tamper event or on a freshly initialised unit."
+        },
+        {
+          "code": "15",
+          "meaning": "Error in input data",
+          "causes": "Extra characters after the command code, most often a trailer or an LMK identifier the HSM was not configured to expect."
+        }
+      ],
+      "mistakes": [
+        "A header length that differs from the HSM host-port setting. The HSM then reads part of the header as the command code and answers with an unknown-command error, or does not answer at all.",
+        "Leaving out the two-byte length prefix on a TCP connection. The HSM waits for the rest of a message that never arrives and the client times out.",
+        "Treating an open TCP port as proof that the HSM is usable. Only an `ND00` with the expected LMK check value shows that the LMK is loaded.",
+        "Comparing check values from HSMs that were addressed with different LMK identifiers. `%00` and `%01` are different LMKs and return different values."
+      ],
+      "related": [
+        "NO",
+        "VR",
+        "VT",
+        "BU"
+      ]
+    },
+    "A0": {
+      "review": "draft",
+      "title": "Generate a Key",
+      "answer": "A0 generates a random DES/TDES or AES working key, returns it encrypted under the LMK and, on request, also under a ZMK or TMK for export.",
+      "production_notes": "A0 is how working keys come into existence on a payShield: a ZPK for a new network link, a TPK or TAK for a terminal, a ZAK, a CVK pair, a BDK. The host stores the LMK-encrypted result in its key database and passes that cryptogram back in every later command that uses the key.\n\nMode `0` only generates. Mode `1` generates and exports in one step, which is what a key-exchange job uses: the copy under the ZMK goes to the other party, who imports it with `A6`, and both sides compare the key check value. Modes `A` and `B` derive a key instead of generating one, for example a DUKPT initial key from a BDK and a KSN.\n\nUse `A0` when the key is created on this HSM. When the other party created the key, import it with `A6`; to send an existing key to a new party, use `A8`. Key components for a manual key ceremony are generated and combined at the console, with `GC` and `FK`.",
+      "request": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Command code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`A0`"
+        },
+        {
+          "name": "Mode",
+          "length": "1",
+          "format": "H",
+          "required": "Yes",
+          "note": "`0` generate. `1` generate and encrypt under a ZMK or TMK. `A` derive. `B` derive and encrypt under a ZMK or TMK."
+        },
+        {
+          "name": "Key type",
+          "length": "3",
+          "format": "H",
+          "required": "Yes",
+          "note": "For example `000` ZMK, `001` ZPK, `002` TPK/TMK/PVK, `003` TAK, `008` ZAK, `009` BDK, `402` CVK. `FFF` with a key block LMK."
+        },
+        {
+          "name": "Key scheme (LMK)",
+          "length": "1",
+          "format": "A",
+          "required": "Yes",
+          "note": "How the key is returned under the LMK: `Z` single length, `U` double length, `T` triple length, `S` key block."
+        },
+        {
+          "name": "Derivation fields",
+          "length": "variable",
+          "format": "A/H",
+          "required": "Modes A, B",
+          "note": "Derive-key mode, DUKPT master key type, the BDK under the LMK and a 15H key serial number without the transaction counter."
+        },
+        {
+          "name": "Delimiter",
+          "length": "1",
+          "format": "A",
+          "required": "Modes 1, B",
+          "note": "`;`"
+        },
+        {
+          "name": "ZMK/TMK flag",
+          "length": "1",
+          "format": "N",
+          "required": "Modes 1, B",
+          "note": "`0` the export key is a ZMK, `1` it is a TMK."
+        },
+        {
+          "name": "ZMK or TMK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Modes 1, B",
+          "note": "The export key, encrypted under the LMK."
+        },
+        {
+          "name": "Key scheme (ZMK)",
+          "length": "1",
+          "format": "A",
+          "required": "Modes 1, B",
+          "note": "How the exported copy is encrypted: `X` double length ANSI X9.17, `U` double length variant, `Y`/`T` triple length."
+        },
+        {
+          "name": "LMK identifier",
+          "length": "1 + 2",
+          "format": "A + N",
+          "required": "No",
+          "note": "Delimiter `%` and a two-digit LMK id, when the HSM holds more than one LMK."
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Response code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`A1`"
+        },
+        {
+          "name": "Error code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`00` on success. The fields below are returned only when the code is `00` (or a warning code the command defines)."
+        },
+        {
+          "name": "Key under LMK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "Scheme character and the new key encrypted under the LMK pair for its key type. 16H with no prefix for a single-length key."
+        },
+        {
+          "name": "Key under ZMK/TMK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Modes 1, B",
+          "note": "The same key encrypted under the export key."
+        },
+        {
+          "name": "Key check value",
+          "length": "6",
+          "format": "H",
+          "required": "Yes",
+          "note": "The first six hex digits of a block of zeros encrypted under the new key."
+        }
+      ],
+      "example_request": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "A0",
+          "field": 1
+        },
+        {
+          "text": "0",
+          "field": 2
+        },
+        {
+          "text": "001",
+          "field": 3
+        },
+        {
+          "text": "U",
+          "field": 4
+        }
+      ],
+      "example_response": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "A1",
+          "field": 1
+        },
+        {
+          "text": "00",
+          "field": 2
+        },
+        {
+          "text": "U<32H ZPK under LMK pair 06-07>",
+          "field": 3,
+          "placeholder": true
+        },
+        {
+          "text": "<6H KCV>",
+          "field": 5,
+          "placeholder": true
+        }
+      ],
+      "example_note": "Mode `0`, key type `001`, scheme `U`: a double-length ZPK, not exported. The key is random, so the cryptogram and the check value are different on every call and are shown as placeholders.",
+      "common_errors": [
+        {
+          "code": "04",
+          "meaning": "Invalid key type code",
+          "causes": "A key type the loaded LMK scheme does not define, or a variant-LMK key type sent to a key block LMK (which expects `FFF` and a key block header)."
+        },
+        {
+          "code": "10",
+          "meaning": "ZMK or TMK parity error",
+          "causes": "The export key was encrypted under a different LMK, or it is not a ZMK or TMK at all, so it decrypts to a value without odd parity. Common after copying a key database between environments."
+        },
+        {
+          "code": "15",
+          "meaning": "Error in input data",
+          "causes": "A field is missing or misplaced: the mode digit left out, a key without its scheme prefix, or the `;` delimiter absent in mode 1."
+        },
+        {
+          "code": "17",
+          "meaning": "Not authorised or prohibited by security settings",
+          "causes": "Export in a format the security configuration does not allow, for example an X9.17 export when only key block export is permitted, or a key type that needs an authorised state."
+        },
+        {
+          "code": "26",
+          "meaning": "Invalid key scheme",
+          "causes": "A scheme character that does not exist or does not fit the key type, such as `U` for an AES key."
+        },
+        {
+          "code": "68",
+          "meaning": "Command disabled",
+          "causes": "A0 has been switched off in the host-command configuration of this HSM."
+        }
+      ],
+      "mistakes": [
+        "Sending the key type straight after the command code. The mode comes first, so `A0001U` is read as mode `0`, key type `01U`.",
+        "Storing only the copy under the ZMK. The host needs the copy under the LMK; the copy under the ZMK is for the other party.",
+        "Skipping the check-value comparison with the other party after an export. A mismatch found then costs a phone call; found in production it costs declined PIN transactions.",
+        "Using key type `002` for every terminal key. A TAK is `003` and is encrypted under a different LMK pair, so a later MAC command rejects the key."
+      ],
+      "related": [
+        "A6",
+        "A8",
+        "BU",
+        "GC",
+        "FK"
+      ]
+    },
+    "A6": {
+      "review": "draft",
+      "title": "Import a Key (ZMK to LMK)",
+      "answer": "A6 takes a key encrypted under a ZMK and returns it encrypted under the LMK, with its check value.",
+      "production_notes": "A6 is the receiving half of a key exchange. Another party, a scheme, a processor or a partner bank, sends a working key encrypted under the ZMK the two sides share; A6 converts it to LMK encryption so the host can store it and use it in transaction commands.\n\nIt runs when a link is first set up and every time the working key is rotated, often driven by a network management message (an ISO 8583 0800 key change) that carries the new key and its check value. The host compares the check value A6 returns with the one in the message before it activates the key.\n\nThe ZMK itself is normally formed from components at the console (`FK`), not imported. Use `A8` for the opposite direction, and `A0` in mode 1 when this side generates the key.",
+      "request": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Command code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`A6`"
+        },
+        {
+          "name": "Key type",
+          "length": "3",
+          "format": "H",
+          "required": "Yes",
+          "note": "What the imported key is, for example `001` ZPK, `002` TPK, `008` ZAK, `009` BDK. It decides the LMK pair the key is stored under."
+        },
+        {
+          "name": "ZMK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The zone master key, encrypted under LMK pair 04-05."
+        },
+        {
+          "name": "Key under ZMK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The key to import. The scheme character says how it was encrypted: `X` ANSI X9.17 double length, `U` variant double length. 16H with no prefix for single length."
+        },
+        {
+          "name": "Key scheme (LMK)",
+          "length": "1",
+          "format": "A",
+          "required": "Yes",
+          "note": "How to return the key under the LMK: `Z`, `U`, `T`, or `S` for a key block."
+        },
+        {
+          "name": "Atalla variant",
+          "length": "1 or 2",
+          "format": "N",
+          "required": "No",
+          "note": "Only when the sending system applies an Atalla variant to the ZMK."
+        },
+        {
+          "name": "LMK identifier",
+          "length": "1 + 2",
+          "format": "A + N",
+          "required": "No",
+          "note": "Delimiter `%` and a two-digit LMK id, when the HSM holds more than one LMK."
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Response code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`A7`"
+        },
+        {
+          "name": "Error code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`00` on success. `01` is a warning, not a failure: the key was imported but does not have odd parity."
+        },
+        {
+          "name": "Key under LMK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The imported key under the LMK pair for its key type."
+        },
+        {
+          "name": "Key check value",
+          "length": "6",
+          "format": "H",
+          "required": "Yes",
+          "note": "To compare with the value the sender supplied."
+        }
+      ],
+      "example_request": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "A6",
+          "field": 1
+        },
+        {
+          "text": "001",
+          "field": 2
+        },
+        {
+          "text": "U<32H ZMK under LMK pair 04-05>",
+          "field": 3,
+          "placeholder": true
+        },
+        {
+          "text": "X<32H ZPK under the ZMK>",
+          "field": 4,
+          "placeholder": true
+        },
+        {
+          "text": "U",
+          "field": 5
+        }
+      ],
+      "example_response": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "A7",
+          "field": 1
+        },
+        {
+          "text": "00",
+          "field": 2
+        },
+        {
+          "text": "U<32H ZPK under LMK pair 06-07>",
+          "field": 3,
+          "placeholder": true
+        },
+        {
+          "text": "<6H KCV>",
+          "field": 4,
+          "placeholder": true
+        }
+      ],
+      "example_note": "Import of a double-length ZPK that the sender encrypted with the X9.17 method (`X`), stored under the LMK as a variant double-length key (`U`). Key fields are shown as placeholders because a key cryptogram depends on the LMK it was encrypted under. Create the keys in the simulator with `A0` and paste the values it returns.",
+      "common_errors": [
+        {
+          "code": "01",
+          "meaning": "Imported key does not have odd parity (warning)",
+          "causes": "The key was still imported. It appears when the sender generated a key without adjusting parity, and also when the wrong ZMK or the wrong scheme character was used: the key then decrypts to random data, so compare the check value before trusting it."
+        },
+        {
+          "code": "04",
+          "meaning": "Invalid key type code",
+          "causes": "A key type the LMK does not define, or a variant key type sent to a key block LMK."
+        },
+        {
+          "code": "10",
+          "meaning": "ZMK parity error",
+          "causes": "The ZMK cryptogram was produced under a different LMK, or the field holds a key of another type."
+        },
+        {
+          "code": "15",
+          "meaning": "Error in input data",
+          "causes": "Wrong field lengths, usually a missing scheme prefix so that a 32H key is read as 16H and the rest of the message shifts."
+        },
+        {
+          "code": "17",
+          "meaning": "Not authorised or prohibited by security settings",
+          "causes": "Import in a format the security configuration restricts, for example a variant-format import when only key blocks are allowed."
+        },
+        {
+          "code": "26",
+          "meaning": "Invalid key scheme",
+          "causes": "A scheme character for the LMK copy that does not fit the key length."
+        }
+      ],
+      "mistakes": [
+        "Using `U` where the sender used `X`, or the reverse. Both are 32H after the prefix and both import without a hard error; only the check value shows that the key is wrong.",
+        "Ignoring error code `01`. It is a warning, the response still carries a key, and a host that treats every non-zero code as failure discards a usable key, while a host that ignores it stores a wrong one.",
+        "Importing with the wrong key type. A ZPK imported as `002` is stored under the TPK pair and every later `CA` or `JE` fails with a key parity error.",
+        "Comparing a six-digit check value with a sender that quotes four or sixteen digits without truncating first."
+      ],
+      "related": [
+        "A8",
+        "A0",
+        "FK",
+        "BU"
+      ],
+      "simulator_note": "The ISO8583Studio simulator currently reads the key scheme (LMK) character before the key under ZMK, not after it. Use the Host Commands form in the app, which builds the message in the order the simulator expects."
+    },
+    "A8": {
+      "review": "draft",
+      "title": "Export a Key (LMK to ZMK)",
+      "answer": "A8 takes a key encrypted under the LMK and returns it encrypted under a ZMK or TMK, ready to send to another party.",
+      "production_notes": "A8 is the sending half of a key exchange for a key that already exists. The host holds a working key under its LMK and needs to give the same key to a partner, a second data centre with a different LMK, or a terminal: A8 re-encrypts it under the transport key the two sides share.\n\nIt is used when a link is rebuilt, when a key database is migrated to an HSM estate with another LMK, and when a terminal key is downloaded under its TMK. The receiving side runs `A6` and both compare the check value.\n\nBecause export moves a key out of the protection of the LMK, it is the command security settings restrict most: export of some key types is blocked outright and variant or X9.17 formats can be disabled in favour of key blocks. When a new key is wanted anyway, `A0` in mode 1 generates and exports in one call.",
+      "request": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Command code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`A8`"
+        },
+        {
+          "name": "Key type",
+          "length": "3",
+          "format": "H",
+          "required": "Yes",
+          "note": "The type of the key being exported, for example `001` ZPK. `FFF` with a key block LMK."
+        },
+        {
+          "name": "Delimiter and ZMK/TMK flag",
+          "length": "1 + 1",
+          "format": "A + N",
+          "required": "No",
+          "note": "`;` then `0` for a ZMK or `1` for a TMK. Left out, the export key is taken to be a ZMK."
+        },
+        {
+          "name": "ZMK or TMK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The export key, encrypted under the LMK."
+        },
+        {
+          "name": "Key under LMK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The key to export, as the host stores it."
+        },
+        {
+          "name": "Key scheme (ZMK)",
+          "length": "1",
+          "format": "A",
+          "required": "Yes",
+          "note": "How to encrypt the exported copy: `X` ANSI X9.17, `U` variant, `S` key block, and the triple-length equivalents."
+        },
+        {
+          "name": "Atalla variant",
+          "length": "1 or 2",
+          "format": "N",
+          "required": "No",
+          "note": "Only when the receiving system expects an Atalla variant on the ZMK."
+        },
+        {
+          "name": "LMK identifier",
+          "length": "1 + 2",
+          "format": "A + N",
+          "required": "No",
+          "note": "Delimiter `%` and a two-digit LMK id, when the HSM holds more than one LMK."
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Response code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`A9`"
+        },
+        {
+          "name": "Error code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`00` on success. The fields below are returned only when the code is `00` (or a warning code the command defines)."
+        },
+        {
+          "name": "Key under ZMK/TMK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The exported key, encrypted under the export key in the scheme asked for."
+        },
+        {
+          "name": "Key check value",
+          "length": "6",
+          "format": "H",
+          "required": "Yes",
+          "note": "Sent to the receiver with the key."
+        }
+      ],
+      "example_request": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "A8",
+          "field": 1
+        },
+        {
+          "text": "001",
+          "field": 2
+        },
+        {
+          "text": "U<32H ZMK under LMK pair 04-05>",
+          "field": 4,
+          "placeholder": true
+        },
+        {
+          "text": "U<32H ZPK under LMK pair 06-07>",
+          "field": 5,
+          "placeholder": true
+        },
+        {
+          "text": "X",
+          "field": 6
+        }
+      ],
+      "example_response": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "A9",
+          "field": 1
+        },
+        {
+          "text": "00",
+          "field": 2
+        },
+        {
+          "text": "X<32H ZPK under the ZMK>",
+          "field": 3,
+          "placeholder": true
+        },
+        {
+          "text": "<6H KCV>",
+          "field": 4,
+          "placeholder": true
+        }
+      ],
+      "example_note": "Export of a double-length ZPK under a ZMK with the X9.17 method. Key fields are shown as placeholders because a key cryptogram depends on the LMK it was encrypted under. Create the keys in the simulator with `A0` and paste the values it returns.",
+      "common_errors": [
+        {
+          "code": "04",
+          "meaning": "Invalid key type code",
+          "causes": "The key type does not match a type the LMK defines."
+        },
+        {
+          "code": "10",
+          "meaning": "ZMK or TMK parity error",
+          "causes": "The export key was encrypted under another LMK, or a TMK was supplied where the flag says ZMK (they sit under different LMK pairs)."
+        },
+        {
+          "code": "11",
+          "meaning": "Key parity error or all-zero key",
+          "causes": "The key to export does not decrypt to an odd-parity key under the LMK pair for the stated key type: the key type is wrong, or the cryptogram came from another LMK."
+        },
+        {
+          "code": "15",
+          "meaning": "Error in input data",
+          "causes": "Field lengths do not add up, typically a missing scheme prefix or a stray delimiter."
+        },
+        {
+          "code": "17",
+          "meaning": "Not authorised or prohibited by security settings",
+          "causes": "The HSM is not authorised for export, the key type is not exportable, or the requested export scheme has been disabled."
+        },
+        {
+          "code": "26",
+          "meaning": "Invalid key scheme",
+          "causes": "An export scheme that does not fit the key length or the export key."
+        }
+      ],
+      "mistakes": [
+        "Asking for scheme `U` when the receiver expects `X`. The receiver imports a key with the right length and the wrong value.",
+        "Exporting under a ZMK weaker than the key it carries. Security settings can reject this, and the rule differs between HSMs in the same estate if their settings differ.",
+        "Assuming an export that works in test will work in production. Authorisation requirements and exportability rules are per-HSM settings, and production units are usually stricter."
+      ],
+      "related": [
+        "A6",
+        "A0",
+        "BU",
+        "GK"
+      ]
+    },
+    "CA": {
+      "review": "draft",
+      "title": "Translate PIN from TPK to ZPK",
+      "answer": "CA translates a PIN block from encryption under a terminal PIN key (TPK) to encryption under a zone PIN key (ZPK), optionally changing the PIN block format.",
+      "production_notes": "CA sits on the acquiring side of an online-PIN transaction. The terminal or ATM encrypts the PIN block under its TPK and puts it in DE 52 of the 0200; the acquirer host cannot forward that block, because the next hop does not have the TPK. It calls CA to re-encrypt the block under the ZPK it shares with the switch or scheme, and replaces DE 52 with the result before sending the message on.\n\nThe clear PIN never leaves the HSM: decryption and re-encryption happen inside one command. Before CA the host looks up the TPK for the terminal (DE 41) and the ZPK for the destination; after it the host rebuilds the message and, if the link uses one, recalculates the MAC.\n\nThe neighbouring commands differ only in the keys at each end. A terminal that uses DUKPT needs `G0`, not CA. A switch that receives under one ZPK and sends under another uses CC. An issuer that verifies the PIN itself does not translate at all: it verifies directly with `DA` or `DC`.",
+      "request": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Command code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`CA`"
+        },
+        {
+          "name": "Source TPK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The key the PIN block arrives under, encrypted under LMK pair 14-15."
+        },
+        {
+          "name": "Destination ZPK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The key the PIN block leaves under, encrypted under LMK pair 06-07."
+        },
+        {
+          "name": "Maximum PIN length",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "`04` to `12`. `12` unless the destination restricts it."
+        },
+        {
+          "name": "Source PIN block",
+          "length": "16",
+          "format": "H",
+          "required": "Yes",
+          "note": "As received from the terminal, encrypted under the TPK."
+        },
+        {
+          "name": "Source PIN block format",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "payShield format code, `01` for ISO 9564 format 0."
+        },
+        {
+          "name": "Destination PIN block format",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "Format code for the outgoing block."
+        },
+        {
+          "name": "Account number",
+          "length": "12",
+          "format": "N",
+          "required": "Yes",
+          "note": "The 12 rightmost PAN digits, excluding the check digit."
+        },
+        {
+          "name": "LMK identifier",
+          "length": "1 + 2",
+          "format": "A + N",
+          "required": "No",
+          "note": "Delimiter `%` and a two-digit LMK id, when the HSM holds more than one LMK."
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Response code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`CB`"
+        },
+        {
+          "name": "Error code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`00` on success. The fields below are returned only when the code is `00` (or a warning code the command defines)."
+        },
+        {
+          "name": "PIN length",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "Number of digits in the PIN that was translated."
+        },
+        {
+          "name": "Destination PIN block",
+          "length": "16",
+          "format": "H",
+          "required": "Yes",
+          "note": "The PIN block encrypted under the ZPK."
+        },
+        {
+          "name": "Destination PIN block format",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "Echo of the format code in the request."
+        }
+      ],
+      "example_request": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "CA",
+          "field": 1
+        },
+        {
+          "text": "U<32H TPK under LMK pair 14-15>",
+          "field": 2,
+          "placeholder": true
+        },
+        {
+          "text": "U<32H ZPK under LMK pair 06-07>",
+          "field": 3,
+          "placeholder": true
+        },
+        {
+          "text": "12",
+          "field": 4
+        },
+        {
+          "text": "2A3D408A1977DDE9",
+          "field": 5
+        },
+        {
+          "text": "01",
+          "field": 6
+        },
+        {
+          "text": "01",
+          "field": 7
+        },
+        {
+          "text": "111111111111",
+          "field": 8
+        }
+      ],
+      "example_response": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "CB",
+          "field": 1
+        },
+        {
+          "text": "00",
+          "field": 2
+        },
+        {
+          "text": "04",
+          "field": 3
+        },
+        {
+          "text": "<16H PIN block under the ZPK>",
+          "field": 4,
+          "placeholder": true
+        },
+        {
+          "text": "01",
+          "field": 5
+        }
+      ],
+      "example_note": "Test data behind the request: PIN `1234`, PAN `4111111111111111`, clear ISO format 0 block `041225EEEEEEEEEE`, encrypted under the clear test TPK `0123456789ABCDEFFEDCBA9876543210` to give `2A3D408A1977DDE9`. Key fields are shown as placeholders because a key cryptogram depends on the LMK it was encrypted under. Create the keys in the simulator with `A0` and paste the values it returns. With the clear test ZPK `FEDCBA98765432100123456789ABCDEF` the translated block is `09955680A3423446`.",
+      "common_errors": [
+        {
+          "code": "10",
+          "meaning": "Source key (TPK) parity error",
+          "causes": "The TPK cryptogram does not decrypt to an odd-parity key: it was encrypted under another LMK, it is a key of another type (a ZPK or TAK passed as a TPK), or the scheme prefix is wrong."
+        },
+        {
+          "code": "11",
+          "meaning": "Destination key (ZPK) parity error",
+          "causes": "The same causes, for the ZPK. Often seen straight after an LMK migration when one of the two keys was missed."
+        },
+        {
+          "code": "15",
+          "meaning": "Error in input data",
+          "causes": "A field has the wrong length or non-hex characters: a key without its `U` prefix, a PIN block of the wrong size for the format, an account number that is not 12 digits."
+        },
+        {
+          "code": "20",
+          "meaning": "PIN block does not contain valid values",
+          "causes": "The block decrypted to something that is not a PIN block. The usual causes are the wrong TPK for this terminal, the wrong source format code, or an account number that is not the one the terminal used."
+        },
+        {
+          "code": "23",
+          "meaning": "Invalid PIN block format code",
+          "causes": "A format code this HSM does not know."
+        },
+        {
+          "code": "24",
+          "meaning": "PIN is fewer than 4 or more than 12 digits long",
+          "causes": "The decrypted PIN length is outside the limits, or longer than the maximum PIN length in the request."
+        },
+        {
+          "code": "69",
+          "meaning": "PIN block format has been disabled",
+          "causes": "The source or destination format is switched off in the security settings, or the translation from one format to the other is not permitted."
+        }
+      ],
+      "mistakes": [
+        "Passing the full PAN, or the last 12 digits including the check digit, as the account number. The field is the 12 rightmost digits without the check digit.",
+        "Using the TPK of another terminal. The command returns `20`, not a key error, because the key itself is valid.",
+        "Sending ISO format codes. payShield codes are its own: ISO format 0 is `01`, ISO format 1 is `05`, ISO format 3 is `47`.",
+        "Translating to a weaker format. Restrictions on format translation, for example ISO format 0 to format 1, can make a translation that works on one HSM fail on another with stricter settings."
+      ],
+      "related": [
+        "G0",
+        "CI",
+        "JC",
+        "JE",
+        "DA",
+        "DC",
+        "A0"
+      ]
+    },
+    "CI": {
+      "review": "draft",
+      "title": "Translate PIN from DUKPT to ZPK (Legacy)",
+      "answer": "CI translates a PIN block that a DUKPT terminal encrypted with a per-transaction key into a PIN block encrypted under a ZPK. It is the legacy DUKPT translation command; G0 is its current replacement.",
+      "production_notes": "CI does for a DUKPT terminal what `CA` does for a terminal with a fixed TPK. The terminal sends the encrypted PIN block and its key serial number (KSN); the host passes both to the HSM with the base derivation key (BDK) for that terminal population, the HSM derives the transaction key from the BDK and the KSN, decrypts the block and re-encrypts it under the ZPK of the next hop.\n\nThe command has no field for the format of the incoming block, which it takes to be ISO format 0, and it predates the wider DUKPT options. Thales documentation lists it as a legacy command beside `G0`, which adds a source format field, BDK-to-BDK translation and the newer DUKPT variants.\n\nNew integrations use `G0`. CI is still found in older acquirer hosts, which is the usual reason to test against it.",
+      "request": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Command code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`CI`"
+        },
+        {
+          "name": "BDK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The base derivation key, encrypted under LMK pair 28-29."
+        },
+        {
+          "name": "ZPK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The destination key, encrypted under LMK pair 06-07."
+        },
+        {
+          "name": "KSN descriptor",
+          "length": "3",
+          "format": "H",
+          "required": "Yes",
+          "note": "Three hex digits: the lengths, in hex characters, of the BDK identifier, the sub-key identifier and the device identifier inside the KSN."
+        },
+        {
+          "name": "Key serial number",
+          "length": "20",
+          "format": "H",
+          "required": "Yes",
+          "note": "The KSN the terminal sent with the transaction."
+        },
+        {
+          "name": "Source PIN block",
+          "length": "16",
+          "format": "H",
+          "required": "Yes",
+          "note": "Encrypted under the DUKPT transaction key."
+        },
+        {
+          "name": "Destination PIN block format",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "payShield format code for the outgoing block."
+        },
+        {
+          "name": "Account number",
+          "length": "12",
+          "format": "N",
+          "required": "Yes",
+          "note": "The 12 rightmost PAN digits, excluding the check digit."
+        },
+        {
+          "name": "LMK identifier",
+          "length": "1 + 2",
+          "format": "A + N",
+          "required": "No",
+          "note": "Delimiter `%` and a two-digit LMK id, when the HSM holds more than one LMK."
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Response code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`CJ`"
+        },
+        {
+          "name": "Error code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`00` on success. The fields below are returned only when the code is `00` (or a warning code the command defines)."
+        },
+        {
+          "name": "PIN length",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "Number of digits in the PIN."
+        },
+        {
+          "name": "Destination PIN block",
+          "length": "16",
+          "format": "H",
+          "required": "Yes",
+          "note": "Encrypted under the ZPK."
+        },
+        {
+          "name": "Destination PIN block format",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "Echo of the format code in the request."
+        }
+      ],
+      "example_request": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "CI",
+          "field": 1
+        },
+        {
+          "text": "U<32H BDK under LMK pair 28-29>",
+          "field": 2,
+          "placeholder": true
+        },
+        {
+          "text": "U<32H ZPK under LMK pair 06-07>",
+          "field": 3,
+          "placeholder": true
+        },
+        {
+          "text": "A05",
+          "field": 4
+        },
+        {
+          "text": "FFFF9876543210E00001",
+          "field": 5
+        },
+        {
+          "text": "1B9C1845EB993A7A",
+          "field": 6
+        },
+        {
+          "text": "01",
+          "field": 7
+        },
+        {
+          "text": "401234567890",
+          "field": 8
+        }
+      ],
+      "example_response": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "CJ",
+          "field": 1
+        },
+        {
+          "text": "00",
+          "field": 2
+        },
+        {
+          "text": "04",
+          "field": 3
+        },
+        {
+          "text": "<16H PIN block under the ZPK>",
+          "field": 4,
+          "placeholder": true
+        },
+        {
+          "text": "01",
+          "field": 5
+        }
+      ],
+      "example_note": "The request uses the published ANSI X9.24 test data: BDK `0123456789ABCDEFFEDCBA9876543210`, KSN `FFFF9876543210E00001`, PIN `1234`, PAN `4012345678909`, encrypted PIN block `1B9C1845EB993A7A`. Descriptor `A05` splits the KSN into a 10-character BDK identifier, no sub-key identifier and a 5-character device identifier; the last five characters are the transaction counter. Key fields are shown as placeholders because a key cryptogram depends on the LMK it was encrypted under. Create the keys in the simulator with `A0` and paste the values it returns.",
+      "common_errors": [
+        {
+          "code": "10",
+          "meaning": "BDK parity error",
+          "causes": "The BDK cryptogram was encrypted under another LMK, or the key supplied is not a BDK."
+        },
+        {
+          "code": "11",
+          "meaning": "ZPK parity error",
+          "causes": "The same, for the destination key."
+        },
+        {
+          "code": "15",
+          "meaning": "Error in input data",
+          "causes": "A field length is wrong. With DUKPT the usual cause is a KSN that is shorter than 20 characters because leading `F` padding was stripped upstream."
+        },
+        {
+          "code": "20",
+          "meaning": "PIN block does not contain valid values",
+          "causes": "The transaction key derived inside the HSM is not the one the terminal used: wrong BDK for this terminal, a KSN descriptor that does not match how the KSN is laid out, or a KSN from a different transaction than the PIN block."
+        },
+        {
+          "code": "23",
+          "meaning": "Invalid PIN block format code",
+          "causes": "A destination format code this HSM does not know."
+        },
+        {
+          "code": "24",
+          "meaning": "PIN is fewer than 4 or more than 12 digits long",
+          "causes": "The decrypted PIN length is outside the limits."
+        }
+      ],
+      "mistakes": [
+        "Pairing the PIN block with a stale KSN. The counter advances on every transaction, so block and KSN must come from the same message.",
+        "Copying a KSN descriptor from another estate. The descriptor describes how this terminal vendor splits the KSN; a wrong split still derives a key, only not the right one.",
+        "Using CI for terminals whose PIN block is not ISO format 0. There is no source format field; use `G0`.",
+        "Looking up the BDK by terminal id when the estate keys it by the key set identifier at the front of the KSN."
+      ],
+      "related": [
+        "G0",
+        "CA",
+        "A0",
+        "NG"
+      ]
+    },
+    "G0": {
+      "review": "draft",
+      "title": "Translate PIN from DUKPT to ZPK",
+      "answer": "G0 translates a PIN block encrypted with a DUKPT transaction key into a PIN block encrypted under a ZPK, deriving the transaction key inside the HSM from the BDK and the KSN.",
+      "production_notes": "G0 is the PIN translation command for DUKPT terminals, which is most modern POS estates. The 0200 from the terminal carries the encrypted PIN block in DE 52 and the key serial number, commonly in DE 53 or a private field. The acquirer host selects the BDK from the key set identifier at the start of the KSN and calls G0; the HSM derives the one-time key, decrypts the block and re-encrypts it under the ZPK for the upstream link.\n\nNo per-terminal key is stored anywhere on the host: one BDK covers a whole terminal population, and the KSN in each message is enough to reproduce the key that terminal used for that transaction.\n\nG0 replaces the legacy `CI` and adds a source format field. Use `CA` when the terminal has a fixed TPK. When the same DUKPT scheme also protects message data or a MAC, the companion commands are `M2` or `M4` for data and `GW` for the MAC, each deriving its own key variant from the same BDK and KSN.",
+      "request": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Command code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`G0`"
+        },
+        {
+          "name": "BDK flag",
+          "length": "1",
+          "format": "A",
+          "required": "No",
+          "note": "`~` when the key that follows is a type 2 BDK. Left out for a type 1 BDK."
+        },
+        {
+          "name": "BDK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The base derivation key, encrypted under LMK pair 28-29."
+        },
+        {
+          "name": "ZPK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The destination key, encrypted under LMK pair 06-07."
+        },
+        {
+          "name": "KSN descriptor",
+          "length": "3",
+          "format": "H",
+          "required": "Yes",
+          "note": "Lengths, in hex characters, of the BDK identifier, the sub-key identifier and the device identifier inside the KSN."
+        },
+        {
+          "name": "Key serial number",
+          "length": "20",
+          "format": "H",
+          "required": "Yes",
+          "note": "The KSN the terminal sent with the transaction."
+        },
+        {
+          "name": "Source PIN block",
+          "length": "16",
+          "format": "H",
+          "required": "Yes",
+          "note": "Encrypted under the DUKPT transaction key."
+        },
+        {
+          "name": "Source PIN block format",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "payShield format code of the incoming block, `01` for ISO format 0."
+        },
+        {
+          "name": "Destination PIN block format",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "payShield format code for the outgoing block."
+        },
+        {
+          "name": "Account number",
+          "length": "12",
+          "format": "N",
+          "required": "Yes",
+          "note": "The 12 rightmost PAN digits, excluding the check digit."
+        },
+        {
+          "name": "LMK identifier",
+          "length": "1 + 2",
+          "format": "A + N",
+          "required": "No",
+          "note": "Delimiter `%` and a two-digit LMK id, when the HSM holds more than one LMK."
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Response code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`G1`"
+        },
+        {
+          "name": "Error code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`00` on success. The fields below are returned only when the code is `00` (or a warning code the command defines)."
+        },
+        {
+          "name": "PIN length",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "Number of digits in the PIN."
+        },
+        {
+          "name": "Destination PIN block",
+          "length": "16",
+          "format": "H",
+          "required": "Yes",
+          "note": "Encrypted under the ZPK."
+        },
+        {
+          "name": "Destination PIN block format",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "Echo of the format code in the request."
+        }
+      ],
+      "example_request": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "G0",
+          "field": 1
+        },
+        {
+          "text": "U<32H BDK under LMK pair 28-29>",
+          "field": 3,
+          "placeholder": true
+        },
+        {
+          "text": "U<32H ZPK under LMK pair 06-07>",
+          "field": 4,
+          "placeholder": true
+        },
+        {
+          "text": "A05",
+          "field": 5
+        },
+        {
+          "text": "FFFF9876543210E00001",
+          "field": 6
+        },
+        {
+          "text": "1B9C1845EB993A7A",
+          "field": 7
+        },
+        {
+          "text": "01",
+          "field": 8
+        },
+        {
+          "text": "01",
+          "field": 9
+        },
+        {
+          "text": "401234567890",
+          "field": 10
+        }
+      ],
+      "example_response": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "G1",
+          "field": 1
+        },
+        {
+          "text": "00",
+          "field": 2
+        },
+        {
+          "text": "04",
+          "field": 3
+        },
+        {
+          "text": "<16H PIN block under the ZPK>",
+          "field": 4,
+          "placeholder": true
+        },
+        {
+          "text": "01",
+          "field": 5
+        }
+      ],
+      "example_note": "The request uses the published ANSI X9.24 test data: BDK `0123456789ABCDEFFEDCBA9876543210`, KSN `FFFF9876543210E00001`, PIN `1234`, PAN `4012345678909`, encrypted PIN block `1B9C1845EB993A7A`. Descriptor `A05` splits the KSN into a 10-character BDK identifier and a 5-character device identifier, leaving five characters for the counter. Key fields are shown as placeholders because a key cryptogram depends on the LMK it was encrypted under. Create the keys in the simulator with `A0` and paste the values it returns.",
+      "common_errors": [
+        {
+          "code": "10",
+          "meaning": "BDK parity error",
+          "causes": "The BDK was encrypted under another LMK, the key is not a BDK, or a type 2 BDK was sent without the `~` flag (or a type 1 BDK with it)."
+        },
+        {
+          "code": "11",
+          "meaning": "ZPK parity error",
+          "causes": "The destination key cryptogram is wrong for this LMK or is not a ZPK."
+        },
+        {
+          "code": "15",
+          "meaning": "Error in input data",
+          "causes": "Field lengths do not add up: a KSN with its leading `F` padding removed, or the flag character present when the host did not intend it."
+        },
+        {
+          "code": "20",
+          "meaning": "PIN block does not contain valid values",
+          "causes": "The derived transaction key is wrong (wrong BDK, wrong KSN descriptor, KSN from another transaction), the source format code is wrong, or the account number differs from the one the terminal used."
+        },
+        {
+          "code": "23",
+          "meaning": "Invalid PIN block format code",
+          "causes": "A source or destination format code this HSM does not know."
+        },
+        {
+          "code": "24",
+          "meaning": "PIN is fewer than 4 or more than 12 digits long",
+          "causes": "The decrypted PIN length is outside the limits."
+        },
+        {
+          "code": "69",
+          "meaning": "PIN block format has been disabled",
+          "causes": "One of the two formats, or the translation between them, is not permitted by the security settings."
+        }
+      ],
+      "mistakes": [
+        "A KSN descriptor that does not match the terminal vendor. `605`, `609` and `A05` all describe 15 characters before the counter but split them differently.",
+        "Stripping the `F` padding from a KSN before it reaches the HSM. The field is 20 characters.",
+        "Sending the terminal's initial key where the BDK belongs. The HSM derives the initial key itself; it must be given the BDK.",
+        "Testing with one transaction only. A counter that crosses a boundary where several bits change exercises a different derivation path; test several KSNs from the same terminal."
+      ],
+      "related": [
+        "CI",
+        "CA",
+        "A0",
+        "NG",
+        "M4"
+      ]
+    },
+    "CY": {
+      "review": "draft",
+      "name": "Verify a Card Verification Value",
+      "response": "CZ",
+      "group": "card",
+      "title": "Verify a CVV, CVV2 or CVC",
+      "answer": "CY verifies a card verification value (CVV, CVC, CVV2, CVC2 or iCVV) against the PAN, expiry date and service code under a CVK pair, and answers match or no match.",
+      "production_notes": "CY runs on the issuer side during authorisation. For a magnetic-stripe transaction the issuer host takes the CVV from the discretionary data of track 2; for a card-not-present transaction it takes the CVV2 the cardholder typed. It sends the value with the PAN, the expiry date and the service code to the HSM, which recomputes the value under the CVK pair and compares.\n\nThe three card values are one algorithm with different service codes: the code encoded on the stripe for CVV or CVC1, `000` for CVV2 or CVC2, `999` for the iCVV in a chip card's track 2 equivalent data. The host has to know which one it was given and substitute the service code accordingly.\n\nThe HSM returns only the result, never the expected value, so a mismatch cannot be used to read the right CVV out of the HSM. The generating counterpart, used at card personalisation, is CW. Dynamic contactless values (dCVV, CVC3) are a different calculation and are verified with `PM`.",
+      "request": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Command code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`CY`"
+        },
+        {
+          "name": "CVK pair",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "CVK A and CVK B as one double-length key, encrypted under the LMK (key type `402`). 32H with no prefix for a pair held as two single-length keys."
+        },
+        {
+          "name": "CVV",
+          "length": "3",
+          "format": "N",
+          "required": "Yes",
+          "note": "The value to verify."
+        },
+        {
+          "name": "Primary account number",
+          "length": "n",
+          "format": "N",
+          "required": "Yes",
+          "note": "The full PAN, as many digits as it has."
+        },
+        {
+          "name": "Delimiter",
+          "length": "1",
+          "format": "A",
+          "required": "Yes",
+          "note": "`;` marks the end of the PAN."
+        },
+        {
+          "name": "Expiry date",
+          "length": "4",
+          "format": "N",
+          "required": "Yes",
+          "note": "In the order the issuer used when the value was generated, `YYMM` or `MMYY`."
+        },
+        {
+          "name": "Service code",
+          "length": "3",
+          "format": "N",
+          "required": "Yes",
+          "note": "As encoded on the card for CVV; `000` for CVV2; `999` for iCVV."
+        },
+        {
+          "name": "LMK identifier",
+          "length": "1 + 2",
+          "format": "A + N",
+          "required": "No",
+          "note": "Delimiter `%` and a two-digit LMK id, when the HSM holds more than one LMK."
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Response code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`CZ`"
+        },
+        {
+          "name": "Error code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`00` the value is correct. `01` the value is wrong. Nothing else is returned."
+        }
+      ],
+      "example_request": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "CY",
+          "field": 1
+        },
+        {
+          "text": "U<32H CVK pair under LMK>",
+          "field": 2,
+          "placeholder": true
+        },
+        {
+          "text": "561",
+          "field": 3
+        },
+        {
+          "text": "4123456789012345",
+          "field": 4
+        },
+        {
+          "text": ";",
+          "field": 5
+        },
+        {
+          "text": "8701",
+          "field": 6
+        },
+        {
+          "text": "101",
+          "field": 7
+        }
+      ],
+      "example_response": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "CZ",
+          "field": 1
+        },
+        {
+          "text": "00",
+          "field": 2
+        }
+      ],
+      "example_note": "The widely published CVV test vector: CVK A `0123456789ABCDEF`, CVK B `FEDCBA9876543210`, PAN `4123456789012345`, expiry `8701`, service code `101`, CVV `561`. Any other three digits in the CVV field return `CZ01`. The CVK cryptogram depends on the LMK, so it is a placeholder.",
+      "common_errors": [
+        {
+          "code": "01",
+          "meaning": "CVV failed verification",
+          "causes": "A wrong value, or right value and wrong inputs: expiry in the other order (`MMYY` against `YYMM`), the stripe service code used for a CVV2 (which needs `000`), or the CVK pair of another BIN range."
+        },
+        {
+          "code": "10",
+          "meaning": "CVK A or CVK B parity error",
+          "causes": "The CVK cryptogram was encrypted under another LMK or is a key of another type."
+        },
+        {
+          "code": "15",
+          "meaning": "Error in input data",
+          "causes": "The `;` delimiter after the PAN is missing, so the HSM cannot tell where the PAN ends, or the CVV field holds a non-digit."
+        },
+        {
+          "code": "27",
+          "meaning": "CVK not double length",
+          "causes": "A single-length key was supplied where the pair is expected."
+        }
+      ],
+      "mistakes": [
+        "Verifying a CVV2 with the service code from the card. CVV2 and CVC2 are calculated with `000`.",
+        "Verifying the iCVV from a chip transaction as a stripe CVV. The value in tag 57 is calculated with service code `999`, so a chip fallback check with the stripe service code always fails.",
+        "Assuming the expiry order. Issuers differ, and the order used at generation is the only one that verifies.",
+        "Leaving out the delimiter because the PAN is always 16 digits in test data. The first 19-digit PAN then fails with `15`."
+      ],
+      "related": [
+        "PM",
+        "DC",
+        "A0"
+      ],
+      "simulator_note": "The ISO8583Studio HSM simulator does not answer CY yet; it is documented here for reference. The same calculation runs in the browser CVV calculator.",
+      "try_link": {
+        "label": "Calculate and verify a CVV in your browser",
+        "link": "/tools/app/cvv-calculator"
+      }
+    },
+    "M6": {
+      "review": "draft",
+      "title": "Generate a MAC",
+      "answer": "M6 calculates a message authentication code over a block of data with a TAK or ZAK, using the ISO 9797-1 algorithm and padding method named in the request.",
+      "production_notes": "M6 produces the MAC a host places in DE 64 or DE 128 of an outgoing ISO 8583 message, and the MAC over files and batches it sends to a partner. The host builds the message, passes the bytes the two sides agreed to protect, receives the MAC and appends it. The receiver runs the verifying counterpart, `M8`, over the same bytes.\n\nIt normally runs after any PIN translation, because translating the PIN changes DE 52 and therefore the data under the MAC. A switch that receives a MAC under one key and must send under another verifies and regenerates, or uses `MY` to do both in one call.\n\nMessages longer than one command can carry are processed in several calls with the mode flag set to first, middle and last block: each intermediate call returns a chaining value that goes into the next. M6 works with a key the host supplies; for a MAC keyed from DUKPT the related command is `GW`.",
+      "request": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Command code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`M6`"
+        },
+        {
+          "name": "Mode flag",
+          "length": "1",
+          "format": "N",
+          "required": "Yes",
+          "note": "`0` the only block. `1` first block. `2` a middle block. `3` the last block."
+        },
+        {
+          "name": "Input format flag",
+          "length": "1",
+          "format": "N",
+          "required": "Yes",
+          "note": "`0` binary. `1` hex-encoded binary. `2` text."
+        },
+        {
+          "name": "MAC size",
+          "length": "1",
+          "format": "N",
+          "required": "Yes",
+          "note": "`0` a MAC of 8 hex digits. `1` a MAC of 16 hex digits."
+        },
+        {
+          "name": "MAC algorithm",
+          "length": "1",
+          "format": "N",
+          "required": "Yes",
+          "note": "`1` ISO 9797-1 algorithm 1. `3` ISO 9797-1 algorithm 3, the retail MAC of ANSI X9.19. Further codes cover AES keys."
+        },
+        {
+          "name": "Padding method",
+          "length": "1",
+          "format": "N",
+          "required": "Yes",
+          "note": "`1` ISO 9797 padding method 1 (zeros). `2` padding method 2 (a single 1 bit, then zeros)."
+        },
+        {
+          "name": "Key type",
+          "length": "3",
+          "format": "H",
+          "required": "Yes",
+          "note": "`003` TAK, `008` ZAK. `FFF` with a key block LMK."
+        },
+        {
+          "name": "Key",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The MAC key, encrypted under the LMK pair for its key type."
+        },
+        {
+          "name": "IV",
+          "length": "16",
+          "format": "H",
+          "required": "Modes 2, 3",
+          "note": "The chaining value returned by the previous call."
+        },
+        {
+          "name": "Message length",
+          "length": "4",
+          "format": "H",
+          "required": "Yes",
+          "note": "Length of the message field in hex, counted in the units of the input format: bytes for binary, characters for hex-encoded."
+        },
+        {
+          "name": "Message",
+          "length": "n",
+          "format": "B or H",
+          "required": "Yes",
+          "note": "The data to authenticate."
+        },
+        {
+          "name": "LMK identifier",
+          "length": "1 + 2",
+          "format": "A + N",
+          "required": "No",
+          "note": "Delimiter `%` and a two-digit LMK id, when the HSM holds more than one LMK."
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Response code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`M7`"
+        },
+        {
+          "name": "Error code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`00` on success. The fields below are returned only when the code is `00` (or a warning code the command defines)."
+        },
+        {
+          "name": "IV",
+          "length": "16",
+          "format": "H",
+          "required": "Modes 1, 2",
+          "note": "Chaining value to pass into the next call."
+        },
+        {
+          "name": "MAC",
+          "length": "8 or 16",
+          "format": "H",
+          "required": "Modes 0, 3",
+          "note": "The calculated MAC, in the size asked for."
+        }
+      ],
+      "example_request": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "M6",
+          "field": 1
+        },
+        {
+          "text": "0",
+          "field": 2
+        },
+        {
+          "text": "1",
+          "field": 3
+        },
+        {
+          "text": "0",
+          "field": 4
+        },
+        {
+          "text": "3",
+          "field": 5
+        },
+        {
+          "text": "1",
+          "field": 6
+        },
+        {
+          "text": "008",
+          "field": 7
+        },
+        {
+          "text": "U<32H ZAK under LMK>",
+          "field": 8,
+          "placeholder": true
+        },
+        {
+          "text": "0010",
+          "field": 10
+        },
+        {
+          "text": "3031323334353637",
+          "field": 11
+        }
+      ],
+      "example_response": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "M7",
+          "field": 1
+        },
+        {
+          "text": "00",
+          "field": 2
+        },
+        {
+          "text": "<8H MAC>",
+          "field": 4,
+          "placeholder": true
+        }
+      ],
+      "example_note": "A single block (mode `0`), hex-encoded input, 8-digit MAC, algorithm 3 with padding method 1 under a double-length ZAK. The message is the eight ASCII characters `01234567`, sent as 16 hex characters, so the length field is `0010`. With the clear test key `0123456789ABCDEFFEDCBA9876543210` the expected MAC can be reproduced in the [retail MAC calculator](/tools/app/retail-mac). Key fields are shown as placeholders because a key cryptogram depends on the LMK it was encrypted under. Create the keys in the simulator with `A0` and paste the values it returns.",
+      "common_errors": [
+        {
+          "code": "04",
+          "meaning": "Invalid key type code",
+          "causes": "A key type that is not a MAC key type, or a variant key type sent to a key block LMK."
+        },
+        {
+          "code": "10",
+          "meaning": "MAC key parity error",
+          "causes": "The key was encrypted under another LMK, or the key type in the request does not match the key: a TAK sent as `008` is decrypted under the ZAK pair and fails parity."
+        },
+        {
+          "code": "15",
+          "meaning": "Error in input data",
+          "causes": "A flag outside its range, an IV present in mode 0 or missing in mode 2 or 3, or a message that is not valid hex when the input format says hex-encoded."
+        },
+        {
+          "code": "27",
+          "meaning": "Incompatible key length",
+          "causes": "The key length does not suit the algorithm, for example a single-length key with algorithm 3."
+        },
+        {
+          "code": "80",
+          "meaning": "Data length error",
+          "causes": "The message length field does not match the number of characters that follow. Counting bytes when the input format counts hex characters is the usual cause."
+        }
+      ],
+      "mistakes": [
+        "A MAC that is valid and still wrong for the other side. Algorithm, padding method and MAC size all have to match what the partner specification says; algorithm 1 and algorithm 3 give different results from the same key and data.",
+        "Authenticating different bytes than the receiver verifies. Agree whether the MAC covers the message from the MTI or from the bitmap, with or without the header, and in ASCII or EBCDIC.",
+        "Generating the MAC before translating the PIN. DE 52 changes during translation, so the MAC must be generated afterwards.",
+        "Reusing the IV of one multi-block sequence in another, or sending mode `1` for a message that fits in a single block."
+      ],
+      "related": [
+        "M8",
+        "MY",
+        "A0",
+        "CA"
+      ]
+    },
+    "GK": {
+      "review": "draft",
+      "group": "key",
+      "title": "Export a Key under an RSA Public Key",
+      "answer": "On a payShield, host command GK takes a symmetric key encrypted under the LMK and returns it encrypted under an RSA public key, so that the holder of the private key can receive it.",
+      "production_notes": "GK is the key transport command for parties that share no symmetric key yet. One side sends its RSA public key; the other imports it with `EO`, which returns the public key with a MAC that binds it to this HSM, and then calls GK to wrap a master or working key under it. The receiver unwraps with its private key. This is how a ZMK or TMK can be established remotely without key components travelling by courier, and how keys are delivered to devices in remote key loading schemes.\n\nThe request selects the padding scheme, PKCS#1 v1.5 or OAEP with its mask and hash functions, and can ask the HSM to sign the wrapped key with a private key of its own so the receiver can check where it came from.\n\nOnce a ZMK exists between the two sides, later exchanges use the cheaper symmetric commands `A8` and `A6`. The console also has a GK command with an unrelated job, generating LMK components, which is a common source of confusion when reading logs.",
+      "request": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Command code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`GK`"
+        },
+        {
+          "name": "Encryption identifier",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "`01` RSA."
+        },
+        {
+          "name": "Pad mode identifier",
+          "length": "2",
+          "format": "N",
+          "required": "Yes",
+          "note": "`01` PKCS#1 v1.5. `02` OAEP."
+        },
+        {
+          "name": "OAEP parameters",
+          "length": "variable",
+          "format": "N/B",
+          "required": "OAEP only",
+          "note": "Mask generation function, its hash function, the length of the encoding parameters, the parameters and a `;` delimiter."
+        },
+        {
+          "name": "Key type",
+          "length": "4",
+          "format": "N",
+          "required": "Yes",
+          "note": "The LMK pair and variant the key to export is encrypted under, for example `0600` for a ZPK."
+        },
+        {
+          "name": "Signature block",
+          "length": "variable",
+          "format": "A/N/B",
+          "required": "No",
+          "note": "Introduced by `=`: hash and signature identifiers, signature padding, optional header and footer data, and the private key that signs."
+        },
+        {
+          "name": "Key length flag",
+          "length": "1",
+          "format": "N",
+          "required": "Yes",
+          "note": "`0` single, `1` double, `2` triple length."
+        },
+        {
+          "name": "Key under LMK",
+          "length": "1 + 32",
+          "format": "A + H",
+          "required": "Yes",
+          "note": "The key to export."
+        },
+        {
+          "name": "Check value",
+          "length": "16",
+          "format": "H",
+          "required": "Yes",
+          "note": "Check value of the key to export."
+        },
+        {
+          "name": "Public key MAC",
+          "length": "4",
+          "format": "B",
+          "required": "Yes",
+          "note": "The MAC returned when the public key was imported with EO."
+        },
+        {
+          "name": "Public key",
+          "length": "n",
+          "format": "B",
+          "required": "Yes",
+          "note": "DER-encoded RSA public key of the receiver."
+        },
+        {
+          "name": "Authentication data",
+          "length": "n",
+          "format": "A",
+          "required": "No",
+          "note": "The same optional data that was included when the public key MAC was calculated, ended by `;`."
+        },
+        {
+          "name": "Key data block",
+          "length": "variable",
+          "format": "N/H",
+          "required": "Yes",
+          "note": "Block type and, for a templated block, the template with the offsets at which the key and its check value are placed."
+        },
+        {
+          "name": "LMK identifier",
+          "length": "1 + 2",
+          "format": "A + N",
+          "required": "No",
+          "note": "Delimiter `%` and a two-digit LMK id, when the HSM holds more than one LMK."
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "Message header",
+          "length": "m",
+          "format": "A",
+          "required": "Yes",
+          "note": "Echoed back unchanged. Its length is a host-port setting on the HSM; the examples use 4 characters."
+        },
+        {
+          "name": "Response code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`GL`"
+        },
+        {
+          "name": "Error code",
+          "length": "2",
+          "format": "A",
+          "required": "Yes",
+          "note": "`00` on success. The fields below are returned only when the code is `00` (or a warning code the command defines)."
+        },
+        {
+          "name": "Initialisation value",
+          "length": "16",
+          "format": "H",
+          "required": "Yes",
+          "note": "The value used when building the key data block."
+        },
+        {
+          "name": "Encrypted key length",
+          "length": "4",
+          "format": "N",
+          "required": "Yes",
+          "note": "Length in bytes of the field that follows; equal to the RSA modulus length."
+        },
+        {
+          "name": "Key under public key",
+          "length": "n",
+          "format": "B",
+          "required": "Yes",
+          "note": "The key data block encrypted under the public key."
+        },
+        {
+          "name": "Signature",
+          "length": "variable",
+          "format": "N + B",
+          "required": "If requested",
+          "note": "Length and value of the signature over the wrapped key."
+        }
+      ],
+      "example_request": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "GK",
+          "field": 1
+        },
+        {
+          "text": "01",
+          "field": 2
+        },
+        {
+          "text": "01",
+          "field": 3
+        },
+        {
+          "text": "0600",
+          "field": 5
+        },
+        {
+          "text": "1",
+          "field": 7
+        },
+        {
+          "text": "U<32H ZPK under LMK pair 06-07>",
+          "field": 8,
+          "placeholder": true
+        },
+        {
+          "text": "<16H check value>",
+          "field": 9,
+          "placeholder": true
+        },
+        {
+          "text": "<4B public key MAC from EO>",
+          "field": 10,
+          "placeholder": true
+        },
+        {
+          "text": "<DER public key>",
+          "field": 11,
+          "placeholder": true
+        },
+        {
+          "text": ";",
+          "field": 12
+        },
+        {
+          "text": "<key data block fields>",
+          "field": 13,
+          "placeholder": true
+        }
+      ],
+      "example_response": [
+        {
+          "text": "0000",
+          "field": 0
+        },
+        {
+          "text": "GL",
+          "field": 1
+        },
+        {
+          "text": "00",
+          "field": 2
+        },
+        {
+          "text": "<16H initialisation value>",
+          "field": 3,
+          "placeholder": true
+        },
+        {
+          "text": "0128",
+          "field": 4
+        },
+        {
+          "text": "<128 bytes: key under the public key>",
+          "field": 5,
+          "placeholder": true
+        }
+      ],
+      "example_note": "A schematic of a PKCS#1 v1.5 export of a double-length ZPK under a 1024-bit public key, without a signature. Several fields are binary, so the message cannot be shown as plain text: build it from the layout, not by typing it. `0128` is the wrapped key length for a 1024-bit modulus.",
+      "common_errors": [
+        {
+          "code": "10",
+          "meaning": "Key parity error",
+          "causes": "The key to export does not decrypt correctly under the LMK pair and variant named in the key type field."
+        },
+        {
+          "code": "15",
+          "meaning": "Error in input data",
+          "causes": "A length field that disagrees with the binary data after it, or a missing delimiter. Binary fields make this the most frequent failure while a client is being written."
+        },
+        {
+          "code": "17",
+          "meaning": "Not authorised or prohibited by security settings",
+          "causes": "Export under RSA is not permitted for this key type, or the public key is weaker than the key it would carry and key-strength rules are enforced."
+        },
+        {
+          "code": "76",
+          "meaning": "Public key length error",
+          "causes": "The key data block does not fit the modulus, or the public key is not a length the HSM accepts."
+        }
+      ],
+      "mistakes": [
+        "Sending a public key the HSM has never seen. The MAC must come from an `EO` import on an HSM with the same LMK, with the same authentication data.",
+        "Treating binary fields as text. A client that builds the message as a character string corrupts any byte above 0x7F unless it uses a single-byte encoding end to end.",
+        "Reading the console GK (generate LMK component) documentation when working on the host command, or the reverse.",
+        "Choosing OAEP on one side and PKCS#1 v1.5 on the other. The unwrap fails at the receiver, not at GK."
+      ],
+      "related": [
+        "EO",
+        "EI",
+        "A8",
+        "A6"
+      ],
+      "simulator_note": "The ISO8583Studio simulator currently answers GK as the console function of the same name: `GK` followed by an LMK id and a component number returns `GL00` and a random LMK component. It does not perform the RSA export described on this page."
+    }
+  }
+}

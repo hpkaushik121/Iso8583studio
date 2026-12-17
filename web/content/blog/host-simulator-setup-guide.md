@@ -3,6 +3,7 @@ title: "Host Simulator Setup Guide: Gateways, Modes, and TCP/IP Basics"
 description: "Configure ISO8583Studio’s Host Simulator: Server, Client, and Proxy modes, TCP/IP, and gateway types for realistic payment testing."
 date: "2025-03-25"
 tags: [host-simulator, ISO8583, payment-testing, gateway]
+tools: [/simulator/host]
 category: "Host Simulator"
 author: "Sourabh Kaushik"
 read_time: "4 min read"

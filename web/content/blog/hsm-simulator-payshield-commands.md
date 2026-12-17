@@ -1,117 +1,190 @@
 ---
 title: "PayShield 10K Commands in ISO8583Studio: NC, A0/A1, CA/CB, and More"
-description: "A practical tour of PayShield 10K–style host commands supported in ISO8583Studio’s HSM Simulator: NC, A0/A1, CA/CB, and how to read responses."
+description: "payShield 10K host commands NC, A0 and CA decoded field by field with the test LMK: framing, key generation, PIN translation and the error codes they return."
 date: "2025-04-25"
+updated: "2026-12-17"
 tags: [PayShield, HSM, host-commands, ISO8583Studio]
+tools: [/simulator/hsm, thales-keys, pin-block-calculator]
 category: "HSM Simulator"
 author: "Sourabh Kaushik"
-read_time: "4 min read"
+read_time: "6 min read"
 ---
 
-Integrating with a **Thales payShield** means speaking its **host command** language—compact alphabetic **command codes**, strict **field layouts**, and **return codes** that separate “bad formatting” from “policy denied.” **ISO8583Studio** ships an **HSM Simulator** that implements a **PayShield 10K–compatible** surface (**41 documented commands**) so you can prototype integrations **offline** on **Windows, macOS, or Linux**.
+A **Thales payShield** is driven by **host commands**: short ASCII messages sent over TCP, each starting with a two-character command code and answered by a response whose code is one higher. `NC` is answered by `ND`, `A0` by `A1`, `CA` by `CB`. The **ISO8583Studio HSM Simulator** implements 41 of the payShield 10K commands, so the exchanges below can be sent to a laptop instead of a rack.
 
-This article is a **developer-oriented command tour**: what families exist, how **NC**, **A0/A1**, and **CA/CB** are commonly used, and how to build a **mental map** instead of memorizing hex dumps.
+This article takes three commands that almost every integration uses, `NC` (diagnostics), `A0` (generate a key) and `CA` (translate a PIN block from a terminal key to a zone key), and decodes each one field by field. The keys are the published payShield **test LMK** and made-up test keys; none of the values below protect anything.
 
-## Command families you will meet
+## How a command is framed
 
-PayShield host programs cluster into predictable groups:
+Every command and response on the TCP link has the same envelope:
 
-| Family | Typical purpose |
-|--------|------------------|
-| **Key management** | Generate, import, export, derive |
-| **PIN** | Translate, verify, re-encrypt under different keys |
-| **MAC** | Generate/verify scheme-specific MACs |
-| **Data crypto** | Encrypt/decrypt data blocks under LMK-protected keys |
+| Part | Size | Content |
+|---|---|---|
+| Length | 2 bytes, binary, big-endian | Number of bytes that follow |
+| Message header | Configured on the HSM, 4 characters here | Any text; the HSM copies it into the response so the host can match replies to requests |
+| Command code | 2 characters | `NC`, `A0`, `CA`, … |
+| Command data | Variable | Fields in a fixed order, no separators unless the command defines one |
 
-ISO8583Studio’s simulator lets you exercise these flows without reserving a rack-mounted device—still use **test keys** and **sanitized data** only.
+The diagnostics command with header `0001` is six characters, `0001NC`, so the bytes on the wire are:
 
-## NC: the “no operation” you actually need
+```text
+00 06 30 30 30 31 4E 43
+└─┬─┘ └────┬────┘ └─┬─┘
+length   "0001"    "NC"
+```
 
-**NC** (No-Op / Network Check style commands in many integrations) is the humble **connectivity and sanity** check:
+Leaving out the two length bytes, or sending the length as ASCII digits, is the most common reason a first connection gets no answer at all: the HSM reads `30 30` as a length of 12,336 bytes and waits for the rest.
 
-- Confirms the **message path** from app to HSM (or simulator) works
-- Often used after **network changes**, **firewall** updates, or **TLS** reconfiguration
-- Gives your operations team a **binary yes/no** before deeper key ceremonies
+A minimal client, enough to send any command in this article to the simulator or to a real unit on its host port (1500 by default):
 
-Treat **NC** as the **ping** of HSM integration—fast, low risk, high signal.
+```python
+import socket, struct
 
-## A0 / A1: asymmetric key generation and related flows
+def send(command, host="127.0.0.1", port=1500, header="0001"):
+    body = (header + command).encode("ascii")
+    with socket.create_connection((host, port)) as s:
+        s.sendall(struct.pack(">H", len(body)) + body)
+        length = struct.unpack(">H", s.recv(2))[0]
+        return s.recv(length).decode("ascii")
 
-In PayShield documentation, **A0** and **A1** appear in contexts involving **RSA** key operations—often **generation** or **management steps** that produce key components for later assembly under dual control. Exact semantics depend on firmware and options, but the developer takeaway is consistent:
+print(send("NC"))
+```
 
-- **Plan for multi-step ceremonies**: components arrive as separate shares.
-- **Never log private key material**—even “temporary” logs become permanent mistakes.
-- **Validate return codes** before assuming a key exists in the HSM’s registry.
+## NC: perform diagnostics
 
-When you script these flows against ISO8583Studio, focus on **correct message formatting** and **idempotent retries** where the vendor allows.
+`NC` takes no data. The HSM answers with the check value of its LMK and its firmware number. The Host Programmer's Manual gives this response for a unit loaded with the test LMK (shown here with header `0001`):
 
-## CA / CB: symmetric crypto under LMK protection
+```text
+0001ND002686047444912422 0007-E000
+```
 
-**CA** and **CB** commonly participate in **data encryption and decryption** workflows under keys that the HSM protects. Teams use them when moving from “I have a clear AES key in a file” (please do not) to “the HSM holds a key label and performs crypto with policy.”
+(The space is added here for reading; the response has none.)
 
-### Practical usage pattern
+| Field | Characters | Meaning |
+|---|---|---|
+| Header | `0001` | Echoed from the command |
+| Response code | `ND` | `NC` + 1 |
+| Error code | `00` | No error |
+| LMK check value | `2686047444912422` | Identifies the LMK loaded in the HSM |
+| Firmware number | `0007-E000` | Firmware installed |
 
-1. **Import** or **derive** a working key under the correct **LMK** variant.
-2. Invoke **CA/CB** with the precise **mode** and **padding** your scheme requires.
-3. Compare outputs against **known test vectors** from your vendor pack.
+Hosts send `NC` at start-up and as a keep-alive. The check value is the part to compare: if it differs from the one recorded at the key ceremony, the HSM holds a different LMK and every key your application has stored under the old one will fail with a parity error.
 
-Misaligned **IV handling** or **MAC inclusion** is a frequent source of “works in OpenSSL, fails on HSM.”
+## A0: generate a key
 
-## Reading responses: return codes are part of your API
+`A0` generates a random DES or TDES key and returns it encrypted under the LMK. This command asks for a double-length **ZPK** (zone PIN key):
 
-PayShield responses bundle:
+```text
+0001A00001U
+```
 
-- A **return code** (**RC**) telling you success or the failure class
-- **Output fields** carrying ciphertext, key check values, or verification results
+| Field | Characters | Meaning |
+|---|---|---|
+| Header | `0001` | |
+| Command code | `A0` | The second character is a zero |
+| Mode | `0` | Generate the key for use by this HSM only (`1` would also export it under a ZMK or TMK) |
+| Key type | `001` | ZPK, held under LMK pair 06-07 |
+| Key scheme (LMK) | `U` | Double-length TDES key, variant scheme |
 
-Build a **mapper** from RC to user-visible behavior in your app:
+The response has this shape; the key is random, so the 32 hex characters and the check value are different on every call:
 
-| RC class | Engineering action |
-|----------|---------------------|
-| Format | Fix message construction |
-| Key state | Re-import, rotate, or select correct label |
-| Policy | Adjust permissions or use correct key type |
+```text
+0001A100U<32 hex characters><6 hex characters>
+```
 
-## Command reference mindset
+| Field | Size | Meaning |
+|---|---|---|
+| Header, response code, error code | `0001`, `A1`, `00` | |
+| Key under the LMK | `U` + 32 hex | The new ZPK, encrypted under LMK pair 06-07 |
+| Key check value | 6 hex | First three bytes of the clear key encrypting eight zero bytes |
 
-Vendor PDFs are authoritative; your job is to create an **internal cheat sheet**:
+The clear key never appears. The host stores the `U…` value and hands it back to the HSM whenever the key is needed, which is exactly what the next command does.
 
-- **Command name → purpose → required fields → typical RCs**
-- **Worked examples** with redacted values
-- **Version notes** if firmware changes field lengths
+The key type code decides which LMK pair protects the key and therefore which commands will accept it. `001` is a ZPK (LMK 06-07) and `002` a TPK (LMK 14-15 in the classic configuration). A key generated as one type and presented as another decrypts to the wrong value and is rejected with error `10` or `11`.
 
-ISO8583Studio accelerates the **try/inspect/adjust** loop so your cheat sheet matches reality faster.
+## CA: translate a PIN block from TPK to ZPK
 
-## Combining with payment tooling
+A terminal encrypts the PIN block under its **TPK**. The acquirer cannot forward it like that, because the next hop shares a **ZPK** with the acquirer and knows nothing about the terminal's key. `CA` asks the HSM to decrypt under one key and re-encrypt under the other, inside the HSM, so the clear PIN never exists on the host.
 
-HSM commands rarely stand alone. You will pair them with:
+The example uses these test values:
 
-- **TR-31** key blocks from partners
-- **PIN block** formats at the edge
-- **MAC algorithms** aligned to network specifications
+| Item | Value |
+|---|---|
+| PIN, PAN | `1234`, `4111111111111111` |
+| Clear PIN block, ISO format 0 | `041225EEEEEEEEEE` |
+| TPK (clear) | `C1D0F8FB4958670DBA40AB1F3752EF0D`, KCV `2DAF03` |
+| ZPK (clear) | `0123456789ABCDEFFEDCBA9876543210`, KCV `08D7B4` |
+| TPK under test LMK pair 14-15 | `U2D099571BF46593E3BAA203C67757FBB` |
+| ZPK under test LMK pair 06-07 | `U063A0E7C0F2124E56192A4510F395ED7` |
+| PIN block under the TPK | `542157AB0FFFA058` |
 
-ISO8583Studio bundles **TR-31**, **key block** tools, **CVV/PIN/DUKPT/MAC/HMAC/CMAC** utilities, plus **Host** and **EMV** simulators—so you can **trace** an issue across layers.
+The command, 106 characters (length prefix `00 6A`):
 
-## Safety checklist
+```text
+0001CAU2D099571BF46593E3BAA203C67757FBBU063A0E7C0F2124E56192A4510F395ED712542157AB0FFFA0580101111111111111
+```
 
-- Use **test LMKs** and **synthetic** PAN/PIN data.
-- **Segregate** environments; never copy production key components to dev machines.
-- **Rotate** credentials and simulator configs on the same rhythm as any lab system.
+| # | Field | Characters | Meaning |
+|---|---|---|---|
+| 1 | Header | `0001` | |
+| 2 | Command code | `CA` | |
+| 3 | Source TPK | `U2D099571BF46593E3BAA203C67757FBB` | The key the PIN block arrived under, itself encrypted under LMK pair 14-15 |
+| 4 | Destination ZPK | `U063A0E7C0F2124E56192A4510F395ED7` | The key to translate to, encrypted under LMK pair 06-07 |
+| 5 | Maximum PIN length | `12` | |
+| 6 | Source PIN block | `542157AB0FFFA058` | As received from the terminal |
+| 7 | Source format | `01` | payShield code `01` is ISO 9564-1 format 0 |
+| 8 | Destination format | `01` | Same format out |
+| 9 | Account number | `111111111111` | The 12 rightmost PAN digits, excluding the check digit |
 
-## Debugging checklist when a command fails unexpectedly
+The response, 28 characters:
 
-When a command returns a non-success RC, walk this list before guessing:
+```text
+0001CB00042A3D408A1977DDE901
+```
 
-1. **Header/length**: Did you include the expected message header and correct overall length?
-2. **Key label**: Is the key present, not expired, and permitted for this operation?
-3. **LMK/session context**: Are you in the correct partition for your lab?
-4. **Field encoding**: Are numeric fields **packed** vs **ASCII** exactly as required?
-5. **Endianness and padding**: Retail crypto loves to punish small mistakes.
+| Field | Characters | Meaning |
+|---|---|---|
+| Header | `0001` | |
+| Response code | `CB` | |
+| Error code | `00` | No error |
+| PIN length | `04` | The HSM found a 4-digit PIN in the block |
+| Destination PIN block | `2A3D408A1977DDE9` | The same PIN block, now under the ZPK |
+| Destination format | `01` | |
 
-Capture **two** failing examples and **one** known-good example side-by-side—diffing hex visually is tedious but effective when automated parsers disagree.
+The result can be checked outside the HSM because the test keys are known: `2A3D408A1977DDE9` decrypted with the clear ZPK gives `041225EEEEEEEEEE` again. With real keys only the HSM can do that. The [PIN block calculator](/tools/app/pin-block-calculator) builds and decrypts the block, and the [Thales key calculator](/tools/app/thales-keys) reproduces the two `U…` values from the clear keys and the test LMK.
+
+Two details of this command cause most of the failed translations:
+
+- **The format code is not the ISO format number.** payShield `01` is ISO format 0. ISO format 1 is payShield `05`, and ISO format 3 is payShield `47`.
+- **The account number is twelve digits, not the PAN.** Sending the leftmost twelve, or including the check digit, makes the HSM remove the wrong PAN from the block. The digits it recovers are then not a valid PIN and the command returns error `20`.
+
+On a unit configured for PCI HSM compliance a TPK is held under LMK pair 36-37 variant 7 rather than 14-15, so the `U…` value for the same clear TPK is different. The command layout does not change.
+
+## Reading the error code
+
+The two characters after the response code are part of the interface. The ones these three commands return most often:
+
+| Error | Meaning | Usual cause |
+|---|---|---|
+| `00` | No error | |
+| `10` | Source key parity error | The TPK was encrypted under a different LMK, or is not a TPK |
+| `11` | Destination key parity error | The same, for the ZPK |
+| `15` | Invalid input data | A field is short, long or contains a non-hex character; the fields after it are misaligned |
+| `20` | PIN block does not contain valid values | Wrong key, wrong account number or wrong source format |
+| `23` | Invalid PIN block format code | A format the HSM does not support or has disabled |
+| `24` | PIN is fewer than 4 or more than 12 digits long | Usually the same causes as `20` |
+| `68` | Command has been disabled | Switched off in the HSM's security settings |
+
+`10` and `11` point at keys and `15` at message construction, so they are fixed in different places: the first two in the key store, the last in the code that builds the command. The [complete list of payShield host commands](/blogs/thales-payshield-host-commands-complete-list) has every command the simulator answers and the full error table.
+
+## When a command fails
+
+1. Check the length prefix and the header length first. A header one character longer than the HSM is configured for shifts the command code, and the HSM answers with an error for a command you did not send.
+2. Send `NC` and compare the LMK check value. If it is not the one you expect, stop: no stored key will work.
+3. Count the characters of each field against the table for the command. Error `15` almost always means one field is the wrong width.
+4. Recompute the key check value of each key from its clear test value and compare it with the one recorded when the key was created.
+5. Only then look at the PIN block, the format codes and the account number.
 
 ## Conclusion
 
-**PayShield 10K commands** look intimidating on paper but organize cleanly into **key**, **PIN**, and **crypto** families. ISO8583Studio’s **HSM Simulator** gives payment developers a **credible practice surface** with **41 documented commands** aligned to that world.
-
-**Download ISO8583Studio** for free at [https://iso8583.studio](https://iso8583.studio) and turn PDF diagrams into **working integrations**—on every OS you use daily.
+A payShield host command is a length, a header, a two-character code and fields in a fixed order; the response is the code plus one, a two-character error code and the result. `NC` proves the link and the LMK, `A0` creates keys that only the HSM can read, and `CA` moves a PIN block from one key to another without exposing the PIN. The [HSM Simulator](/simulator/hsm) answers all three over TCP with the test LMK, so each table above can be reproduced before any hardware is involved.
