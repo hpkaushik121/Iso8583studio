@@ -120,7 +120,8 @@ export class DocsVersionsPage {
   protected readonly badge: LfBadge = { tone: 'teal', label: `Current: v${RELEASE.version}` };
 
   protected readonly history: Release[] = [
-    { v: 'v1.0.17', date: 'Dec 14, 2026', note: 'Faster log rendering in the simulator log tab; fixes BINARY fields reading back at half their length.', latest: true },
+    { v: 'v1.0.18', date: 'Dec 17, 2026', note: 'AES DUKPT key derivation now follows ANSI X9.24-3 and matches its test vectors; earlier versions derived different keys.', latest: true },
+    { v: 'v1.0.17', date: 'Dec 14, 2026', note: 'Faster log rendering in the simulator log tab; fixes BINARY fields reading back at half their length.' },
     { v: 'v1.0.16', date: 'Dec 14, 2026', note: 'Host Simulator transaction history.' },
     { v: 'v1.0.15', date: 'Dec 14, 2026', note: 'BINARY field validation fix.' },
     { v: 'v1.0.14', date: 'Jun 12, 2026', note: 'HSM simulator fixes: payShield M4 and GW host-command handling.' },
