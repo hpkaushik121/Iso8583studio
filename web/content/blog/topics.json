@@ -8,5 +8,5 @@
   { "id": "key-management", "name": "Key Management", "icon": "vault", "summary": "Thales and Futurex key calculators, TR-31 key blocks, key shares and DEA key hierarchies." },
   { "id": "pin-security", "name": "PIN Security", "icon": "password", "summary": "ISO 9564 PIN block formats, PIN block calculators, IBM 3624 offsets, Visa PVV and DUKPT derivation." },
   { "id": "payment-security", "name": "Payment Security", "icon": "shield-check", "summary": "MAC algorithms, HMAC versus CMAC, CVV and CVC generation, and Mastercard CVC3 for contactless." },
-  { "id": "use-cases", "name": "Use Cases", "icon": "briefcase", "summary": "Integration testing workflows, the developer toolkit, PCI DSS support and transaction troubleshooting." }
+  { "id": "use-cases", "name": "Use Cases", "icon": "briefcase", "summary": "Integration testing workflows, PCI DSS test-data rules and transaction troubleshooting." }
 ]

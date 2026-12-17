@@ -6,113 +6,130 @@ tags: [unsolicited, reversal, network-management, ISO8583]
 tools: [/simulator/host]
 category: "Host Simulator"
 author: "Sourabh Kaushik"
-read_time: "3 min read"
+read_time: "8 min read"
 ---
 
-Many integration bugs appear only when the **host speaks first**—or when a **reversal** must land hours later on a **persistent session**. If your simulator only answers polite request/response pairs, you never exercise timers, idempotency, or duplicate detection under pressure. **ISO8583Studio** is a free, cross-platform **Kotlin/Compose** desktop tool (**Windows, macOS, Linux**) whose **Host Simulator** supports realistic **unsolicited** behavior alongside TCP, REST, and RS232.
+Purchases and their approvals are the easy part of a payment link. The bugs live in the other messages: the echo test a terminal sends before it will transact, the reversal it must send when a response never arrives, and the advice messages that move between hosts without a matching request in your buffer. This post shows how to exercise each of these with ISO8583Studio's [Host Simulator](/simulator/host), with the exact bytes, and is clear about what the simulator does and does not do.
 
-This post covers **unsolicited message handling**, **reversal simulation**, and **network management messages**—what to model, what to log, and how to test safely.
+## The message classes involved
 
-## Why unsolicited traffic matters
+| MTI | Name | Typical sender | Expected answer |
+|---|---|---|---|
+| 0800 / 0810 | Network management request / response | Terminal or host | 0810 with field 39 |
+| 0400 / 0410 | Reversal request / response | Terminal or acquirer | 0410 |
+| 0420 / 0430 | Reversal advice / response | Acquirer, switch | 0430, and the advice is repeated until acknowledged |
+| 0120 / 0130 | Authorization advice / response | Acquirer, switch (stand-in) | 0130 |
+| 0220 / 0230 | Financial advice / response | Acquirer, switch | 0230 |
 
-Payment networks are not pure RPC:
+Field 70 identifies the network management function: `001` sign-on, `002` sign-off, `301` echo test, and key-change codes (often `101` or `161`, network-specific).
 
-- **Advice messages** may arrive without a perfect prior request in your buffer.
-- **Administrative** notifications inform you of key changes or stand-in status.
-- **Reversals** and **chargebacks** have lifecycles that do not align with a single user tap.
+"Unsolicited" in practice means a message your system did not ask for: an advice, a stand-in notification or a key change pushed by the other side. From the receiver's point of view it is just a request that arrives without a preceding request of its own.
 
-If your client assumes “I always send first,” you will mishandle **server-initiated** frames or asynchronous results.
+## What the Host Simulator does with these messages
 
-## Unsolicited messages: define “unexpected but valid”
+- **In Server mode it answers them.** Add a transaction rule per MTI. The response MTI is always the request MTI plus 10, so a 0400 rule answers with 0410 and a 0420 rule with 0430.
+- **In Server mode it creates the conditions that cause them.** Holding, dropping or delaying responses makes your terminal time out and send a reversal.
+- **In Client mode it sends them.** The **Send Message** tab composes any MTI, so you can send 0800, 0420 or 0220 to the host or switch you are testing, which is exactly what an "unsolicited" message looks like from that host's side.
 
-Start with categories:
+What it does not do: push a message to a client that is connected to it in Server mode without that client asking first. To test a client's handling of host-initiated traffic, run the simulator in Client mode against the client's listening port, or in Proxy mode between two systems.
 
-| Category | Typical intent | Client responsibility |
-|----------|----------------|------------------------|
-| **Network management** | Sign-on, echo, key exchange requests | Respond with correct MTI and compliance fields |
-| **Reversal advice** | Undo a prior financial | Match STAN/RRN, avoid double posting |
-| **Administrative** | Parameter updates | Acknowledge or escalate per spec |
+Also note that the tab called **Unsolicited Message** is a message analyser: paste raw hex and it decodes the MTI, TPDU, bitmap and fields against the template. It is useful for checking the messages below, but it does not send anything.
 
-Your simulator should let you **inject** these frames on a live connection to test **parsers** and **state machines**—not only happy-path purchases.
+## Worked example 1: echo test with a secondary bitmap
 
-## Reversal simulation: pair keys and duplicates
+A terminal sends an echo test at start-up (default template: BCD-style length header, TPDU, packed BCD numerics):
 
-Reversals fail in production for boring reasons:
+```text
+00 38 60 00 01 00 00 08 00 80 20 01 00 00 80 00 00 04 00 00 00 00 00 00 00
+00 02 00 00 01 54 45 52 4D 30 30 30 31 03 01
+```
 
-- **Original data elements** missing or wrong
-- **Mismatch** between capture currency and authorization currency
-- **Timeout** ambiguity—was the financial approved or not?
+- `08 00`: MTI 0800.
+- Primary bitmap `80 20 01 00 00 80 00 00`: bit 1 (secondary bitmap present), 11, 24 and 41.
+- Secondary bitmap `04 00 00 00 00 00 00 00`: byte 1 of the secondary map covers fields 65 to 72; `04` is its sixth bit, so **field 70**.
+- Fields: 11 = `00 02 00` (STAN 000200), 24 = `00 01` (NII 001), 41 = `TERM0001`, 70 = `03 01` (`301`, echo test).
 
-### A practical reversal test plan
+Rule: **MTI** `0800`, **Processing Code** `*` (an echo has no field 3), fields 11, 24, 41 and 70 = `[SV]`, 39 = `00`. The simulator answers:
 
-1. **Authorize** a transaction successfully in the simulator.
-2. **Inject** a disconnect or delayed response to force **timeout behavior** in the client.
-3. Assert the client sends a **reversal** with correct linkage fields.
-4. Repeat with **duplicate reversal** to verify idempotency.
+```text
+00 40 60 00 00 00 00 08 10 80 20 01 00 02 80 00 00 04 00 00 00 00 00 00 00
+00 02 00 00 01 30 30 54 45 52 4D 30 30 30 31 03 01
+```
 
-Document the **linkage** fields your scheme requires (examples often include STAN, date/time, retrieval reference, and original amounts—exact details vary by message version and agreement).
+Bit 39 is now set (byte 5 of the primary bitmap is `02`), and field 39 is `30 30`, "00". Without this rule there is no answer at all, and many terminals refuse to transact until their echo or sign-on succeeds.
 
-## Network management messages: keep the session alive
+## Worked example 2: forcing and answering a reversal
 
-Networks use **sign-on/sign-off**, **echo**, and **key change** sequences. Testing these prevents Monday-morning surprises when keys roll or VPNs flap.
+The flow to test:
 
-### Echo testing pattern
+1. The terminal sends a 0200 purchase (STAN `000123`).
+2. The host does not answer within the terminal's timeout.
+3. The terminal sends a 0400 reversal for that purchase, and keeps resending it until it gets a 0410.
 
-- Schedule periodic **echo** traffic.
-- Validate **round-trip latency** thresholds.
-- Fail gracefully when echoes fail—trigger **reconnect** with backoff.
+**Step 2 in the simulator.** On the **ISO8583 Transaction** tab, enable **Hold** and set the hold time above the terminal's response timeout, for example 60 seconds against a 30-second timeout. The simulator holds each response until the timer expires or you press **Send**. For an automated run, use the **SIM** settings instead: **Drop response (no reply at all)** at 100%, or **Answer very late** with a late-answer delay above the timeout. Tick **Close the connection when dropping** if you also want to test the terminal's reconnect.
 
-Simulators should allow you to **require** a successful network management handshake before financial traffic—mirroring strict hosts.
+**Step 3, the reversal.** A typical 0400:
 
-## Transport nuances: TCP vs REST
+```text
+00 82 60 00 01 00 00 04 00 B0 20 01 80 00 C0 00 00 00 00 00 40 00 00 00 00
+00 00 00 00 00 00 00 25 00 00 01 24 00 01 00 54 45 52 4D 30 30 30 31 4D 45
+52 43 48 41 4E 54 30 30 30 30 30 30 31 02 00 00 01 23 12 17 10 30 15 00 00
+00 00 00 00 00 00 00 00 00
+```
 
-- **TCP** sessions may multiplex many messages; unsolicited frames arrive on the same socket.
-- **REST** often models events as **callbacks** or **polling**—unsolicited semantics become **webhooks** or **server-sent** patterns.
+- Primary bitmap `B0 20 01 80 00 C0 00 00`: bit 1, 3, 4, 11, 24, 25, 41, 42. Secondary bitmap `00 00 00 40 00 00 00 00`: byte 4 covers fields 89 to 96, and `40` is its second bit, **field 90**.
+- Field 11 = `000124`, the reversal's own STAN.
+- Field 90 (original data elements, n 42, 21 bytes packed): `0200` original MTI, `000123` original STAN, `1217103015` original transmission date and time, then two 11-digit institution IDs (zeros here).
 
-ISO8583Studio’s Host Simulator spans **TCP and REST** so you can compare **stateful stream** behavior vs **stateless HTTP** when designing your tests.
+Rule: **MTI** `0400`, **Processing Code** `*`, fields 3, 4, 11, 24, 41, 42 = `[SV]`, 39 = `00`. The answer is a 0410:
 
-## Safety and data handling
+```text
+00 54 60 00 00 00 00 04 10 30 20 01 00 02 C0 00 00 00 00 00 00 00 00 00 25
+00 00 01 24 00 01 30 30 54 45 52 4D 30 30 30 31 4D 45 52 43 48 41 4E 54 30
+30 30 30 30 30 31
+```
 
-Simulating reversals and advice still involves **sensitive** data.
+Turn **Hold** off before the reversal arrives, or the 0410 will be held too and the terminal will keep repeating the reversal. That is itself a useful test: check that the terminal resends with the same field 90 each time, and that it stops after the first 0410.
 
-- Use **test PANs** and tokens only.
-- **Redact** logs shared in tickets.
-- Align with your organization’s **PCI** scope minimization practices—even for internal simulators.
+Many POS protocols skip field 90 and send the reversal with the original STAN and fields instead. The rule is the same; only the request layout differs. Follow your terminal specification.
 
-## Observability: what to capture
+## Worked example 3: sending advices to a host
 
-For unsolicited flows, logs must show:
+To test a host's handling of a 0420 reversal advice, run a second configuration in **Client** mode pointed at that host. In **Send Message**, set MTI `0420`, fill fields 3, 4, 11, 41, 42 and 90 as above, and send. Then check:
 
-- **Ingress order** and timestamps
-- **Correlation identifiers** across paired messages
-- **Parser decisions** (accepted, rejected, queued)
+- the host answers 0430 with the same STAN;
+- sending the same 0420 again (a repeat, as networks do when no 0430 arrives) does not reverse twice;
+- a 0420 for a transaction the host never saw is acknowledged, not rejected, if your network rules require that.
 
-When something breaks, time-ordered traces beat screenshots.
+Saved messages can be exported as JSON, so the same advice set can be replayed after each host build.
 
-## Broader toolkit context
+## Common mistakes
 
-ISO8583Studio includes **77 tools**: **Host Simulator** (Server/Client/Proxy), **HSM Simulator** (PayShield 10K–compatible, **41 documented commands**), **APDU Simulator**, **EMV** tools (tag parser, cryptogram validation, SDA/DDA, ATR, dictionary), **cryptography**, **key management** (Thales, Futurex, Atalla, SafeNet calculators, TR-31, key blocks), and payment utilities (CVV, PIN block, DUKPT, MAC/HMAC/CMAC).
+- **No 0800 rule.** The terminal's echo or sign-on goes unanswered and every later step fails.
+- **Rule on processing code for a message that has none.** 0800 and many 04xx messages have no field 3. Use `*`.
+- **Leaving Hold on.** The reversal response is held as well, and the terminal retries forever.
+- **Reversal with a new amount or terminal.** Fields 4, 41 and 42 must match the original; field 90 (or the original STAN) must point at it.
+- **Treating a repeated advice as new.** 0421 and repeated 0420 messages must be idempotent.
+- **Expecting Server mode to push messages.** Use Client or Proxy mode for host-initiated traffic.
 
-## Sequencing diagrams help more than paragraphs
+## FAQ
 
-For unsolicited flows, draw **sequence diagrams** with **time** on the X axis—not only request/response pairs. Mark:
+### Can the Host Simulator send a message to a terminal that is connected to it?
 
-- **T0**: financial request leaves client
-- **T1**: host receives and acknowledges at transport layer
-- **T2**: financial response is delayed or lost
-- **T3**: client triggers reversal timer
-- **T4**: unsolicited advice arrives anyway
+Not on its own initiative. In Server mode it only answers requests. To send host-initiated messages, run it in Client mode against a system that listens, or in Proxy mode between two systems.
 
-When five teams interpret timers differently, diagrams expose mismatches faster than another hour-long meeting.
+### How do I make the simulator never answer one specific message?
 
-Also define **duplicate suppression** rules: if unsolicited advice repeats, does your client **idempotently** ignore the second copy, or does it treat it as a new event? Write the answer down before coding.
+Leave it without a matching rule: an unmatched request gets no response, and the log records "INPUT DATA IS NULL OR EMPTY". For a share of all requests, use the drop setting under SIM.
 
-## Metrics that prove you tested the hard parts
+### What is the difference between 0400 and 0420?
 
-Track **unsolicited** coverage explicitly: count how many distinct **advice** types you exercised this sprint, how many **reversal** retries you simulated, and how many **network management** sequences completed successfully. If those numbers stay at zero while financials soar, you are measuring **happy-path theater**.
+0400 is a reversal request that expects a reply before the sender considers it done. 0420 is an advice: it tells the receiver something already happened (often stand-in or timeout processing) and is repeated until a 0430 arrives. Which one a terminal or acquirer uses is set by the network specification.
 
-Add **soak tests**: leave sessions open for hours with periodic **heartbeats** and occasional **injected** unsolicited frames. Memory leaks and timer bugs love long runs.
+### What does field 90 contain?
 
-## Conclusion
+Original data elements, n 42: original MTI (4), original STAN (6), original transmission date and time (10), acquiring institution ID (11) and forwarding institution ID (11). It lets the receiver find the transaction being reversed.
 
-**Unsolicited messages**, **reversals**, and **network management** separate toy demos from **production-grade** payment testing. Model them explicitly, inject them on purpose, and log ruthlessly. **Download ISO8583Studio** for free at [https://iso8583.studio](https://iso8583.studio) and rehearse the messy conversations real hosts have every day.
+### Can I see both legs of a reversal flow in one place?
+
+Yes. The **Logs** tab records every request and response with parsed fields and raw hex in time order, so the 0200, the missing 0210 and the 0400/0410 pair appear together.

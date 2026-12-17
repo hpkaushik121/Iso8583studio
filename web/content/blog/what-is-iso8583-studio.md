@@ -1,70 +1,154 @@
 ---
-title: "What Is ISO8583Studio? A Free Desktop Toolkit for Payment Developers"
-description: "Discover ISO8583Studio: a free cross-platform app with 77 tools for ISO 8583, EMV, HSM, and payment crypto testing—built for developers."
+title: "What Is ISO8583Studio? Payment Simulators and 77 Tools on Windows, macOS and Linux"
+description: "ISO8583Studio is a free, open-source desktop app for payment developers: an ISO 8583 host, a payShield 10K HSM simulator, POS and APDU simulators and 77 EMV, PIN, key and MAC tools, 63 of them also in the browser."
 date: "2025-01-15"
-tags: [ISO8583Studio, payment testing, desktop tools, EMV, HSM]
-tools: [/tools/app]
+updated: "2026-12-17"
+tags: [ISO8583Studio, payment testing, desktop tools, EMV, HSM, cross-platform]
+tools: [/tools/app, /simulator/host, /simulator/hsm]
 category: "Getting Started"
 author: "Sourabh Kaushik"
-read_time: "3 min read"
+read_time: "9 min read"
 ---
 
-If you build or integrate card payment systems, you have probably spent hours juggling hex dumps, spec PDFs, spreadsheets, and half a dozen one-off scripts just to answer a simple question: *Does this message parse correctly?* *Does this cryptogram verify?* *What did the host actually return?* **ISO8583Studio** exists to put those workflows in one place—a **free, cross-platform desktop application** (Windows, macOS, and Linux) purpose-built for **payment transaction processing** and the messy reality of **ISO 8583**, **EMV**, **HSM behavior**, and **cryptographic utilities** that surround it.
+**ISO8583Studio** is a free, open-source (AGPL v3) desktop application for people who build and test card payment systems. It combines two things that usually live in separate places: **simulators** that stand in for the other side of a connection (an ISO 8583 host, a Thales payShield 10K HSM, a POS terminal, a smart card), and **77 calculators and decoders** for the EMV, PIN, key, MAC and encoding work that surrounds every authorization. It runs on Windows, macOS and Linux, and 63 of the 77 tools also run in the browser at [/tools/app](/tools/app) with nothing to install.
 
-## Why a dedicated payment testing tool?
+This page is the overview: what ships, what is still in development, how the desktop app and the browser tools relate, and what the app is not.
 
-Payment stacks are uniquely fragmented. You rarely work in a single language or a single vendor ecosystem. One day you are decoding **Field 55** for chip data; the next you are validating a **PIN block** format or reproducing a **MAC** exactly as an acquirer expects. Generic hex editors and online “paste your hex” tools are risky (data sensitivity) and shallow (they do not understand **bitmaps**, **DE55**, or **TR-31** key blocks).
+## The short version
 
-ISO8583Studio is designed as a **local-first** workspace: your test artifacts stay on your machine, and you get **specialized calculators and simulators** instead of reinventing the same parsers in every project.
+| | |
+|---|---|
+| What it is | A desktop workbench for ISO 8583, EMV, HSM and payment-crypto testing |
+| Price and licence | Free, open source under AGPL v3, source on [GitHub](https://github.com/hpkaushik121/Iso8583studio) |
+| Platforms | Windows 10+, macOS (Intel and Apple silicon), Linux |
+| Current release | 1.0.18 (December 2026) |
+| Simulators | 9 in the catalogue: 5 you can use today, 4 in development |
+| Tools | 77 in the desktop app, 63 of which also run in the browser |
+| Built with | Kotlin and Compose Multiplatform |
 
-## What ISO8583Studio actually includes
+## Who it is for
 
-At its core, the product bundles **77 tools** across several domains that mirror how payment engineers actually work.
+ISO8583Studio is built for the people who end up staring at hex when a transaction fails:
 
-### Host and device simulation
+- **Acquirer, processor and switch engineers** who need a host to point a terminal at, or a client to fire messages at a host they are building.
+- **POS and terminal developers** working through EMV data, PIN entry and the authorization fields a host expects.
+- **HSM and key-management engineers** checking key check values, key blocks and PIN translation before anything touches production hardware.
+- **QA and integration testers** who need the same input to give the same answer on every machine, with the intermediate values visible.
 
-- **Host Simulator** helps you exercise **ISO 8583** flows without waiting on a full test environment.
-- **APDU Simulator** supports **smart card**-style interaction when you need to reason about command/response pairs alongside messaging.
-- **HSM Simulator (PayShield 10K)** targets scenarios where **Thales payShield**-style host commands and responses need to be modeled or understood during integration—not only when hardware is plugged in.
+If your work involves **ISO 8583 messages**, **EMV chip data** or **payment cryptography**, it is meant for you.
 
-### EMV and chip data
+## The simulators
 
-Chip acceptance is where “ISO 8583 only” tools fall apart. ISO8583Studio includes **EMV-focused utilities** such as **tag parsing**, **cryptogram validation**, **SDA/DDA** concepts in practice, and an **ATR parser**—so you can move between **TLV**, **EMV tags**, and **authorization fields** without losing context.
+The [simulators](/simulator) replace the counterpart you would otherwise wait for: a test host slot, a lab HSM, a terminal on a desk. Five are usable now; four are listed in the catalogue but still being built.
 
-### Cryptography and key management
+| Simulator | State | What it does |
+|---|---|---|
+| [Host Simulator](/simulator/host) | Available | ISO 8583 host in Server, Client or Proxy mode over TCP/IP, REST or serial, with transaction rules and a live request/response view |
+| [HSM Simulator](/simulator/hsm) | Available | Emulates a Thales payShield 10K: 44 host commands over TCP, with the standard Thales test LMK set |
+| [HSM Command Console](/simulator/hsm-command-console) | Beta | A host-command client for sending payShield commands and reading decoded responses |
+| [POS Simulator](/simulator/pos) | Beta | Terminal side of a transaction, including EMV and contactless flows |
+| [APDU Simulator](/simulator/apdu) | Beta | Card session and TLV: command/response pairs between terminal and card |
+| Switch, Issuer, ATM, ECR | In development | Listed on the site; not ready for use yet |
 
-Real payment work touches **AES**, **DES/3DES**, **RSA**, **ECDSA**, and **hash** algorithms—often under strict formatting rules. The toolkit also surfaces **key management** patterns seen in the field: **Thales**, **Futurex**, **Atalla**, and **SafeNet**-style **calculators**, **TR-31**, and **key block** handling, so you can validate that keys and blocks match what your HSM or key ceremony produced.
+### Host Simulator
 
-### Payment utilities and data conversion
+The Host Simulator is the most used part of the app. In **Server** mode it binds to a port and answers whatever connects to it; in **Client** mode it connects out and sends messages you build; in **Proxy** mode it sits between two systems and shows you every message passing through. Responses come from **transaction rules**: each rule matches an MTI and a processing code (field 3, with `*` as a wildcard), and the first match wins. Response fields can be literal values or placeholders: `[SV]` echoes the request value (for the STAN, RRN or amount), `[TIME]` fills a timestamp at the field's length, and `[RAND]` generates digits for an authorization code. The ISO 8583 template that defines every bit can be imported as YAML, so the simulator parses exactly the dialect your partner uses.
 
-Operational testing needs fast answers for **CVV** checks, **PIN block** construction, **DUKPT** key derivation, and **MAC/HMAC/CMAC** verification. ISO8583Studio rounds this out with **data converters** for the kinds of encoding and representation swaps you hit daily (hex, BCD, padding schemes, and field-specific formatting).
+There is a worked example of a full 0200/0210 test in [ISO8583Studio vs manual testing](/blogs/iso8583-studio-vs-manual-testing).
 
-## Who ISO8583Studio is for
+### HSM Simulator
 
-The audience is intentionally broad within payments:
+The HSM Simulator answers Thales payShield 10K host commands over TCP: key generation and import (`A0`, `A6`), PIN translation (`CA`, `CI`, `G0`), PIN verification (`DA`, `DC`), MAC and data encryption, and more. All 44 implemented commands are listed in [the payShield command reference](/blogs/thales-payshield-host-commands-complete-list). Because it ships with the standard Thales **test** LMK set, examples from the Thales documentation reproduce, and nothing it holds is a real secret. It is for development and integration, not a replacement for a certified HSM in production.
 
-- **Acquirer and processor engineers** integrating hosts, validating message variants, and debugging declines.
-- **POS and terminal software developers** working through **EMV** behavior and cryptogram mismatches.
-- **HSM and key management specialists** verifying key material and command framing.
-- **QA and test automation engineers** who need repeatable checks and transparent intermediate values.
+## The 77 tools
 
-If your job involves **ISO 8583 messages**, **chip data**, or **cryptographic correctness**, you are the intended user.
+The tools are grouped the way payment engineers work. Counts below are for the whole desktop catalogue; the browser column shows how many of each group also run at [/tools/app](/tools/app).
 
-## Technology and trust: Kotlin and Compose Multiplatform
+| Group | What is in it | Browser |
+|---|---|---|
+| [EMV & Card Tools](/tools/emv-tools) | Cryptogram validation (EMV 4.1, 4.2, Mastercard, VSDC), SDA and DDA verification, CAP tokens, ATR parser, EMV data parser and tag dictionary, TVR/TSI/AIP/CVM/TTQ decoders; desktop adds issuer-script secure messaging, HCE keys, M/Chip data storage keys and ICC dynamic number | 18 of 23 |
+| [Cryptographic Tools](/tools/cipher-tools) | AES, DES/3DES, RSA, ECDSA, hashes, Thales RSA, format-preserving encryption | 7 of 7 |
+| [Key Management](/tools/key-tools) | DEA keys, key shares, Thales keys and key blocks, TR-31, certificates, RSA DER, ASN.1; desktop adds Futurex, Atalla and SafeNet key calculators | 8 of 11 |
+| [PIN Block & Payment Utilities](/tools/pin-tools) | PIN blocks (TDES and AES), IBM 3624 offset, Visa PVV, bitmap calculator, POS data decoders; desktop adds the ISO 8583 message parser, PIN block translation, DUKPT PIN, AS2805 and ZKA calculators | 9 of 14 |
+| [Card Validation](/tools/card-validation) | CVV, Mastercard CVC3, test card generator, CAVV/AAV decoder; desktop adds Amex CSC | 4 of 5 |
+| [DUKPT Tools](/tools/dukpt-tools) | DUKPT with TDES and AES (ANSI X9.24-3) | 2 of 2 |
+| [MAC Tools](/tools/mac-tools) | ISO/IEC 9797-1, ANSI X9.9/X9.19, AS2805.4.1, TDES-CBC, HMAC, CMAC, retail MAC | 7 of 7 |
+| [Data Converters](/tools/utility-tools) | Base64, Base94, BCD, character encodings, check digits, Track 2, Julian dates, bitwise operations | 8 of 8 |
 
-ISO8583Studio is built with **Kotlin** and **Compose Multiplatform**, which matters for two practical reasons: a **modern desktop UI** that can evolve quickly, and a codebase structure that supports sharing logic across platforms without forcing you into a web-only workflow. For teams that prohibit sending production-like secrets to SaaS tools, a **downloadable desktop app** is often the only acceptable option.
+Every tool shows its inputs, the intermediate values and the result, so you can compare step by step with your own implementation rather than only seeing "match" or "no match". Where a standard publishes test vectors, the tools reproduce them: the AES DUKPT derivation in release 1.0.18, for example, follows ANSI X9.24-3 and matches its published vectors.
 
-## How to get started
+## Desktop app or browser tools?
 
-You can learn more on the project website and download the latest release for your platform:
+The 63 browser tools are not a separate product. They are the desktop app's own Kotlin code compiled to WebAssembly, so a calculation gives the same answer in both. Nothing you type into a browser tool leaves the page.
 
-- Website: [https://iso8583.studio](https://iso8583.studio)
-- Download: [iso8583.studio/download](https://iso8583.studio/download)
+Use the **browser** for a one-off check: decode a TVR, build a PIN block, verify a CVV against a test vector, compute a bitmap. Use the **desktop app** when you need:
 
-## What ISO8583Studio is not (and why that matters)
+- any **simulator** (they open network ports, which a web page cannot);
+- the **14 desktop-only tools**, including the ISO 8583 message parser, PIN block translation between a terminal key and a zone key, DUKPT PIN, the Futurex, Atalla and SafeNet key calculators, AS2805, ZKA and Amex CSC;
+- saved configurations, templates and logs that persist between sessions.
 
-ISO8583Studio is a **developer workbench**, not a certified payment switch, not a production HSM, and not a substitute for your acquirer’s formal certification suite. That boundary is a feature: it keeps the tool focused on **fast, local, explainable** answers—parse this message, verify this MAC, unwrap this key block—while your compliance and certification processes remain where they belong. Teams that treat the app as an accelerator—not a compliance shortcut—get the best results: shorter debug cycles, cleaner evidence, and fewer “mystery bytes” in Slack threads.
+## Runs the same on Windows, macOS and Linux
 
-## Conclusion
+Payment teams rarely share one operating system. Backend engineers are on Linux, terminal and mobile developers on macOS, operations and partner banks on Windows. A tool that works on only one of them leads to duplicated scripts and screenshots that do not match.
 
-ISO8583Studio is not trying to replace your production switch or your certified HSM. It is trying to replace the **scattered, fragile toolchain** that slows you down during integration—by giving you **one place** to simulate, parse, calculate, and convert the artifacts payment developers live in every day. **Download ISO8583Studio** for Windows, macOS, or Linux, open a message or a key block, and bring your next debugging session back under control.
+ISO8583Studio is one Kotlin and Compose Multiplatform codebase, so the parser, the crypto and the simulators are the same code on every platform. A PIN block or a MAC computed on a Windows laptop matches the one computed on a Linux build server, and a bug report can include the exact inputs for anyone to reproduce.
+
+At release 1.0.18 the downloads are:
+
+- **Windows:** an `.exe` installer that bundles its own Java runtime.
+- **macOS:** a `.dmg` for Intel and a separate one for Apple silicon, both with a bundled runtime.
+- **Linux:** a `.deb` for Debian and Ubuntu (amd64). Other distributions build from source with JDK 17 or newer and one Gradle task.
+
+The [download page](/download) always lists the current installers with their SHA-256 checksums, and the [installation guide](/blogs/getting-started-installation-guide) covers first launch on each platform.
+
+## What it is not
+
+Knowing the boundaries saves time:
+
+- **Not a certification tool.** It does not replace a card scheme's or acquirer's certification test suite, and passing a test here is not a scheme approval.
+- **Not a production HSM.** The HSM Simulator uses test LMKs and holds keys in ordinary memory. Production keys belong in a certified HSM.
+- **Not a payment switch.** The Host Simulator answers from rules you write. It does not route to issuers, hold balances or settle.
+- **Not a compliance shortcut.** It helps you test cryptography and message handling with test data; it does not make a system PCI DSS compliant. See [PCI DSS and payment testing](/blogs/pci-compliance-testing-tools) for where a simulator fits.
+
+## Getting started
+
+1. Download the installer for your platform from [/download](/download).
+2. Open **Host Simulator**, create a Server configuration on a free port and load or build an ISO 8583 template.
+3. Add one transaction rule (MTI `0200`, processing code `000000`, field 39 `00`) and press **Start**.
+4. Point your terminal or client at it, or open a second Host Simulator in Client mode and send a message from the **Send Message** tab.
+
+For a single calculation, skip the install and open [the browser tools](/tools/app).
+
+## FAQ
+
+### Is ISO8583Studio free?
+
+Yes. It is free to download and use, and the source is published on GitHub under the AGPL v3 licence.
+
+### How many tools does ISO8583Studio have?
+
+The desktop catalogue has 77 tools across EMV, cryptography, key management, PIN and payment utilities, card validation, DUKPT, MAC and data conversion. 63 of them also run in the browser. The simulators are counted separately: five are usable today and four are in development.
+
+### Does it work on Linux and Apple silicon Macs?
+
+Yes. Release 1.0.18 publishes a `.deb` for Debian and Ubuntu and a native Apple silicon `.dmg` alongside the Intel one. Other Linux distributions can build it from source with JDK 17 or newer.
+
+### Do I need Java installed?
+
+Not for the Windows and macOS installers, which bundle their own runtime. Building from source needs JDK 17 or newer.
+
+### Can I use it without installing anything?
+
+For the 63 browser tools, yes: open [/tools/app](/tools/app). The simulators and the 14 desktop-only tools need the desktop app.
+
+### Does the HSM Simulator replace a real payShield?
+
+For development and integration testing, it answers the 44 payShield 10K host commands it implements, using the Thales test LMKs. It is not a certified device and must never hold production keys.
+
+### Does my data leave my machine?
+
+The browser tools compute in the page and send nothing. The desktop simulators talk only to the addresses and ports you configure. Use test cards and test keys in any case; see the [PCI testing guide](/blogs/pci-compliance-testing-tools) for test-data rules.
+
+### Is ISO8583Studio the same as other tools called "ISO 8583 Studio"?
+
+No. This is the desktop app and site at iso8583.studio, published by AiCortex Solutions. Other products with similar names are unrelated.

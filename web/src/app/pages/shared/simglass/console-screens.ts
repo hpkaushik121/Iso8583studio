@@ -75,7 +75,7 @@ const TPS = [9.2, 9.8, 10.1, 9.6, 9.4, 10.2, 9.7, 9.9, 9.3, 9.6, 10.0, 9.5, 9.8,
           @let rsp = t >= 4 && t < 6;
           <ng-container [ngTemplateOutlet]="connBar" [ngTemplateOutletContext]="{ on: on, press: t === 0 || t === 7 }" />
           <div class="hg-grid hg-g12 hg-split hg-split--240">
-            <app-hg-cmdlist class="hg-w hg-list--flat" [items]="commands8" [sel]="on ? 'NO' : null" [dim]="!on" heading="Host Commands" sub="Thales payShield · 41 commands" [search]="true" [chips]="chips" />
+            <app-hg-cmdlist class="hg-w hg-list--flat" [items]="commands8" [sel]="on ? 'NO' : null" [dim]="!on" heading="Host Commands" sub="Thales payShield · 44 commands" [search]="true" [chips]="chips" />
             <div class="hg-grid hg-g10 hg-mw0 hg-ctop">
               <div class="hg-card hg-layer hg-fb hg-g12 hg-cmdbar" [style.--hd]="200">
                 @if (on) {
@@ -205,7 +205,7 @@ const TPS = [9.2, 9.8, 10.1, 9.6, 9.4, 10.2, 9.7, 9.9, 9.3, 9.6, 10.0, 9.5, 9.8,
               <div class="hg-card hg-layer hg-pad hg-fb hg-g10 hg-wrapf" [style.--hd]="400">
                 @let shaken = t >= 7 && live;
                 <span class="hg-swap">
-                  <span class="hg-line hg-f hg-g8 hg-fs11" [class.hg-off]="!shaken"><ui-icon name="check-circle" class="hg-cg" [style.--hi]="14" /><span><b class="hg-cg">Handshake OK</b><span class="hg-cn"> · TLS 1.2 · TLS_AES_256_GCM_SHA384 · 41 ms</span></span></span>
+                  <span class="hg-line hg-f hg-g8 hg-fs11" [class.hg-off]="!shaken"><ui-icon name="check-circle" class="hg-cg" [style.--hi]="14" /><span><b class="hg-cg">Handshake OK</b><span class="hg-cn"> · TLS 1.2 · TLS_AES_256_GCM_SHA384 · 44 ms</span></span></span>
                   <span class="hg-fs11 hg-cf" [class.hg-off]="shaken">{{ t === 6 ? 'Negotiating…' : 'Test the handshake before saving' }}</span>
                 </span>
                 <span class="hg-f hg-g8"><span hgBtn kind="ghost" icon="handshake" [press]="t === 6" [dim]="!live">Test Handshake</span><span hgBtn icon="floppy-disk" [press]="t === 5">Save</span></span>
@@ -239,7 +239,7 @@ const TPS = [9.2, 9.8, 10.1, 9.6, 9.4, 10.2, 9.7, 9.9, 9.3, 9.6, 10.0, 9.5, 9.8,
           @let detail = t >= 9 && t < 11;
           <ng-container [ngTemplateOutlet]="connBar" [ngTemplateOutletContext]="{ on: true, press: false }" />
           <div class="hg-grid hg-g12 hg-split hg-split--240">
-            <app-hg-cmdlist class="hg-w hg-list--flat" [items]="commands" sel="A0" heading="Host Commands" sub="Thales payShield · 41 commands" [search]="true" [chips]="chips" />
+            <app-hg-cmdlist class="hg-w hg-list--flat" [items]="commands" sel="A0" heading="Host Commands" sub="Thales payShield · 44 commands" [search]="true" [chips]="chips" />
             <div class="hg-grid hg-g12 hg-mw0 hg-ctop">
               <div class="hg-card hg-layer hg-pad hg-cmdhead" [style.--hd]="200">
                 <span class="hg-ico hg-ico--40 hg-ico--purple"><ui-icon name="key" [style.--hi]="18" /></span>

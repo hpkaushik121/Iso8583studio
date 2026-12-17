@@ -6,118 +6,157 @@ tags: [TCP, TLS, host-simulator, ISO8583]
 tools: [/simulator/host]
 category: "Host Simulator"
 author: "Sourabh Kaushik"
-read_time: "4 min read"
+read_time: "7 min read"
 ---
 
-Payment engineers live in a world of **timeouts**, **half-open sockets**, and **firewall rules** that only fail on Friday afternoon. When you simulate an acquirer or switch with ISO8583Studio’s **Host Simulator**, TCP/IP is the foundation: if the byte stream is not stable, your ISO 8583 bitmaps and TLV stacks are irrelevant.
+TCP gives you a byte stream, not messages. Before an ISO 8583 host can parse anything, both ends must agree on where one message ends and the next begins. Almost every "the host never answers" ticket on a new link comes down to that agreement: the length header.
 
-This article focuses on **TCP connection testing**—how to configure ports, reason about **TLS/SSL**, and manage **connection lifecycle** so your tests are repeatable.
+This post covers the framing options in ISO8583Studio's [Host Simulator](/simulator/host), shows the same message under each one byte by byte, and gives a short client script you can point at the simulator.
 
-## The anatomy of a payment TCP test
+## How a TCP payment link is framed
 
-A useful mental model:
+Each message is sent as:
 
-1. **Listen** (server) or **connect** (client).
-2. **Handshake** at the transport layer—optionally **TLS** after TCP.
-3. **Framing**: length-prefixed ISO, STX/ETX, or custom delimiters—your simulator and counterparty must agree.
-4. **Application dialog**: request/response pairs, sometimes pipelined or multiplexed.
+```text
+[length header][optional TPDU][MTI][bitmap][fields...]
+```
 
-ISO8583Studio runs as a **free, cross-platform desktop app** (Kotlin/Compose). The Host Simulator’s value is letting you focus on steps 3–4 while step 2 behaves like production when you need it.
+The receiver reads the header, learns how many bytes follow, and reads exactly that many. The header is not part of ISO 8583, so every network chooses its own. The common choices are:
 
-## Ports: convention beats chaos
+- **2-byte binary, big-endian**: the most common on host-to-host links.
+- **2-byte, high byte first, BCD-style**: common on POS terminals; `00 74` means 74.
+- **4 ASCII digits**: `0125` for 125 bytes; common on ASCII and some EBCDIC links.
+- **2-byte little-endian**: rare, found in some older terminal stacks.
+- **No header**: the receiver relies on the message structure or on one message per connection.
 
-Teams that skip port discipline lose hours to “works on my machine.”
+In almost every dialect the header counts only the bytes after itself.
 
-- **Document** a small set of ports per environment: local, CI, shared lab.
-- **Avoid** well-known conflicting services (HTTP 80, HTTPS 443) unless you intentionally bind there.
-- **Reuse** the same port in scripts so automated tests and manual captures align.
+## The framing options in the Host Simulator
 
-When you expose a listener beyond localhost, confirm **OS firewall** and **corporate network** rules. Many payment labs require VPN subnets to reach a test host.
+On the configuration's **Transmission Settings** page, **Incoming Message Length** sets the framing for the side that connects to the simulator, and **Outgoing Message Length** sets it for the side the simulator connects to (in Client and Proxy mode). The options are:
 
-## TLS/SSL: what changes under the hood
+| Option | Header size | Encoding for a 74-byte message |
+|---|---|---|
+| `BCD` (default) | 2 bytes | `00 74` (hundreds in the first byte, last two digits packed in the second) |
+| `HEX_HL` | 2 bytes | `00 4A` (binary, high byte first) |
+| `HEX_LH` | 2 bytes | `4A 00` (binary, low byte first) |
+| `STRING_4` | 4 bytes | `30 30 37 34` (ASCII `0074`) |
+| `NONE` | 0 bytes | nothing |
 
-Cleartext TCP is ideal for **field-level debugging**. **TLS** adds:
+Note that the default, `BCD`, is not the same as a binary length. Under 100 bytes the two can look alike only when the decimal digits happen to match the hex, which they almost never do: 74 is `00 74` in BCD-style and `00 4A` in binary.
 
-- **Certificate validation** (chain, hostname, expiry)
-- **Negotiated ciphers** and protocol version
-- **Session resumption** behavior that can mask first-connect failures
+## Worked example: one message, five headers
 
-### Practical TLS checklist
+This is a 74-byte 0200 purchase in the simulator's default template (TPDU, BCD MTI, binary bitmap, packed numeric fields):
 
-| Concern | What to verify |
-|--------|----------------|
-| Trust | Client trusts simulator cert (or custom CA) |
-| Identity | Hostname/SNI matches expectations |
-| Protocol | TLS 1.2+ where required by scheme |
-| Performance | Handshake cost on reconnect storms |
+```text
+60 00 01 00 00 02 00 30 20 05 80 20 C0 00 00 00 00 00 00 00 00 00 25 00 00 01 23 00 21 00 01 00
+36 47 61 73 90 01 01 01 19 D2 91 22 01 10 00 00 00 00 00 54 45 52 4D 30 30 30 31 4D 45 52 43 48
+41 4E 54 30 30 30 30 30 30 31
+```
 
-If a connection fails immediately after TCP, capture whether the failure is **certificate** vs **application** by testing with a minimal TLS client and known-good cert first.
+On the wire it starts like this under each option:
 
-## Connection management patterns
+```text
+BCD       00 74 60 00 01 00 00 02 00 30 20 ...
+HEX_HL    00 4A 60 00 01 00 00 02 00 30 20 ...
+HEX_LH    4A 00 60 00 01 00 00 02 00 30 20 ...
+STRING_4  30 30 37 34 60 00 01 00 00 02 00 30 20 ...
+NONE      60 00 01 00 00 02 00 30 20 ...
+```
 
-Payment systems often use:
+A larger ASCII-dialect message of 125 bytes would be framed as `00 7D` (binary), `01 25` (BCD-style) or `30 31 32 35` (ASCII `0125`).
 
-- **One transaction per connect** (simple, chatty)
-- **Persistent sessions** with heartbeats (efficient, stateful)
-- **Reconnect with backoff** after idle timeouts
+### What goes wrong when the two sides disagree
 
-Your simulator tests should reflect what production does. If the host closes idle sockets after 60 seconds, your client must either send **network management** traffic or expect reconnects—don’t “fix” that in the simulator unless the spec says so.
+| Sender | Receiver | Result |
+|---|---|---|
+| `00 74` (BCD-style) | binary | Receiver expects 116 bytes, gets 74, waits until it times out |
+| `00 4A` (binary) | BCD-style | `4A` is not a valid BCD byte; receiver rejects the frame or reads a wrong length |
+| `30 30 37 34` (ASCII) | binary | Receiver reads `30 30` = 12,336 bytes and waits |
+| no header | 2-byte header | First two bytes of the TPDU (`60 00`) are taken as the length |
 
-### Timeouts worth scripting
+The timeout case is the nastiest because nothing is logged as an error until the timer fires.
 
-- **TCP connect timeout** (unreachable host)
-- **Read timeout** (silent peer)
-- **Write buffer backlog** (slow reader)
+## A test client in 20 lines
 
-ISO8583Studio helps you validate **message correctness**; your middleware still needs **resilience** tests for ugly transport edge cases.
+This Python script sends the message above with a BCD-style header to a simulator on port 5000 and prints the response. Change `frame()` to match the option you configured.
 
-## Example: diagnosing a stubborn refusal
+```python
+import socket
 
-Symptom: `ECONNREFUSED` on localhost.
+body = bytes.fromhex(
+    "600001000002003020058020C0000000000000000000250000012300210001003647"
+    "61739001010119D29122011000000000005445524D303030314D45524348414E5430"
+    "303030303031")
 
-1. Confirm the simulator is in **Server** mode and listening on the expected **interface** (`127.0.0.1` vs `0.0.0.0`).
-2. Check another process did not **steal the port** (`LISTEN` collision).
-3. If using **Docker**, map ports explicitly—`localhost` inside a container is not your Mac’s localhost without `-p`.
+def frame(b):                        # BCD-style: hundreds, then last two digits packed
+    n = len(b)
+    return bytes([n // 100, ((n % 100) // 10) << 4 | (n % 10)]) + b
+    # HEX_HL:   n.to_bytes(2, "big") + b
+    # STRING_4: f"{n:04d}".encode() + b
 
-Symptom: TCP succeeds, then immediate **TLS alert**.
+with socket.create_connection(("127.0.0.1", 5000), timeout=30) as s:
+    s.sendall(frame(body))
+    hdr = s.recv(2)
+    n = hdr[0] * 100 + (hdr[1] >> 4) * 10 + (hdr[1] & 0x0F)
+    resp = b""
+    while len(resp) < n:
+        resp += s.recv(n - len(resp))
+    print(hdr.hex(), resp.hex())
+```
 
-1. Inspect **cipher mismatch** and **cert chain**.
-2. Compare **SNI** sent by client vs cert CN/SAN.
+With a 0200 rule configured, the simulator answers with a 0210. See [transaction rules](/blogs/host-simulator-transaction-rules) for building that rule.
 
-## Logging and observability
+## Ports, interfaces and connections
 
-For TCP work, capture:
+- **Port and IP address.** Set them under **Network Configuration**. If the IP address is filled in, the simulator listens only on that address; leave it blank to listen on all interfaces. Use `127.0.0.1` when the client runs on the same machine and nothing else should reach it.
+- **Firewall.** On Windows, approve the firewall prompt the first time the simulator listens, or clients on other machines cannot connect. On macOS, allow incoming connections for the app if asked.
+- **Containers.** A client in Docker cannot reach `127.0.0.1` on the host. Use the host's LAN address (or `host.docker.internal` on Docker Desktop) and bind the simulator to an address the container can see.
+- **Max Concurrent Connections** limits how many clients the simulator serves at once (default 100). Extra connections wait until a slot frees.
+- **Connection Timeout** (seconds, default 30) is the maximum time the simulator waits for a request or a response before the exchange fails.
+- **Transmission type.** **Synchronous** waits for the response before the next request on a connection. **Asynchronous** processes multiple requests concurrently, as on multiplexed host links.
 
-- **Timestamps** with millisecond precision
-- **Direction** (inbound/outbound)
-- **Raw hex** plus parsed ISO where available
+## TLS
 
-When you share logs across teams, redact **PAN**, **track 2**, and **PIN** data—even in labs.
+The Host Simulator listens on plain TCP. That is what you want for field-level debugging, because the log shows the bytes as sent. If your client insists on TLS, put a TLS terminator such as stunnel or an nginx stream proxy in front of the simulator and point the client at it. Test the TLS handshake (certificate chain, hostname, protocol version) separately from the ISO 8583 dialog so a certificate error is not mistaken for a framing error.
 
-## Bridging to REST and RS232
+## Testing bad network behaviour
 
-The same Host Simulator philosophy applies: **transport first**. REST brings HTTP status codes and headers; RS232 brings baud rate and flow control. ISO8583Studio supports **TCP, REST, and RS232** so you can compare behaviors when an acquirer offers multiple integration surfaces.
+The simulator's **Simulation settings** (the SIM button on the main tab) can degrade responses on purpose:
 
-## Capture patterns that survive incidents
+- fixed or random **response delay**, with optional jitter;
+- a share of requests whose response is **dropped**, or **held** for a set time (default 30 seconds), optionally closing the connection;
+- **connection chaos**: delayed accept, refused connections, mid-stream resets and slow writes (bytes per second).
 
-When production shows a spike in **timeouts**, your lab should already know how to reproduce **slow read** and **half-close** behaviors. Maintain three canned captures:
+Use these to check your client's read timeout, reconnect logic and reversal handling before a real host does it for you.
 
-1. **Clean success** (baseline timing)
-2. **Delayed response** (host sleeps mid-transaction)
-3. **Reset mid-message** (client must resync framing)
+## Common mistakes
 
-Store captures as **hex dumps with timestamps** and a one-line narrative. This sounds bureaucratic until a regulator or major merchant asks what you tested—and you can answer with artifacts, not anecdotes.
+- **Assuming "2-byte length" means binary.** Ask whether it is binary or BCD-style, and which byte comes first. Get a real capture from the other side if you can.
+- **Including the header in the count.** A 74-byte message gets a header of 74, not 76, in nearly every dialect.
+- **Sending two messages in one write** on a synchronous link. The Host Simulator reads what arrives in one burst as one message. Send one framed message, wait for the response, then send the next.
+- **Relying on the simulator to catch a wrong header value.** It skips the configured number of header bytes and parses the rest, so it is more forgiving than most real hosts. Check the header bytes in its raw hex log yourself.
+- **Leaving the TPDU setting inconsistent.** A TPDU on one side only shifts every byte by five.
 
-Also document **MTU**, **VPN**, and **TCP window** quirks if your corporate network is in the path. Payment folks rarely think about MTU until **TLS record** boundaries interact badly with **path MTU black holes**—painful, rare, unforgettable.
+## FAQ
 
-## Quick glossary for junior engineers on the team
+### Which length option should I choose?
 
-If your sprint includes teammates new to payments, share these definitions early: **listener** (server socket), **ephemeral port** (client-side source port), **SNI** (TLS hostname signal), **keep-alive** (reuse vs new TCP), and **backpressure** (slow reader stalls writer). Shared vocabulary prevents “the connection is weird” tickets that eat a day.
+The one your counterparty uses. Host-to-host links are most often `HEX_HL` (2-byte binary big-endian). Many POS terminals use the BCD-style 2-byte header, the simulator's default. ASCII links often use `STRING_4`.
 
-Also align on **endianness** for length-prefix framing—ISO stacks often use **big-endian** lengths while some internal tools default to little-endian unless configured.
+### Does the length include the TPDU?
 
-## Conclusion
+Yes. The header counts every byte that follows it, including a TPDU if there is one.
 
-Solid **TCP/IP** and **TLS** hygiene makes ISO 8583 testing trustworthy. ISO8583Studio bundles the **Host Simulator** alongside **77 tools**—HSM simulation (PayShield 10K–compatible), EMV utilities, cryptography, key management, and payment helpers like CVV, PIN block, and MAC—so you can move from socket stability to full transaction realism.
+### Can the simulator listen and connect at the same time?
 
-**Get ISO8583Studio** free for **Windows, macOS, and Linux** at [https://iso8583.studio](https://iso8583.studio) and ship payment integrations with confidence.
+Yes, in **Proxy** mode: it accepts connections on one side and forwards to a destination host on the other, with separate framing settings for each side.
+
+### Why does my client connect but get no response?
+
+Check, in order: the length header type, whether the client actually sends after connecting, and whether a response rule matches the request's MTI and processing code. The simulator's log says "INPUT DATA IS NULL OR EMPTY" when no rule matched.
+
+### Does the Host Simulator support RS232 or REST instead of TCP?
+
+Yes. The connection type can be TCP/IP, RS232 (COM port and baud rate), Dial-up or REST API. See [REST API mode](/blogs/host-simulator-rest-api-testing).

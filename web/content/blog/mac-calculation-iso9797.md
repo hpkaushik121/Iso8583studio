@@ -3,110 +3,152 @@ title: "MAC Calculation for Payments: ISO 9797-1, ANSI X9.9/X9.19, and Retail MA
 description: "Payment MAC algorithms explained: ISO 9797-1 modes, ANSI X9.9 vs X9.19, Algorithm 1/3, and retail MAC pitfalls for integrators and testers."
 date: "2025-08-01"
 tags: [MAC, ISO 9797, ANSI X9.9, retail MAC, payment security]
-tools: [iso-9797-1-mac, retail-mac]
+tools: [iso-9797-1-mac, retail-mac, ansi-x9-9-x9-19-mac]
 category: "Payment Security"
 author: "Sourabh Kaushik"
-read_time: "4 min read"
+read_time: "7 min read"
 ---
 
-You fixed the bitmap, the MTI matches, the stanza fields look perfect—yet the host responds **MAC invalid**. In payment integration, few errors feel as insulting: the message is “right,” except for the one part cryptographically binding integrity.
+You fixed the bitmap, the MTI matches, the fields look perfect, and the host still answers **MAC invalid**. Few integration errors feel as insulting: the message is right except for the one part that cryptographically binds it together.
 
-Message Authentication Codes (**MACs**) in acquiring and switching contexts are often rooted in **ISO 9797-1** MAC mechanisms and the retail banking conventions commonly referenced as **ANSI X9.9** (single-length key) and **ANSI X9.19** (double-length key procedures). This article clarifies how these names relate, what “Algorithm 1” and “Algorithm 3” usually mean in practice, and how to test MACs without treating cryptography like guesswork. **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free cross-platform desktop app (Windows, macOS, Linux) with 77 payment tools—including MAC utilities—to help you compute and verify codes against your specifications.
+Message Authentication Codes (**MACs**) in acquiring and switching are usually built from the **ISO/IEC 9797-1** mechanisms and the retail banking conventions known as **ANSI X9.9** (single-length DES key) and **ANSI X9.19** (double-length key, the "retail MAC"). This article explains how those names relate, works one message through Algorithm 1 and Algorithm 3 block by block, and lists the mistakes that cause most MAC failures. **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free desktop app for Windows, macOS and Linux with browser versions of its calculators, including the [ISO 9797-1 MAC](/tools/app/iso-9797-1-mac), [Retail MAC](/tools/app/retail-mac) and [ANSI X9.9/X9.19](/tools/app/ansi-x9-9-x9-19-mac) tools.
 
 ## What a payment MAC is doing
 
-A MAC proves **integrity and authenticity** for a message under a shared secret key (symmetric setting). Unlike a hash, a MAC depends on the key—an attacker cannot forge a valid MAC without key material (assuming correct usage and threat model).
+A MAC proves **integrity and authenticity** of a message under a shared secret key. Unlike a hash, it depends on the key: without the key, an attacker cannot produce a valid MAC for a modified message.
 
-In ISO8583-style flows, MACs often protect:
+In ISO 8583 flows, MACs typically protect:
 
-- Sensitive fields in the authorization request/response
-- File exchange batches in legacy host protocols
-- Command payloads to security hardware in lab simulations
+- The authorization request and response, carried in field 64 (primary bitmap) or field 128 (secondary bitmap)
+- File and batch exchanges in legacy host protocols
+- EMV issuer scripts (secure messaging) and HSM command payloads
 
 ## ISO 9797-1: the algorithm menu
 
-**ISO 9797-1** defines MAC mechanisms built around block ciphers (historically DES). Two labels appear constantly in payment engineering:
+ISO/IEC 9797-1 defines a family of CBC-MAC mechanisms over a block cipher. Payment work uses two of them almost exclusively, both with DES as the cipher.
 
-### Algorithm 1 (single-length DES)
+### Algorithm 1: plain CBC-MAC
 
-Often associated with older single-DES MAC constructions. Many modern deployments discourage single-DES strength, but you still see it in legacy interfaces—**your certification scope decides** whether it is allowed.
+Encrypt the first block, XOR the result into the next block, encrypt again, and so on. The final cipher block is the MAC. With single DES and padding method 1 this is the **ANSI X9.9** MAC. Single DES is weak by today's standards, but you still meet it on older links.
 
-### Algorithm 3 (commonly triple-DES retail MAC)
+### Algorithm 3: the retail MAC
 
-Often described as **retail MAC**: an iterative CBC-MAC style construction using two-key triple-DES (conceptually encrypt with key parts in a defined sequence). This is a frequent choice in ISO8583 ecosystems when specs say “retail MAC.”
+Run single-DES CBC with the left key half **K** over every block, then finish the last result with **decrypt under K'** (the right half) and **encrypt under K** again. The final step gives double-length-key strength while the bulk of the work stays at single-DES cost. With padding method 1 this is **ANSI X9.19**; EMV secure messaging uses it with padding method 2.
 
-**Important:** exact initialization, padding, and which bytes are MAC’d are **spec-defined**. “Retail MAC” is not a single universal function independent of your network documentation.
+The initial value is all zeros in both cases unless your specification says otherwise.
+
+## Padding methods
+
+MAC input must be a whole number of 8-byte blocks:
+
+- **Method 1**: append zero bytes until the length is a multiple of 8. A message already aligned gets no padding. Two messages that differ only in trailing zeros get the same MAC, which is why method 2 exists.
+- **Method 2**: append one `80` byte, then zeros to the block boundary. An aligned message gains a full extra block.
+
+Your host specification names the method. If it does not, ask; do not guess.
+
+## Worked example: Algorithm 1 and Algorithm 3 step by step
+
+Inputs (the classic DES test key pair and an ASCII test message):
+
+| Item | Value |
+|------|-------|
+| K (left half) | `0123456789ABCDEF` |
+| K' (right half) | `FEDCBA9876543210` |
+| Message D1 | `Now is the time for all ` (24 bytes, note the trailing space) |
+| D1 in hex | `4E6F772069732074 68652074696D6520 666F7220616C6C20` |
+| KCV of K / K' / K‖K' | `D5D44F` / `A68CDC` / `08D7B4` |
+
+D1 is exactly three blocks, so padding method 1 adds nothing. The CBC chain under K, starting from a zero IV:
+
+| Step | Input block | Output |
+|------|-------------|--------|
+| Block 1 | `4E6F772069732074` | `3FA40E8A984D4815` |
+| Block 2 | `68652074696D6520` | `0B2E73F88DC5856A` |
+| Block 3 | `666F7220616C6C20` | `70A30640CC76DD8B` |
+
+**Algorithm 1 MAC = `70A30640CC76DD8B`.** That is the X9.9-style result.
+
+For **Algorithm 3**, take that last output and finish it:
+
+| Step | Operation | Output |
+|------|-----------|--------|
+| 4 | Decrypt `70A30640CC76DD8B` under K' | `B48D36EC7AD5694F` |
+| 5 | Encrypt under K | `A1C72E74EA3FA9B6` |
+
+**Algorithm 3 (retail) MAC = `A1C72E74EA3FA9B6`.** A host that carries a 4-byte MAC sends the leftmost four bytes: `A1C72E74`.
+
+Now change only the padding. With method 2 the message gains a fourth block, `8000000000000000`, and the results become Algorithm 1 `10E1F0F108341B6D`, Algorithm 3 `E9086230CA3BE796`. Same key, same text, completely different MAC.
+
+A shorter message shows padding doing real work. D2 = `Now is the time for it` (22 bytes):
+
+| Padding | Last block | Algorithm 1 | Algorithm 3 |
+|---------|-----------|-------------|-------------|
+| Method 1 | `666F722069740000` | `E45B3AD2B7CC0856` | `2E2B1428CC78254F` |
+| Method 2 | `666F722069748000` | `A924C72136149211` | `5A692CE64F404145` |
+
+Every value above was computed with pycryptodome and can be reproduced in the browser tools: paste the key as `0123456789ABCDEFFEDCBA9876543210`, the message as hex, choose the algorithm and padding, and compare. If your implementation gets blocks 1 and 2 right but not block 3, the bug is in padding. If it matches Algorithm 1 but not Algorithm 3, look at the key halves.
 
 ## ANSI X9.9 vs X9.19: names vs reality
 
-People use these terms to distinguish MAC procedures keyed with:
+People use the two labels to mean:
 
-- **Single DES key** (often labeled X9.9-flavored in informal speech)
-- **Double-length DES key** and corresponding retail MAC procedure (often labeled X9.19-flavored)
+- **X9.9**: single-DES CBC-MAC (ISO 9797-1 Algorithm 1, padding method 1)
+- **X9.19**: retail MAC with a double-length key (Algorithm 3, padding method 1)
 
-In real projects, treat vendor documentation as authoritative: field sizes, key parity, and “which bytes are input” matter more than the label printed on a slide deck.
+In real projects, vendor documentation is authoritative. Field sizes, which bytes are covered and truncation matter more than the label on a slide.
 
-## Padding: where integrations silently diverge
+## What bytes go into the MAC
 
-MAC inputs are block-oriented. Payment specs define:
+The most common cause of "MAC invalid" is not the algorithm but the input. Pin down:
 
-- Whether you pad with `80` followed by zeros (ISO/IEC 9797-1 padding method 1 is common in discussions)
-- Whether trailing bits are included or excluded
-- Whether the MAC covers the entire ISO message or excludes certain headers
+- **Coverage**: typically from the MTI through the last data element before field 64/128, but some networks exclude headers, length prefixes or specific fields.
+- **Encoding**: ASCII vs EBCDIC MTI and bitmap, packed BCD vs ASCII numerics. The MAC is over bytes, so the encoding is part of the input.
+- **The MAC field itself**: some specs include field 64 filled with zeros in the bitmap and length but not in the data. Read carefully.
+- **Truncation**: 4 bytes (leftmost) is common; 8 bytes appears too. Some hosts carry the MAC as 8 or 16 ASCII hex characters, others as binary.
 
-### Practical rule
+## Common mistakes
 
-Always MAC **exactly** the byte string your specification names—including length fields or exclusions.
+- **Swapped key halves.** Algorithm 3 with K and K' reversed gives a different, equally plausible MAC. The KCV of the double-length key (`08D7B4` here) catches it; the KCVs of the halves tell you which half is which.
+- **Padding method 2 on an aligned message forgotten.** Method 2 always adds a block, even when the data is already a multiple of 8.
+- **MACing the hex text instead of the bytes.** `4E6F77...` typed as ASCII is 48 bytes, not 24. Every value changes.
+- **Using full TDES CBC-MAC instead of the retail MAC.** Running triple DES on every block is a different algorithm (see the [TDES-CBC MAC](/tools/app/tdes-cbc-mac) tool) and produces a different result from the same key.
+- **Truncating from the wrong end.** Payment specs take the leftmost bytes. Taking the rightmost four bytes of `A1C72E74EA3FA9B6` gives `EA3FA9B6`, which no host will accept.
+- **Assuming retail MAC = CMAC.** AES-CMAC and TDES-CMAC (NIST SP 800-38B) use subkeys and are a separate family. Vectors do not transfer.
 
-## Endianness, truncation, and “MAC in the message”
+## A debugging sequence that works
 
-Many protocols transmit only **part** of the MAC (e.g., the leftmost 32 bits / 4 bytes). Others require full width.
-
-If your computed MAC matches internally but fails on the wire, check:
-
-- **Truncation** rules (left vs right, bit width)
-- **Binary vs hex** encoding in logs (a shockingly common confusion)
-
-## Worked comparison table (conceptual)
-
-| Topic | What to pin down in your spec |
-|-------|--------------------------------|
-| Cipher | DES vs triple-DES vs AES-based MAC |
-| Mode | Retail CBC-MAC vs CMAC profiles (different family) |
-| Padding | Method and inclusion of padding bytes in MAC input |
-| Coverage | Which fields/headers are included |
-| Output | Full MAC vs truncated MAC, nibble order on wire |
-
-## Example MAC test harness shape (pseudocode)
-
-```text
-message_bytes = load_exact_wire_bytes()
-key = load_triple_des_key(test_only)
-mac_full = retail_mac_iso9797_alg3(message_bytes, key)  // name illustrative
-mac_on_wire = truncate(mac_full, rule_from_spec)
-assert mac_on_wire == expected
-```
-
-Swap `retail_mac_iso9797_alg3` for your verified implementation—never for a random online snippet without vector validation.
-
-## MAC vs HMAC vs CMAC (preview)
-
-Retail MAC is not “HMAC-SHA256,” and it is not “AES-CMAC” unless your specification explicitly migrates to a modern profile. If your new gateway supports both, maintain separate test suites—**do not** reuse vectors across families without transformation rules.
-
-## Common debugging sequence
-
-1. **Canonicalize bytes** (exact hex dump of MAC input).
-2. **Verify key parity** and key type (single vs double length).
-3. **Compute MAC** with a trusted tool/HSM.
+1. **Canonicalize bytes**: get an exact hex dump of the MAC input from both sides.
+2. **Verify the key**: compare the KCV of the MAC key (and of each half for Algorithm 3).
+3. **Compute the MAC** with a trusted tool or HSM, block by block if needed.
 4. **Apply truncation** exactly as on the wire.
-5. Only then investigate transport issues.
+5. Only then look at transport and framing.
 
-## How ISO8583Studio accelerates MAC work
+Because the CBC chain is deterministic, a block-by-block trace like the one above points at the first byte that differs. If block 1 already disagrees, the key or the first eight bytes are wrong.
 
-**ISO8583Studio** bundles MAC workflows alongside related payment security utilities—HMAC, CMAC, CVV tooling, PIN blocks—so you can pivot from “MAC invalid” to “field boundary wrong” quickly. That matters because MAC failures are often **message formatting** failures wearing a crypto costume.
+## MAC vs HMAC vs CMAC
+
+Retail MAC is not HMAC-SHA256, and it is not AES-CMAC unless your specification moves to a modern profile. If a new gateway supports both, keep separate test suites and do not reuse vectors across families.
+
+## FAQ
+
+### Is ANSI X9.19 the same as ISO 9797-1 Algorithm 3?
+
+Yes, with padding method 1. Both run single-DES CBC under the left key half and finish the last block with decrypt under the right half and encrypt under the left half. The worked example above produces `A1C72E74EA3FA9B6` for both.
+
+### Why does my MAC match for some messages but not others?
+
+Usually padding. With method 1, messages whose length is already a multiple of 8 need no padding, so both sides agree; shorter messages expose a padding disagreement. Test with a message that is not block-aligned, like D2 above.
+
+### How many bytes of the MAC go into field 64?
+
+Field 64 is 8 bytes of binary data in ISO 8583:1987. Many networks put the full 8-byte MAC there; others put a 4-byte MAC followed by zeros or carry 4 bytes as 8 hex characters. Your interface specification decides.
+
+### Can I use Algorithm 1 with a double-length key?
+
+Not as X9.9. Algorithm 1 with triple DES on every block is a full TDES CBC-MAC, which some hosts do use, but its output differs from the retail MAC with the same key. Name the algorithm, not just the key length.
 
 ## Conclusion
 
-ISO 9797-flavored retail MAC is precise engineering: correct bytes, correct keying, correct padding, correct truncation. Name the standard your network uses, pin vectors, and automate regression.
+Retail MAC work is precise engineering: correct bytes, correct key halves, correct padding, correct truncation. Name the standard your network uses, keep a vector like the one above in your regression suite, and diff block by block when it fails.
 
-**Download ISO8583Studio** from [iso8583.studio](https://iso8583.studio) and stop treating MAC mismatches like mystery noise—turn them into reproducible, byte-level diffs.
+**Download ISO8583Studio** from [iso8583.studio](https://iso8583.studio), or open the [Retail MAC](/tools/app/retail-mac) calculator in your browser, and turn MAC mismatches into byte-level diffs.

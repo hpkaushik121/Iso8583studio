@@ -6,101 +6,139 @@ tags: [DES, 3DES, TDES, encryption, payment testing]
 tools: [des-calculator]
 category: "Cryptography"
 author: "Sourabh Kaushik"
-read_time: "3 min read"
+read_time: "6 min read"
 ---
 
-Data Encryption Standard (DES) and Triple DES (3DES/TDES) remain embedded in payment ecosystems long after general-purpose IT moved to AES. PIN encryption, legacy key-wrap schemes, MAC algorithms, and interoperability with older HSMs still surface DES-family primitives—often in **ECB** or **CBC** modes with careful attention to **parity-adjusted keys** and correct block alignment.
+Data Encryption Standard (DES) and Triple DES (3DES/TDES) remain embedded in payment systems long after general-purpose IT moved to AES. PIN encryption, legacy key wrapping, retail MACs and older HSM interfaces still use DES-family primitives, usually in **ECB** or **CBC** mode with **parity-adjusted keys**.
 
-For testers, the goal is not “math for its own sake”—it is **bit-exact reproducibility**: the same key, IV, mode, and padding assumptions your host and HSM use. **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free cross-platform desktop application for Windows, macOS, and Linux with 77 payment tools, including cryptography modules (AES, DES/3DES, RSA, ECDSA, hash, FPE) alongside Host Simulator, HSM Simulator (PayShield 10K), EMV utilities, and key-management calculators.
+For testers the goal is **bit-exact reproducibility**: the same key, IV, mode and padding your host and HSM use. This guide works through the official NIST triple-DES example step by step, then covers keying options, modes, KCVs and the mistakes that produce "same key, different ciphertext". **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free desktop app for Windows, macOS and Linux; its [DES Calculator](/tools/app/des-calculator) also runs in the browser.
 
 ## DES vs Triple DES in one paragraph
 
-- **DES** uses 56-bit effective key material in an 8-byte key (8 parity bits).
-- **Triple DES** typically applies Encrypt-Decrypt-Encrypt (EDE) with two or three key parts, yielding **TDES-2** or **TDES-3** effective strengths depending on configuration.
+- **DES** uses an 8-byte key with 56 effective bits (one parity bit per byte) and an 8-byte block.
+- **Triple DES** applies DES three times as Encrypt-Decrypt-Encrypt (EDE): `C = E_K3(D_K2(E_K1(P)))`. With a **double-length** key (16 bytes) K3 = K1; with a **triple-length** key (24 bytes) all three are independent. If K1 = K2 = K3, TDES collapses to single DES, which is how backward compatibility was designed.
 
-When a specification says “3DES,” always confirm **which keying option** is intended—mixing TDES-2 and TDES-3 assumptions is a classic certification failure.
+When a specification says "3DES", confirm which keying option it means. Payment ZMKs, ZPKs, TPKs and BDKs are double-length by convention; some data keys are triple-length.
 
-## ECB mode: simple, dangerous, still used in tests
+## Worked example: the NIST SP 800-67 TDEA sample
 
-**ECB** encrypts each 8-byte block independently. It leaks structure if plaintext repeats—so it is a poor choice for bulk data. Yet labs still use ECB for:
+NIST SP 800-67 (the TDEA recommendation) publishes a three-key ECB example. Reproducing it is the fastest way to prove your library and your key ordering.
 
-- Controlled test vectors with single-block inputs.
-- Legacy interfaces that explicitly require ECB.
+| Item | Value |
+|------|-------|
+| K1 | `0123456789ABCDEF` |
+| K2 | `23456789ABCDEF01` |
+| K3 | `456789ABCDEF0123` |
+| Plaintext (ASCII) | `The qufck brown fox jump` (the typo is in the standard) |
+| Plaintext (hex) | `5468652071756663 6B2062726F776E20 666F78206A756D70` |
+| Ciphertext (ECB) | `A826FD8CE53B855F CCE21C8112256FE6 68D5C05DD9B6B900` |
 
-**Testing checklist:**
+Our script reproduces the published ciphertext exactly. Here is the first block through each EDE stage:
 
-| Check                    | Why it matters                          |
-|--------------------------|-----------------------------------------|
-| Block alignment          | DES operates on 8-byte blocks           |
-| Key parity               | Many APIs require odd parity per byte   |
-| Output length            | Should be multiple of 8 for unpadded ECB |
+| Stage | Operation | Output |
+|-------|-----------|--------|
+| 1 | Encrypt `5468652071756663` under K1 | `A28E91724C4BBA31` |
+| 2 | Decrypt that under K2 | `5A2EA7F983A2F53F` |
+| 3 | Encrypt that under K3 | `A826FD8CE53B855F` |
 
-If your ciphertext length is not a multiple of the block size, you are not comparing apples to apples—padding or truncation is in play.
+If your stage 1 matches and stage 3 does not, your library is probably treating the 24-byte key in a different order or as a double-length key.
 
-## CBC mode: IV is part of the story
+The KCV of the triple-length key `0123456789ABCDEF23456789ABCDEF01456789ABCDEF0123` is `4EBA73` (encrypt eight zero bytes, keep the first three bytes).
 
-**CBC** XORs each plaintext block with the previous ciphertext block before DES; the first block uses an **IV**. That means:
+### Single DES and double-length checks
 
-- The same key and plaintext produce **different ciphertext** with different IVs—by design.
-- Test harnesses must log **IV + ciphertext** together.
+Two more reference points, computed with pycryptodome:
 
-**Testing checklist:**
+- The textbook DES example: key `133457799BBCDFF1`, plaintext `0123456789ABCDEF`, ciphertext `85E813540F0AB405`. This is the example used in most DES teaching material.
+- Double-length key `0123456789ABCDEFFEDCBA9876543210`: KCV `08D7B4`, and ECB encryption of `0123456789ABCDEF` gives `1A4D672DCA6CB335`.
 
-| Check        | Detail                                           |
-|--------------|--------------------------------------------------|
-| IV uniqueness| Reusing IV under the same key weakens CBC        |
-| IV length    | 8 bytes for DES/3DES block size                  |
-| Chaining     | One corrupted block propagates—useful for fault tests |
+## ECB mode: simple, dangerous, still used
 
-## Key parity: the detail that breaks “identical” keys
+**ECB** encrypts each 8-byte block independently, so identical plaintext blocks give identical ciphertext blocks. That leaks structure in bulk data, but ECB is still correct and common for:
 
-Payment systems often represent DES keys as 8-byte values with **odd parity** on each byte. Some tools accept raw hex and adjust parity silently; others require pre-adjusted bytes. When two implementations disagree, you will see completely different ciphertext with “the same” key on paper.
+- Single-block operations: PIN blocks, KCVs, key wrapping under X9.17-style schemes
+- Test vectors like the one above
 
-**Practical approach:**
+| Check | Why it matters |
+|-------|----------------|
+| Block alignment | DES operates on 8-byte blocks |
+| Key length | 8, 16 or 24 bytes, and the order of the halves |
+| Output length | Must be a multiple of 8 for unpadded ECB |
 
-1. Fix a canonical hex key in your test plan.
-2. Document whether parity adjustment is applied **before** encryption.
-3. Compare ciphertext against a reference implementation (tool or HSM trace).
+## CBC mode: the IV is part of the input
 
-## Worked-style example (illustrative)
+**CBC** XORs each plaintext block with the previous ciphertext block before encryption; the first block uses an **IV**. Using the double-length key above with a zero IV on the 16-byte input `4E6F77206973207468652074696D6520` (ASCII "Now is the time "):
 
-Assume an 8-byte single-block plaintext `P` and key `K`. In ECB:
+| Mode | Ciphertext |
+|------|------------|
+| ECB | `D80A0D8B2BAE5E4E 6A0094171ABCFC27` |
+| CBC, IV = 0 | `D80A0D8B2BAE5E4E 319E5E68C3E8891B` |
 
-```
-C = DES_Encrypt(K, P)
-```
+The first blocks are identical because CBC with a zero IV starts exactly like ECB. The second block differs because it was XORed with the first ciphertext block before encryption. If you see that pattern when you expected a full match, one side is in ECB and the other in CBC.
 
-In CBC with IV `IV`:
+| Check | Detail |
+|-------|--------|
+| IV value | Zero is common in payment MACs and key wrap; random IVs in data encryption |
+| IV length | 8 bytes for DES/3DES |
+| IV transport | Prepended to ciphertext, sent separately or implied; specify it |
 
-```
-X = P ⊕ IV
-C1 = DES_Encrypt(K, X)
-```
+## Key parity: the detail that breaks "identical" keys
 
-Your regression suite should include:
+Each DES key byte uses seven bits of key and one parity bit, set so the byte has an odd number of one bits. DES itself ignores the parity bits, so `0022446688AACCEE` and `0123456789ABCDEF` encrypt identically and have the same KCV (`D5D44F`). HSMs, however, reject keys with bad parity. Many tools adjust parity silently, which makes two key printouts look different when they are the same key, or makes a corrupted key look valid.
 
-- ECB vector(s) for sanity.
-- CBC vector(s) with pinned IV.
-- A negative test where IV is changed intentionally to prove your verifier binds IV correctly.
+Practical approach:
 
-## Common integration mistakes
+1. Fix a canonical, parity-adjusted hex key in your test plan.
+2. Record whether a tool adjusted parity before use.
+3. Compare KCVs, not hex strings, when deciding whether two keys are the same.
 
-- **Padding ambiguity** — PKCS#5/7 padding differs from zero padding; hosts sometimes pad oddly.
-- **TDES key ordering** — EDE key part order must match your KCV and HSM import format.
-- **Character encoding** — Encrypting ASCII vs. EBCDIC-looking numerics changes bytes and outcomes.
+## Padding
 
-## Using ISO8583Studio for DES/3DES testing
+ECB and CBC need whole blocks. Payment interfaces use one of:
 
-**ISO8583Studio** centralizes symmetric crypto next to payment-specific workflows: CVV, PIN block, DUKPT, MAC/HMAC/CMAC, and key calculators (Thales, Futurex, Atalla, SafeNet, TR-31, keyshare, DEA keys). That proximity matters—PIN translation exercises often chain **3DES + PIN block format + key block** in one scenario.
+- **None**: data is already aligned (PIN blocks, keys)
+- **Zeros**: ambiguous if the data can end in zero bytes
+- **ISO 9797-1 method 2**: `80` then zeros
+- **PKCS#5/#7**: N bytes of value N; an aligned message gains a full block of `08`
 
-## When to prefer AES in new designs
+Write the padding rule into every test case.
 
-For greenfield systems, AES is the modern default. DES/3DES persists where standards, BIN ranges, or HSM firmware require it. Your testing strategy should treat legacy crypto as **contract testing**: reproduce published vectors and HSM outputs exactly, not “approximately.”
+## Common mistakes
 
-## Traceability: how labs pass audits
+- **Double-length key passed where a triple-length key is expected.** Some libraries accept 16 bytes and build K1‖K2‖K1; others reject it; some HSM interfaces want K1‖K2‖K1 written out as 24 bytes. Results agree only when the expansion matches.
+- **Halves swapped.** `FEDCBA9876543210 0123456789ABCDEF` is a different key from the one above. Its KCV will not be `08D7B4`.
+- **Degenerate keys accepted silently.** A double-length key whose halves are equal is single DES. Modern libraries (pycryptodome among them) refuse it; older code will happily use it.
+- **ASCII vs hex input.** Encrypting the characters `0123456789ABCDEF` (16 bytes) is not the same as encrypting the bytes `01 23 45 67 89 AB CD EF`.
+- **CBC where the spec says ECB** (or the reverse). The first block matching and the rest differing is the signature.
+- **Character set drift.** An EBCDIC host encrypting numerics produces different bytes from an ASCII terminal. Convert before you encrypt, not after.
 
-Keep a **vector register**: date, library or HSM firmware version, key hex (masked in shared docs), IV, mode, plaintext category (random, all-zero, maximum length), and ciphertext. When a partner disputes a result, you can diff parameters instead of arguing from memory. For cross-border projects, also record endianness and any character-set conversion applied before encryption—those layers are where “same key, different ciphertext” mysteries originate.
+## Regression suite shape
+
+A minimal DES/TDES suite for a payment lab:
+
+- The SP 800-67 three-key vector above (proves key order and EDE)
+- One double-length ECB vector with its KCV
+- One CBC vector with a pinned IV, plus a negative test where the IV changes by one bit
+- A parity test: an even-parity key must be rejected or adjusted, as your HSM does
+
+## FAQ
+
+### What is the KCV of a 3DES key?
+
+Encrypt eight zero bytes under the key and keep the leftmost three bytes (six hex digits). For `0123456789ABCDEFFEDCBA9876543210` it is `08D7B4`. Some systems show four hex digits or the full eight bytes; the leading digits are the same.
+
+### Why does pycryptodome refuse my 3DES key?
+
+Because the key degenerates to single DES: K1 = K2 (double-length) or K1 = K2 or K2 = K3 (triple-length). That is intentional. Use single DES explicitly if that is what the interface really needs.
+
+### Does parity affect the ciphertext?
+
+No. DES drops the eighth bit of each key byte, so keys that differ only in parity bits encrypt identically. Parity matters because HSMs check it as a basic integrity test on key entry.
+
+### Is 3DES still allowed in payments?
+
+Double- and triple-length TDES is still widely deployed in PIN and MAC processing, though networks and PCI are moving to AES. NIST disallowed TDEA for new encryption after 2023 and withdrew SP 800-67 Rev. 2 on 1 January 2024, so new designs should use AES. Test DES the way the deployed systems use it.
 
 ## Conclusion
 
-DES and Triple DES testing is about disciplined parameters: mode, IV, parity, padding, and TDES keying option. **Download ISO8583Studio** from [https://iso8583.studio](https://iso8583.studio)—a free desktop toolkit for encryption, payment primitives, EMV utilities, and simulators—so your lab can validate symmetric crypto with the same rigor you apply to message formats and host protocols.
+DES and Triple DES testing comes down to disciplined parameters: keying option, key order, mode, IV, parity and padding. Reproduce the NIST vector first, then your HSM's outputs. **Download ISO8583Studio** from [iso8583.studio](https://iso8583.studio), or open the [DES Calculator](/tools/app/des-calculator) in your browser, to check each step.

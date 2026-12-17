@@ -6,121 +6,159 @@ tags: [REST, JSON, payment-API, host-simulator]
 tools: [/simulator/host]
 category: "Host Simulator"
 author: "Sourabh Kaushik"
-read_time: "4 min read"
+read_time: "6 min read"
 ---
 
-Acquirers and processors increasingly expose **HTTP APIs**—sometimes beside classic **ISO 8583 over TCP**. If your stack speaks JSON today and bitmaps tomorrow, you need a simulator that does not force you to swap tools mid-sprint. **ISO8583Studio** is a free desktop application for **Windows, macOS, and Linux** (Kotlin/Compose) with a **Host Simulator** that includes **REST** alongside TCP and RS232.
+Many payment stacks now have a JSON or XML API at the edge and ISO 8583 behind it. ISO8583Studio's [Host Simulator](/simulator/host) can sit on either side. In REST mode it accepts HTTP requests, maps the JSON or XML body onto ISO 8583 fields with a YAML file, runs the same transaction rules it uses for TCP, and returns the response in the same format. This post sets that up end to end with a `curl` request and the exact mapping file.
 
-This post covers **REST API mode**, structuring **JSON and XML** payloads, and how to **test payment REST endpoints** in a way that catches real integration bugs—not just “200 OK” happy paths.
+## How REST mode works
 
-## Why REST testing belongs next to ISO work
+1. On **Transmission Settings**, set the incoming connection type to **REST API** and give it an IP address and port, as for TCP.
+2. The simulator accepts HTTP/1.1 requests on that port, on any path. It reads the request line, the headers and the body.
+3. The body is decoded with the incoming **message format** chosen in the **ISO8583 Template** tab: **Json**, **Xml**, **Hex** (hex string of the ISO message), **Misc.** (delimited key-value pairs) or **Default** (raw ISO bytes). Json, Xml and Misc. need a YAML mapping; Hex and Default use the binary field template directly.
+4. A transaction rule is selected, either by MTI and processing code (as for TCP) or by **REST API matching** on path, method, query string, headers and body values.
+5. The response fields are packed back into the same format and sent with status `200 OK`, a `Content-Length` header and `Connection: close`.
 
-REST integrations fail for reasons ISO-only labs miss:
+The HTTP status is always 200. The business outcome travels in the body, in whatever key you map field 39 to. If your client treats non-2xx statuses as declines, that path needs a different test setup.
 
-- **Content negotiation** (`application/json` vs `application/xml`)
-- **Idempotency** keys and duplicate submits
-- **HTTP timeouts** distinct from socket read timeouts
-- **Error models** that return `200` with `status: ERROR` in the body
+## The YAML mapping
 
-A Host Simulator that understands **payment semantics** helps you align **field mappings** between JSON properties and traditional DE2/DE3/DE4-style concepts—without pretending they are identical.
+The mapping says which JSON key holds the MTI and each ISO field. Keys can be flat (`key`), nested with dots (`nestedKey`), or HTTP headers (`header`). Upload it with **Upload YAML** in the template tab, or start from **Download Template**, which generates a mapping for every field in your template.
 
-## JSON payloads: structure and discipline
+```yaml
+formatType: JSON
+mti:
+  nestedKey: header.messageType
+fieldMappings:
+  "2":
+    nestedKey: card.pan
+  "3":
+    key: processingCode
+  "4":
+    nestedKey: transaction.amount
+  "11":
+    nestedKey: header.traceNumber
+  "37":
+    key: rrn
+  "38":
+    key: authCode
+  "39":
+    key: responseCode
+  "41":
+    key: terminalId
+settings:
+  prettyPrint: true
+  encoding: UTF-8
+```
 
-Payment JSON often nests **card**, **merchant**, **terminal**, and **transaction** objects. Before randomizing values, define **fixtures**:
+Field values are converted with the field template underneath, so a fixed numeric field that arrives short is zero-filled: `"amount": "2500"` becomes field 4 `000000002500`.
 
-```json
+## Worked example: a JSON purchase
+
+### The rule
+
+In the **Settings** tab, add a transaction with **MTI** `0200`, **Processing Code** `000000`, and fields 3, 4, 11 and 41 = `[SV]`, 37 = `[AUTO]`, 38 = `[RAND]`, 39 = `00`. This is the same rule you would use for a TCP terminal.
+
+### The request
+
+With the simulator listening on port 8085:
+
+```bash
+curl -s -i -X POST http://127.0.0.1:8085/api/payment \
+  -H 'Content-Type: application/json' \
+  -d '{
+        "header": {"messageType": "0200", "traceNumber": "000123"},
+        "card": {"pan": "4761739001010119"},
+        "processingCode": "000000",
+        "transaction": {"amount": "000000002500"},
+        "terminalId": "TERM0001"
+      }'
+```
+
+The simulator parses this into an ISO message: MTI `0200`, field 2 = `4761739001010119`, 3 = `000000`, 4 = `000000002500`, 11 = `000123`, 41 = `TERM0001`. The rule matches on MTI and field 3.
+
+### The response
+
+```text
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: ...
+Connection: close
+
 {
-  "transaction": {
-    "type": "PURCHASE",
-    "amount": "12.34",
-    "currency": "840"
+  "header" : {
+    "messageType" : "0210",
+    "traceNumber" : "000123"
   },
-  "card": {
-    "pan": "4111111111111111",
-    "expiry": "2512"
-  }
+  "processingCode" : "000000",
+  "transaction" : {
+    "amount" : "000000002500"
+  },
+  "rrn" : "000000000001",
+  "authCode" : "482913",
+  "responseCode" : "00",
+  "terminalId" : "TERM0001"
 }
 ```
 
-### Practical tips
+Only fields on the rule appear: the PAN is not echoed because field 2 is not on the rule. The response MTI is the request MTI plus 10. Check how your build writes it in JSON and XML output (some clients receive `210` without the leading zero), and match on `responseCode` rather than the MTI string in your client tests.
 
-- **Stable identifiers**: Use fixed correlation IDs in tests to grep logs easily.
-- **Boundary amounts**: Test **minimum**, **maximum**, and **currency exponent** edge cases.
-- **Null vs omit**: Many APIs treat missing fields differently from explicit `null`.
+The same rule answers a binary ISO 8583 terminal on another configuration, so a mobile front end and a POS terminal can be tested against identical host decisions.
 
-## XML payloads: schema and surprises
+## Matching on path, method and body
 
-XML-first gateways may use **namespaces** and **attribute-heavy** elements. Validate against the **XSD** or sample files from your processor early—do not assume element order is irrelevant if their parser is strict.
+For APIs where the endpoint, not an MTI, says what the request is, turn on **REST API Matching** in the transaction's **API** tab (shown when the incoming format is Json, Xml or Misc.). Two kinds of matching are available:
 
-| Aspect | JSON | XML |
-|--------|------|-----|
-| Typing | Often loose | Schema-driven |
-| Namespaces | N/A | Frequent |
-| Size | Compact | Verbose |
+**Path Matching** compares the HTTP method and path, and the query parameters if you give any in the **API Path** field (for example `/api/payment?currency=USD`). With **Exact path match** ticked the path must be identical. Unticked, `*` matches any one path segment, so `/api/payments/*/capture` matches `/api/payments/123/capture`.
 
-If your Host Simulator scenario includes **both** JSON and XML clients, keep **canonical test cases** synchronized so differences reflect protocol—not accidental drift in business rules.
+**Key-Value Matching** checks request values with an operator: **Equals**, **Not Equals**, **Contains**, **Starts With**, **Ends With**, **Regex**, **Greater Than** or **Less Than**. A **Key Path** starting with `header.` reads an HTTP header (`header.X-Merchant-Id`). Any other key path reads a body value, and that value must be listed under `other:` in the YAML so the simulator extracts it:
 
-## Testing payment REST endpoints systematically
+```yaml
+other:
+  - item:
+      nestedKey: transaction.type
+```
 
-Build a matrix:
+With that in place, a matcher `transaction.type` **Equals** `REFUND` selects a refund rule, and a matcher `transaction.amount` **Greater Than** `100000` can select a decline rule.
 
-1. **Auth types**: API keys, mutual TLS, OAuth—whatever your environment uses.
-2. **HTTP verbs and paths**: `POST /payments` vs `PUT /transactions/{id}`—match reality.
-3. **Status codes**: cover `4xx` validation and `5xx` transient failures.
-4. **Retry behavior**: safe methods vs financial duplicates.
+Two rules of thumb:
 
-### Example scenario: timeout vs failure
+- When **Path Matching** is enabled on a transaction, the path decides the match and its key-value matchers are not evaluated. Use one or the other per transaction.
+- Transactions are tried in list order and the first match wins, so put narrow rules above broad ones.
 
-Your client might see:
+**Response Mapping** on the same tab sets extra response keys (literal values or placeholders such as `[SV]`, `[AUTO]`, `[TIME]`) for keys listed under `other:`, for API fields that have no ISO 8583 equivalent.
 
-- **HTTP 504** from a gateway (ambiguous)
-- **HTTP 200** with `result: TIMEOUT` in JSON (explicit)
+## The other direction: calling a REST host
 
-Your simulator-backed tests should assert **reconciliation** rules: when is a reversal required? ISO8583Studio helps you rehearse **message content**; your application policy still owns **money movement**.
+In **Client** or **Proxy** mode the outgoing connection type can also be **REST API**. Set the **Endpoint URL** (must start with `http://` or `https://`), the **HTTP Method** and the **Message Format**: JSON, XML, HEX, BASE64, BINARY or FORM_DATA. In Proxy mode this turns the simulator into a bridge: a terminal speaks binary ISO 8583 over TCP on one side and the simulator posts JSON to your API on the other, logging both.
 
-## Aligning REST with ISO 8583 concepts
+## Common mistakes
 
-Even when the wire format is JSON, teams still think in **MTI**, **response codes**, and **STAN/RRN**. Maintain an internal mapping table:
+- **Expecting HTTP error statuses.** REST mode always answers `200 OK`. Declines are in the body.
+- **Missing `other:` entries.** A key-value matcher on a body key that is not listed under `other:` never sees a value and never matches.
+- **Combining Path Matching and key-value matchers on one transaction.** Only the path is checked.
+- **Asserting the MTI string.** Use the response code key; the JSON MTI is written as `210`.
+- **Forgetting that the field template still applies.** JSON values are packed into the ISO fields first, so lengths and types from the template matter even though the client never sees binary.
+- **Keep-alive clients.** Each response closes the connection. Clients that reuse connections must reconnect per request.
 
-| REST field | ISO concept | Notes |
-|-----------|-------------|-------|
-| `clientTxnId` | STAN / trace | Idempotency |
-| `approvalCode` | Auth ID code | Display only vs auth |
-| `responseCode` | DE39 analog | Business outcome |
+## FAQ
 
-This reduces bugs when you **bridge** channels—e.g., mobile REST front-end to ISO back-end.
+### Does REST mode need a specific endpoint path?
 
-## Security and hygiene
+No. Any path is accepted. Paths only matter when you enable Path Matching on a transaction.
 
-REST tests often leak secrets into shell history.
+### Can I use XML instead of JSON?
 
-- Prefer **environment variables** for tokens in scripts.
-- **Redact** PAN and authentication data in shared logs.
-- Use **TLS** for anything leaving your machine—even in “internal” labs if the path mirrors production.
+Yes. Choose **Xml** as the format and map fields the same way; `settings.rootElement` sets the root element name (for example `iso8583`). Nested keys become nested elements.
 
-## How ISO8583Studio fits
+### Can a field come from an HTTP header?
 
-Beyond REST, ISO8583Studio ships **77 tools**: **Host Simulator** (TCP, REST, RS232, Server/Client/Proxy), **HSM Simulator** (PayShield 10K–compatible commands), **APDU Simulator**, **EMV** utilities, **cryptography**, **key management**, and payment helpers (CVV, PIN block, DUKPT, MAC, HMAC, CMAC).
+Yes. Use `header: X-Trace-Id` instead of `key` in the field mapping. The MTI can also come from a header.
 
-## Contract testing vs UI testing
+### Is HTTPS supported on the listening side?
 
-Teams often over-invest in **UI** clicks and under-invest in **contract** tests for REST acquirers. A practical split:
+The listener speaks plain HTTP. Put a TLS-terminating proxy in front of it if your client requires HTTPS.
 
-- **Contract suite**: schema validation (JSON Schema / XSD), required headers, idempotency behavior, error payload shape.
-- **UI smoke**: one happy path per release for human confidence.
+### Can REST and TCP share the same rules?
 
-ISO8583Studio supports engineering-heavy workflows; pair it with automated REST clients (curl, Postman collections, or CI jobs) that hit the same simulator endpoints every build. When a regression slips through, you want the failure expressed as “**field X became optional**,” not “**the screen looks weird**.”
-
-If your gateway returns **correlation IDs**, assert monotonicity and uniqueness only where the specification promises it—some systems reuse IDs under retry semantics.
-
-## Load testing without lying to yourself
-
-REST gateways often publish **TPS** targets. When you load-test against a simulator, label results honestly: **functional throughput** of your client stack vs **production ceiling** of the acquirer. Ramp **concurrency** gradually and watch **p99 latency**—payment systems fail users on tail latency, not average speed.
-
-If you inject **faults** (HTTP 429/503), verify **exponential backoff** and **jitter** match your SDK policy. A simulator that always succeeds teaches unhealthy retry storms.
-
-## Conclusion
-
-**REST API testing** is not “easier” than ISO—it is **different**. Structured payloads, HTTP semantics, and idempotency dominate. ISO8583Studio’s Host Simulator lets you keep **transport-flexible** payment tests in one cross-platform app.
-
-**Download ISO8583Studio** for free at [https://iso8583.studio](https://iso8583.studio) and exercise **JSON/XML** payment endpoints alongside classic switching workflows.
+The rules belong to a configuration. Export them from one configuration's **Settings** tab and import them into another, so a TCP configuration and a REST configuration answer the same way.

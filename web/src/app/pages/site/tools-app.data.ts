@@ -198,7 +198,7 @@ export const TOOLS_APP_TOOLS: ToolsAppTool[] = [
     'Generate DEA keys, fix odd parity, flag weak keys and compute key check values.',
     ['Generate a random single-, double- or triple-length key, or paste one in hex.', 'Click Adjust parity to set odd parity on every byte, as DES keys require.', 'Read the KCV and the weak-key warning, if the key is one of the known weak or semi-weak keys.'],
     [q('Why do DES keys need odd parity?', 'Each DES key byte uses seven bits for the key and one parity bit, set so every byte has an odd number of one bits. HSMs reject keys with wrong parity, so component forms always show parity-adjusted values.'),
-     q('What is a weak DES key?', 'One of the four keys whose encryption equals its own decryption, or the twelve semi-weak pairs. They are never used in practice; the tool flags them so a generated key is never one.')]),
+     q('What is a weak DES key?', 'One of the four keys whose encryption equals its own decryption, or one of the six semi-weak pairs (twelve keys), where one key of a pair decrypts what the other encrypts. They are never used in practice; the tool flags them so a generated key is never one.')]),
   T('keyshare-generator', 'Keyshare Generator', 'Key component generation', 'KEYS',
     ['key component generator', 'key share XOR', 'split key into components', 'combine key components', 'ZMK components', 'key ceremony tool', 'key component KCV', 'three component key', 'keyshare tools', 'key share generator', 'key component calculator'],
     'Split a key into XOR components for a key ceremony, or combine components back into the key, each with its KCV.',

@@ -49,7 +49,7 @@ Commands and responses are plain ASCII after a four-character message header the
 | `JC` | `JD` | Translate PIN (TPK → LMK) | Re-encrypts a TPK-encrypted PIN block under LMK. |
 | `JE` | `JF` | Translate PIN (ZPK → LMK) | Re-encrypts a ZPK-encrypted PIN block under LMK. |
 | `JG` | `JH` | Translate PIN (LMK → ZPK) | Re-encrypts an LMK-encrypted PIN to a ZPK PIN block. |
-| `NG` | `NH` | Generate DUKPT Key | Derives a DUKPT session key from a BDK and Key Serial Number. |
+| `NG` | `NH` | Decrypt PIN (LMK → Clear) | Decrypts an LMK-encrypted PIN to clear text for PIN mailer printing, returning a reference number instead of the account number. |
 
 ### PIN Verification Commands
 
@@ -205,7 +205,7 @@ The two characters after the response code. `00` is success; `01` is the one to 
 
 ## How to use this with the tools
 
-- **Run them without an HSM:** the [HSM simulator](/simulator/hsm) answers all 41 over TCP/IP from a device profile, with LMK storage, so a host application under test needs no hardware.
+- **Run them without an HSM:** the [HSM simulator](/simulator/hsm) answers every command in this list over TCP/IP from a device profile, with LMK storage, so a host application under test needs no hardware.
 - **Send them by hand:** the [HSM command console](/simulator/hsm-command-console) builds, sends and decodes payShield commands interactively, chains them into scenarios and runs load tests; it also speaks Futurex, SafeNet Luna, Utimaco and nCipher dialects.
 - **Reproduce the cryptography in the browser:** the [Thales key calculator](/tools/app/thales-keys) (keys under LMK variants), [Thales key blocks](/tools/app/thales-key-blocks), [Thales RSA](/tools/app/thales-rsa), the [PIN block calculator](/tools/app/pin-block-calculator), [PVV](/tools/app/pin-pvv), [CVV](/tools/app/cvv-calculator) and the [MAC calculators](/tools/app/iso-9797-1-mac) compute what the commands compute, so a response can be checked value by value.
 

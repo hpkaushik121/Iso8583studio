@@ -6,122 +6,155 @@ tags: [HMAC, CMAC, AES, SHA-256, payment security]
 tools: [hmac, cmac]
 category: "Payment Security"
 author: "Sourabh Kaushik"
-read_time: "4 min read"
+read_time: "6 min read"
 ---
 
-Retail payments spent decades living inside DES-shaped boxes. Modern systems increasingly adopt **HMAC** with SHA-2 families and **CMAC** with AES—partly for strength, partly for alignment with API gateways, partly because cloud-native services prefer well-studied constructions with straightforward test vectors.
+Retail payments spent decades inside DES-shaped boxes. Modern systems increasingly use **HMAC** with SHA-2 and **CMAC** with AES: partly for strength, partly to fit API gateways and AES key hierarchies, partly because both have clean official test vectors.
 
-But “modern” does not mean “interchangeable.” **HMAC-SHA256** and **CMAC-AES** differ in assumptions, performance profiles, key sizes, and—most importantly—what your counterpart actually implements. If you pick the wrong family, you will generate beautiful authentication tags that are correct for *some* protocol—but not yours.
+But modern does not mean interchangeable. **HMAC-SHA256** and **CMAC-AES** differ in construction, key handling and, most importantly, in what your counterpart actually implements. Pick the wrong family and you will produce perfectly valid tags for some protocol that is not yours.
 
-This article compares the two at an integrator level and outlines practical testing patterns. **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free cross-platform desktop app (Windows, macOS, Linux) with 77 payment tools—including HMAC and CMAC helpers—so you can validate tags locally before you burn bridge time with partners.
+This article compares the two, then works through the official RFC 4231 and NIST SP 800-38B examples, including the intermediate values each tool should show. **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free desktop app for Windows, macOS and Linux; its [HMAC](/tools/app/hmac) and [CMAC](/tools/app/cmac) calculators also run in the browser.
 
 ## HMAC-SHA256: keyed hashing done carefully
 
-**HMAC** is a construction that uses a hash function (here **SHA-256**) with a secret key to produce an authentication tag. It is widely deployed in:
-
-- Webhooks and REST APIs verifying request integrity
-- Tokenized protocols where both sides support SHA-2
-- Modern file and batch security when specs explicitly call for HMAC
-
-### Strengths teams like
-
-- Strong security margins when used correctly (key handling matters)
-- Ubiquitous libraries and hardware acceleration for SHA-256
-- Familiar debugging: message bytes in, tag out
-
-### What to watch
-
-- **Encoding**: JSON canonicalization issues can change bytes without changing “meaning.”
-- **Tag length**: many protocols use truncated tags; confirm bit width.
-- **Key material**: treat HMAC keys with the same lifecycle discipline as any MAC key.
-
-### Illustrative pseudo-check
+**HMAC** (RFC 2104) wraps a hash function around a secret key in two passes:
 
 ```text
-tag = HMAC_SHA256(key, message_bytes)
-tag_on_wire = truncate(tag, n_bits_per_spec)
+HMAC(K, m) = H( (K' XOR opad) || H( (K' XOR ipad) || m ) )
 ```
 
-## CMAC-AES: block-cipher MAC with AES-native elegance
+K' is the key padded with zeros to the hash block size (64 bytes for SHA-256; keys longer than that are hashed first). `ipad` is the byte `36` repeated and `opad` is `5C` repeated.
 
-**CMAC** is a block-cipher-based MAC, commonly instantiated with **AES**. It is attractive when your ecosystem is already AES-centric (AES keys, AES DUKPT profiles, AES PIN encryption) and you want a MAC that “belongs” to the same cryptographic story.
+Where you meet it in payments:
 
-### Strengths teams like
+- REST and webhook APIs that sign request bodies
+- Tokenization services and some terminal management protocols
+- Batch and file specifications that name HMAC explicitly
 
-- Clean AES-only stacks (fewer algorithms to certify in constrained profiles)
-- Predictable block alignment behavior (still: padding rules are spec-specific)
+What to watch: the exact bytes signed (JSON canonicalization, line endings, header inclusion), the tag length, and whether the key is given as hex or as text.
 
-### What to watch
+## CMAC-AES: a block-cipher MAC for AES stacks
 
-- **Key size**: AES-128 vs AES-192 vs AES-256—must match your parameter set.
-- **Message scope**: like any MAC, byte boundaries matter.
-- **Confusion with retail CBC-MAC**: different construction; do not reuse vectors blindly.
+**CMAC** (NIST SP 800-38B, also called OMAC1) is a CBC-MAC with a fix for variable-length messages. It derives two subkeys from the key:
 
-### Illustrative pseudo-check
+1. L = AES(K, 0¹²⁸)
+2. K1 = L shifted left one bit, XORed with `87` in the last byte if the top bit of L was set
+3. K2 = K1 shifted the same way
 
-```text
-tag = CMAC_AES(key, message_bytes)
-tag_on_wire = truncate(tag, n_bits_per_spec)
-```
+The last message block is XORed with K1 if it is complete, or padded with `80 00...` and XORed with K2 if it is not. Then it is an ordinary CBC-MAC with a zero IV.
 
-## When to use which (practical heuristics)
+CMAC fits ecosystems that are already AES-centric: TR-31 version D key blocks, AES DUKPT, AES PIN encryption. A TDES variant with 8-byte blocks (constant `1B`) protects TR-31 version B key blocks.
+
+## Worked example 1: HMAC-SHA256 from RFC 4231
+
+RFC 4231 publishes HMAC-SHA-2 test cases. Test case 2 is the most useful for debugging because the key is short text:
+
+| Item | Value |
+|------|-------|
+| Key | `Jefe` (hex `4A656665`) |
+| Data | `what do ya want for nothing?` |
+| K' XOR ipad (first 8 bytes) | `7C53505336363636` |
+| K' XOR opad (first 8 bytes) | `16393A395C5C5C5C` |
+| Inner hash | `a2e485863d27f9d864ac8d802432a1ed477d8c4c6f349d16d4e7e917c629cad7` |
+| HMAC-SHA256 | `5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843` |
+
+The final value matches RFC 4231. The inner hash is SHA-256 over the 64-byte ipad block followed by the data; the outer hash is SHA-256 over the opad block followed by the 32-byte inner hash. If your result is wrong and your inner hash is right, you are probably hashing the inner result as hex text instead of bytes.
+
+RFC 4231 test case 1 is a quick second check: key `0b` repeated 20 times, data `Hi There`, HMAC-SHA256 `b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7`. If you instead feed the 40 characters `0b0b0b...` as an ASCII key, you get a tag starting `0dff03eeb5bca6b9`: the hex-vs-text key mistake, in one line.
+
+In the HMAC tool, enter the key as hex (`4A656665`), choose ASCII input for the data, pick SHA-256 and compare.
+
+## Worked example 2: AES-CMAC from NIST SP 800-38B
+
+SP 800-38B gives AES-128 examples with the key `2B7E151628AED2A6ABF7158809CF4F3C`:
+
+| Item | Value |
+|------|-------|
+| L = AES(K, 0) | `7DF76B0C1AB899B33E42F047B91B546F` |
+| K1 | `FBEED618357133667C85E08F7236A8DE` |
+| K2 | `F7DDAC306AE266CCF90BC11EE46D513B` |
+| CMAC, empty message | `BB1D6929E95937287FA37D129B756746` |
+| CMAC, 16 bytes `6BC1BEE22E409F96E93D7E117393172A` | `070A16B46B4D4144F79BDD9DD04A287C` |
+| CMAC, 40 bytes | `DFA66747DE9AE63030CA32611497C827` |
+| CMAC, 64 bytes | `51F0BEBF7E3B9D92FC49741779363CFE` |
+
+All match the published examples. The 16-byte case is easy to check by hand: the message is one complete block, so CMAC = AES(K, M XOR K1). The empty message is padded to `80 00...00` and XORed with K2. The 40-byte message (two and a half blocks) uses K2; the 64-byte message (four full blocks) uses K1.
+
+The CMAC tool shows K1 and K2 alongside the tag, so a mismatch in subkey derivation shows up before you compare tags.
+
+For TDES-CMAC, SP 800-38B's three-key example (key `8AA83BF8CBDA10620BC1BF19FBB6CD58BC313D4A371CA8B5`) gives `B7A688E122FFAF95` for the empty message and `8E8F293136283797` for `6BC1BEE22E409F96`. Our script reproduces both.
+
+## When to use which
 
 Use **HMAC-SHA256** when:
 
-- Your API/spec explicitly requires SHA-2 HMAC
-- You integrate with web-native systems where HMAC is the default integrity mechanism
-- You need interoperability with platforms that do not expose AES primitives the way you need
+- Your API or specification requires it
+- You integrate with web-native systems where HMAC is the default
+- The key is not an AES key managed in an HSM hierarchy
 
 Use **CMAC-AES** when:
 
-- Your HSM/gateway profile standardizes on AES and specifies CMAC
-- You are consolidating algorithms under an AES-only compliance strategy
-- Your partner’s documentation provides AES keys and CMAC test vectors explicitly
+- Your HSM or gateway profile standardizes on AES and names CMAC
+- You protect AES key blocks or work inside AES DUKPT
+- Your partner provides AES keys and CMAC vectors
 
-If the spec is silent, **do not choose based on taste**—ask for a reference implementation or official test vectors.
+If the specification is silent, ask for a reference implementation or official vectors rather than choosing on taste.
 
 ## Side-by-side comparison
 
 | Dimension | HMAC-SHA256 | CMAC-AES |
-|----------|-------------|----------|
+|-----------|-------------|----------|
 | Core primitive | SHA-256 | AES block cipher |
-| Typical key material | HMAC key (length per spec) | AES key (128/192/256) |
-| Common pitfall | string encoding | block cipher mode confusion vs retail MAC |
-| Great fit | APIs/webhooks, modern batch specs | AES-first payment/crypto stacks |
+| Key | Any length (hashed if over 64 bytes) | 16, 24 or 32 bytes |
+| Full tag | 32 bytes | 16 bytes |
+| Common truncation | 16 bytes or less, per spec | 8 or 4 bytes, per spec |
+| Typical pitfall | Text vs hex key, JSON byte changes | Wrong subkey on last block, confusion with retail MAC |
+| Good fit | APIs, webhooks, modern batch specs | AES key blocks, AES DUKPT, AES-first stacks |
 
-## Implementation examples: what “good” test code looks like
+## Common mistakes
 
-Strong teams do not only print tags—they print **inputs**:
+- **Text key vs hex key.** `Jefe` and `4A656665` are the same key; `4A656665` typed as eight ASCII characters is not.
+- **Hashing hex text.** HMAC and CMAC work on bytes. Passing a hex string as the message doubles its length and changes everything.
+- **Using K1 where K2 belongs.** A message whose length is a multiple of the block size takes K1 and no padding; everything else (including the empty message) takes padding and K2.
+- **Treating CMAC as the retail MAC.** ISO 9797-1 Algorithm 3 has no subkeys and a different final step. Vectors do not transfer.
+- **Truncating from the right.** Both families keep the leftmost bytes when a tag is shortened.
+- **Non-constant-time comparison.** Compare received tags with a constant-time function in production code.
+
+## Logging that makes mismatches cheap
+
+Log inputs, not just tags:
 
 ```text
 log_hex("message", message_bytes)
-log_hex("key", key_bytes_redacted_or_test_only)
+log_hex("key_kcv", kcv_or_key_id)
 log_hex("tag_full", tag_full)
 log_hex("tag_wire", tag_truncated)
 ```
 
-If a mismatch occurs, you can diff message bytes immediately—often revealing an extra space in JSON or a header included/excluded incorrectly.
+When a mismatch appears, diff the message bytes first. It is usually an extra space in JSON, a header included on one side, or a line-ending change.
 
-## Migration guidance (from retail MAC to modern MAC)
+## Migrating from retail MAC
 
-If you are moving from ISO9797 retail MAC to HMAC/CMAC:
+If you are moving from ISO 9797 retail MAC to HMAC or CMAC, run dual verification in staging for a full cycle, keep the old and new vectors in separate suites, and treat any library upgrade as a contract change until the vectors pass again.
 
-- Run **dual-stack** verification in staging for a full billing cycle
-- Build a **parity harness** that computes both for the same canonical message (where allowed)
-- Watch for **performance** differences on small devices—usually fine, but measure
+## FAQ
 
-## Performance notes and test-vector discipline
+### Is CMAC the same as CBC-MAC?
 
-For most gateway workloads, HMAC-SHA256 and CMAC-AES are fast enough that raw throughput is not the bottleneck—**allocation patterns** and **encoding conversions** are. If you micro-benchmark, compare realistic message sizes (typical ISO payloads, typical JSON webhook bodies) rather than one-byte inputs.
+No. Plain CBC-MAC is only secure for fixed-length messages. CMAC adds the K1/K2 subkey step on the last block, which makes it safe for variable-length messages. For one full block, CMAC is AES(K, M XOR K1), not AES(K, M).
 
-More important than nanoseconds is **vector discipline**: publish a small set of official test vectors per environment (key id, message bytes, full tag, wire tag). When a partner updates a library, rerun the vector suite before you chase “interop ghosts.” If a mismatch appears, treat it as a **contract change** until proven otherwise—especially when languages disagree on UTF-8 normalization or Base64 line wrapping.
+### Can I truncate an HMAC-SHA256 tag?
 
-## How ISO8583Studio helps
+Yes, if the protocol says so. RFC 4231 includes a test case truncated to 128 bits, and many APIs carry 16 or fewer bytes. Keep the leftmost bytes and make sure both sides use the same length.
 
-**ISO8583Studio** is built for payment engineers who need many integrity tools in one workstation session: HMAC, CMAC, MAC/RSA-adjacent workflows, CVV/PIN utilities, and message tooling—so you can isolate whether the problem is cryptography or protocol framing.
+### Why does my AES-CMAC differ from the NIST example only for some lengths?
+
+Your last-block handling is wrong. If it fails only for lengths that are multiples of 16 (including 16 itself), check that you are not padding full blocks. If it fails only for other lengths, check the `80` padding and the use of K2.
+
+### What KCV goes with a CMAC key?
+
+For AES keys, many systems now use the CMAC of a zero block as the KCV; older ones encrypt a zero block. For the SP 800-38B key above those are `7AD386...` and `7DF76B...` respectively. State the method next to the value.
 
 ## Conclusion
 
-HMAC-SHA256 and CMAC-AES are both modern, but they are not substitutes. Pin your spec, log exact bytes, truncate exactly, and automate vectors.
-
-**Download ISO8583Studio** from [iso8583.studio](https://iso8583.studio) and ship authentication tags with evidence—not vibes.
+HMAC-SHA256 and CMAC-AES are both modern, and they are not substitutes. Pin the specification, run the RFC 4231 and SP 800-38B vectors first, log exact bytes and truncate exactly. **Download ISO8583Studio** from [iso8583.studio](https://iso8583.studio), or open the [CMAC](/tools/app/cmac) and [HMAC](/tools/app/hmac) calculators in your browser, and ship authentication tags with evidence.

@@ -3,104 +3,120 @@ title: "Keyshare Generator Guide: Splitting Keys, XOR Components, and Verificati
 description: "Run a practical key ceremony: split keys into components, combine with XOR, verify with KCVs, and test safely using ISO8583Studio."
 date: "2025-07-08"
 tags: [keyshare, key ceremony, XOR, dual control, HSM]
-tools: [keyshare-generator]
+tools: [keyshare-generator, dea-keys]
 category: "Key Management"
 author: "Sourabh Kaushik"
-read_time: "3 min read"
+read_time: "6 min read"
 ---
 
-**Key sharing**—often called split knowledge or component-based key entry—is how payment organizations ensure no single person can possess a production key in full. Custodians hold **components** (sometimes on paper, smart cards, or hardware tokens); an HSM **combines** them inside a secure boundary to form a master key (for example, a ZMK or KEK analog), then emits **Key Check Values** so remote teams can confirm they loaded the same secret.
+**Key sharing**, also called split knowledge or component-based key entry, is how payment organizations make sure no single person ever holds a production key in full. Custodians each hold one **component**, on paper, smart card or token. The HSM **combines** them inside its secure boundary to form a key such as a ZMK or KEK, then reports a **Key Check Value (KCV)** so both parties can confirm they loaded the same secret without revealing it.
 
-For testers, keyshare is both a **process** and a **math** exercise: verify XOR recombination rules, validate check digits where used, and prove end-to-end KCV alignment. **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free cross-platform desktop application for Windows, macOS, and Linux with 77 payment tools, including keyshare utilities alongside Thales, Futurex, Atalla, and SafeNet calculators, TR-31, DEA keys, cryptography, Host Simulator, and HSM Simulator (PayShield 10K).
+For testers, keyshare is both a process and arithmetic: confirm the XOR rule, confirm parity, and prove KCVs line up end to end. This guide works through a three-component ceremony with every value computed, shows what goes wrong with two components and with a single mistyped digit, and covers the ceremony steps around the math. **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free desktop app for Windows, macOS and Linux; its [Keyshare Generator](/tools/app/keyshare-generator) and [DEA Keys](/tools/app/dea-keys) tools also run in the browser.
 
 ## Why split knowledge exists
 
-Regulated environments require **dual control** for critical secrets. The goal is operational:
+PCI PIN and network rules require **dual control** and **split knowledge** for keys that protect other keys. The aims are practical:
 
-- Reduce insider risk
-- Increase tamper evidence
-- Align with audit expectations for key-loading events
+- No insider can reconstruct the key alone
+- Every key-loading event has witnesses and a record
+- Loss of one custodian's material does not expose the key
 
-A calculator or simulator does not replace custodians—it helps engineers **rehearse** and **validate** the mechanics without improvising in production.
+A calculator does not replace custodians. It lets engineers rehearse and check the mechanics with synthetic keys before a real ceremony.
 
-## Components: what “shares” usually mean in payment labs
+## XOR combination
 
-Depending on your procedure, components may be:
+In the usual scheme, components C1 ... Cn have the same length as the key, and:
 
-- **Random shares** XOR-combined to a target key
-- **Printed hex** with check digits
-- **Smart card loads** merged in an HSM
-
-**Testing principle:** always document whether your scheme uses:
-
-- Plain XOR of equal-length parts
-- Additional transformations (some ceremonies include structured formatting)
-
-Never assume “XOR” without referencing your runbook.
-
-## XOR combination: the intuitive core
-
-For many classic schemes, if components `C1`, `C2`, … `Cn` are equal length, the combined key `K` may satisfy:
-
-```
-K = C1 ⊕ C2 ⊕ … ⊕ Cn
+```text
+K = C1 ⊕ C2 ⊕ ... ⊕ Cn
 ```
 
-**Edge cases to test:**
+XOR is commutative, so entry order does not change the result. Any n−1 components together reveal nothing about K, because the missing component could be anything.
 
-| Case | What should happen |
-|------|--------------------|
-| Wrong component | KCV mismatch |
-| Permuted order | If order matters in your scheme, mismatch |
-| Partial entry | HSM should reject incomplete combine |
+Each component is usually generated with odd parity on every byte, like a DES key. The KCV of each component is recorded on its form so the custodian can confirm a correct entry, and the KCV of the combined key is what the two organizations compare.
 
-## Verification: KCV as the universal handshake
+## Worked example: a three-component double-length key
 
-After combination, teams compare **KCV** values. The KCV is a short fingerprint of the key material computed under defined rules (commonly based on encrypting a zero block—**verify your vendor definition**).
+The components below are test values chosen for this article; each has odd parity on every byte. KCVs are the standard DES/TDES definition: encrypt eight zero bytes under the key and keep the first three bytes. All values were computed with pycryptodome.
 
-**Testing workflow:**
+| Item | Value | KCV |
+|------|-------|-----|
+| Component 1 | `0123456789ABCDEF FEDCBA9876543210` | `08D7B4` |
+| Component 2 | `1C587F1C13924FEF 0101010101010101` | `A2C564` |
+| Component 3 | `7CA110454A1A6E57 94B5B6DF7AD6C73D` | `1BA331` |
+| C1 ⊕ C2 | `1D7B3A7B9A398200 FFDDBB9977553311` | (intermediate) |
+| **Key = C1 ⊕ C2 ⊕ C3** | `61DA2A3ED023EC57 6B680D460D83F42C` | **`46A2A4`** |
 
-1. Combine components in the lab HSM (or approved simulator path).
-2. Export or display KCV.
-3. Compare to the **expected KCV** from the partner who originated the key material.
-4. If mismatch, stop: do not proceed to PIN/MAC tests—debug key loading first.
+Check the first byte by hand: `01 ⊕ 1C = 1D`, then `1D ⊕ 7C = 61`. Entering the components in the order 3, 1, 2 gives the same key and the same KCV `46A2A4`.
 
-## Key ceremony outline (high level)
+The combined key has odd parity on every byte. That is not luck: XOR of three odd-parity bytes always has odd parity (the parity bits add up to an odd number).
 
-A typical ceremony includes:
+### The two-component case: parity breaks
 
-1. **Preparation** — validate identities, roles, tamper-evident packaging.
-2. **Entry** — custodians enter components in a defined sequence.
-3. **Combine** — HSM forms the key and stores it in a policy-controlled slot.
-4. **Verify** — KCV check against expected value; sign logs.
-5. **Cleanup** — secure destruction of transient material; lock audit records.
+Combine only components 1 and 2 and you get `1D7B3A7B9A398200 FFDDBB9977553311`. Every byte now has **even** parity, because XOR of two odd-parity bytes is always even. An HSM that checks parity on the combined key will reject it, or adjust it to `1C7A3B7A9B388301 FEDCBA9876543210`.
 
-For engineering tests, mirror steps 2–4 with synthetic keys—never reuse production ceremony procedures on developer laptops.
+The KCV is `69571C` either way, because DES ignores the parity bits. So with two components:
 
-## Table: common failure modes
+- Expect the HSM to adjust parity after combining (most do this automatically)
+- Do not be alarmed that the printed key differs in the last bit of each byte
+- Compare KCVs, not hex, to decide whether two systems hold the same key
 
-| Symptom | Likely cause |
-|---------|--------------|
-| KCV off by policy | Wrong KCV algorithm/truncation |
-| Import succeeds, crypto fails | Wrong key type (AES vs 3DES) |
-| Intermittent success | Non-deterministic component entry or encoding |
+### One mistyped digit
 
-## Using ISO8583Studio alongside keyshare testing
+Suppose the second custodian enters `1E587F...` instead of `1C587F...` (one bit different in the first byte, which also leaves that byte with even parity, so many HSMs flag it at entry). The component KCV becomes `6DDFC8` instead of `A2C564`, and the combined KCV becomes `874157` instead of `46A2A4`.
 
-**ISO8583Studio** integrates keyshare tooling with vendor calculators and TR-31/DEA utilities, plus payment crypto (AES, DES/3DES), RSA/ECDSA, hashing, FPE, EMV tools, and payment primitives (CVV, PIN block, DUKPT, MAC). That lets you run a disciplined pipeline: **combine → KCV → wrap → inject → verify transaction crypto**.
+This is why each component's KCV is checked at entry. A component KCV mismatch tells you **which** custodian to redo; a combined KCV mismatch alone only tells you something is wrong.
 
-## Safety and compliance
+## Verification: KCV as the handshake
 
-Treat lab keys with production discipline when they touch real HSM partitions. Separate environments, restrict exports, and avoid sharing component photographs or chat messages—social channels are not key vaults.
+1. Each custodian enters a component; the HSM displays that component's KCV and the custodian compares it with the form.
+2. The HSM combines the components and displays the key's KCV.
+3. The KCV is compared with the value the originating party sent separately.
+4. If anything mismatches, stop. Do not proceed to PIN or MAC tests until key loading is fixed.
 
-## Rehearsal scripts: make ceremonies repeatable
+Confirm the KCV definition with the other side. Some systems show four or six hex digits, and AES keys may use an encrypt-zeros or CMAC-based KCV. The leading digits of a TDES KCV are the same whatever the length shown.
 
-Before a live ceremony, run a **tabletop** with synthetic components: time each step, assign roles (loader, verifier, witness), and document expected KCV outputs. Capture screenshots or signed logs only where policy allows—never leak real components. After the rehearsal, update your runbook with actual timings and common mistakes your team made. This practice reduces stress and cuts down on “we thought component B was entered twice” incidents that burn entire maintenance windows.
+## Key ceremony outline
 
-## Escrow and recovery: plan for people and process
+1. **Preparation**: confirm identities and roles, inspect tamper-evident envelopes, check the HSM is in the right state.
+2. **Entry**: custodians enter components one at a time, each out of sight of the others.
+3. **Combine**: the HSM forms the key and stores it encrypted under its master key.
+4. **Verify**: KCV comparison against the expected value; sign the log.
+5. **Cleanup**: reseal or destroy component material according to policy; lock the audit record.
 
-Organizations sometimes maintain **escrow** materials for business continuity. Testing escrow recovery in a lab proves you can rebuild access without improvising—again using synthetic keys. Validate that recovered keys match KCV expectations and that escrow access itself generates audit entries your compliance team expects.
+For engineering tests, mirror steps 2 to 4 with synthetic components. The ISO8583Studio HSM Simulator supports generating components (GC) and forming a key from components (FK) in the same way.
+
+## Common mistakes
+
+- **Two-component keys without parity adjustment.** The combined key is even-parity by construction.
+- **Comparing hex instead of KCVs.** Parity adjustment changes the hex but not the key.
+- **Wrong component length.** A 16-hex-digit component combined with a 32-digit one is an error, not a shorter key.
+- **Skipping component KCV checks** and only checking the final KCV, which makes a bad entry hard to locate.
+- **Treating KCVs as secret or as proof of security.** A KCV identifies a key; it is safe to share, and three bytes cannot reveal the key.
+- **Photographing or messaging components.** Chat apps are not key vaults.
+
+## Rehearsal scripts
+
+Before a live ceremony, run a tabletop with synthetic components: time each step, assign loader, verifier and witness roles, and write the expected KCVs in the script. Afterwards, update the runbook with the real timings and the mistakes people made. This cuts "was component B entered twice?" incidents that burn whole maintenance windows.
+
+## FAQ
+
+### Does the order of components matter?
+
+Not for plain XOR. C1 ⊕ C2 ⊕ C3 equals C3 ⊕ C1 ⊕ C2. Some ceremonies still fix the order in the runbook so the log reads consistently.
+
+### Why does my two-component key fail the HSM's parity check?
+
+XOR of two odd-parity values is even-parity on every byte. Let the HSM adjust parity, or adjust it yourself with the DEA Keys tool; the KCV stays the same.
+
+### Can someone recover the key from the KCV?
+
+No. The KCV is the first three bytes of an encryption of zeros. It identifies the key but does not reveal it, which is why it is printed on forms and sent by email.
+
+### How many components should I use?
+
+Two is the minimum for split knowledge; three is common for ZMKs and BDKs, and an odd number of odd-parity components keeps the combined key odd-parity. Follow your network and PCI PIN requirements.
 
 ## Conclusion
 
-Keyshare is how organizations keep powerful secrets from concentrating in one pair of hands—while still enabling reliable verification through KCV alignment. **Get ISO8583Studio** at [https://iso8583.studio](https://iso8583.studio) for a free desktop toolkit that supports keyshare workflows within a complete payment testing environment—from cryptography to simulators.
+Keyshare keeps powerful secrets out of any one pair of hands while still allowing exact verification through KCVs. Check each component, check the combined key, and adjust parity when the component count is even. **Get ISO8583Studio** at [iso8583.studio](https://iso8583.studio), or open the [Keyshare Generator](/tools/app/keyshare-generator) in your browser, and rehearse the worked example before your next ceremony.
