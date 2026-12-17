@@ -15,13 +15,13 @@ import { LATEST_RELEASE, ReleaseAsset } from '../content/release.generated';
  */
 export const RELEASE = {
   /** Current source release. */
-  version: '1.0.18',
+  version: '1.0.19',
   /** ISO date of that release. */
   date: '2026-12-17',
   /** The same date as readers see it. */
   dateLabel: 'Dec 17, 2026',
   /** What changed in it, as the milestone lists put it. */
-  summary: 'AES DUKPT key derivation now follows ANSI X9.24-3 and matches its test vectors.',
+  summary: 'HSM simulator answers CW, CY and KQ: CVV generation and verification, ARQC verification and ARPC generation.',
   /** The version the Windows and macOS installers are built from. */
   installers: LATEST_RELEASE.version,
   license: 'AGPL v3',
