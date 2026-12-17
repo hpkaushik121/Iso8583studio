@@ -60,6 +60,7 @@ const FALLBACK = {
     sha256: '1b0d9fb525c86d316326c274661f8baf06b87b4ac46a5c7f9b12465c545787a1',
   },
   deb: null,
+  dmgArm: null,
 };
 
 const SHA256 = /^[0-9a-f]{64}$/;
@@ -105,6 +106,11 @@ function pick(assets, version, ext) {
     ?? assets.find((a) => a.name.toLowerCase().endsWith(`.${ext}`));
 }
 
+/** The Apple-silicon .dmg, published alongside the universal Intel one. */
+function pickArm(assets, ext) {
+  return assets.find((a) => a.name.toLowerCase().endsWith(`.${ext}`) && /arm64|aarch64/i.test(a.name));
+}
+
 /** "<sha256>  <file>" lines (sha256sum / shasum output) -> { file: sha256 }. */
 function parseSums(text) {
   const out = {};
@@ -127,17 +133,17 @@ async function latest() {
     .map((r) => {
       const version = r.tag_name.replace(/^v/, '');
       const done = r.assets.filter((a) => a.state === undefined || a.state === 'uploaded');
-      return { r, version, parts: versionOf(r.tag_name), dmg: pick(done, version, 'dmg'), exe: pick(done, version, 'exe'), deb: pick(done, version, 'deb'), assets: done };
+      return { r, version, parts: versionOf(r.tag_name), dmg: pick(done, version, 'dmg'), exe: pick(done, version, 'exe'), deb: pick(done, version, 'deb'), dmgArm: pickArm(done, 'dmg'), assets: done };
     })
     .filter((c) => c.dmg && c.exe)
     .sort((a, b) => compareVersions(b.parts, a.parts));
   if (!usable.length) throw new Error('no published release has both a .dmg and an .exe');
 
-  const { r, version, dmg, exe, deb, assets } = usable[0];
+  const { r, version, dmg, exe, deb, dmgArm, assets } = usable[0];
 
   // SHA256SUMS.txt is only fetched when an installer has no digest of its own.
   let sums;
-  const needSums = [dmg, exe, deb].some((a) => a && !/^sha256:[0-9a-f]{64}$/i.test(a.digest ?? ''));
+  const needSums = [dmg, exe, deb, dmgArm].some((a) => a && !/^sha256:[0-9a-f]{64}$/i.test(a.digest ?? ''));
   const sumsAsset = assets.find((a) => /^sha256sums(\.txt)?$/i.test(a.name));
   if (needSums && sumsAsset) {
     try {
@@ -164,6 +170,7 @@ async function latest() {
     dmg: asset(dmg, 'dmg'),
     exe: asset(exe, 'exe'),
     deb: asset(deb, 'deb'),
+    dmgArm: asset(dmgArm, 'dmgArm'),
   };
 }
 
@@ -182,7 +189,7 @@ if (process.env.RELEASE_OFFLINE === '1') {
 
 // Only github.com release-asset URLs are ever written into the page.
 const assetUrl = new RegExp(`^https://github\\.com/${REPO.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/releases/download/[^\\s"'<>]+$`, 'i');
-for (const slot of ['dmg', 'exe', 'deb']) {
+for (const slot of ['dmg', 'exe', 'deb', 'dmgArm']) {
   if (release[slot] && !assetUrl.test(release[slot].url)) {
     console.warn(`release: unexpected ${slot} URL ${release[slot].url}; using the last-known release`);
     release = FALLBACK;
@@ -222,6 +229,8 @@ writeFileSync(OUT,
   `  readonly exe: ReleaseAsset;\n` +
   `  /** Present once a release ships a Linux package. */\n` +
   `  readonly deb: ReleaseAsset | null;\n` +
+  `  /** The Apple-silicon .dmg, when the release ships one. */\n` +
+  `  readonly dmgArm: ReleaseAsset | null;\n` +
   `  /** 'github-api' when read live at build time, 'fallback' when the API was unreachable. */\n` +
   `  readonly source: 'github-api' | 'fallback';\n` +
   `}\n\n` +

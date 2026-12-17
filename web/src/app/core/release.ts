@@ -36,6 +36,6 @@ export const INSTALLERS_CURRENT = LATEST_RELEASE.version === RELEASE.version;
 
 /** The installers that have a published SHA-256, for the checksum table. */
 export const INSTALLER_SUMS: readonly { file: string; sha256: string }[] =
-  [LATEST_RELEASE.dmg, LATEST_RELEASE.exe, LATEST_RELEASE.deb]
+  [LATEST_RELEASE.dmg, LATEST_RELEASE.dmgArm, LATEST_RELEASE.exe, LATEST_RELEASE.deb]
     .filter((a): a is ReleaseAsset & { sha256: string } => !!a?.sha256)
     .map((a) => ({ file: a.file, sha256: a.sha256 }));

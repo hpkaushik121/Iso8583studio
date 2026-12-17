@@ -249,6 +249,13 @@
 
 .dx-platform-get .btn { width: 100%; }
 
+.gd-section .dx-platform-alt {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+}
+
 /* ---- Column counts, on the width of the content column ------------------ */
 
 @container gd-main (max-width: 799px) {

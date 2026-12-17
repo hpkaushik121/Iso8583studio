@@ -57,6 +57,10 @@ const EXE = INSTALLERS.exe.url;
                 <div class="dx-platform-get">
                   <a class="btn btn--primary" href="${DMG}"><ui-icon name="download-simple" [size]="16" />Download .dmg</a>
                 </div>
+                @if (dmgArm; as arm) {
+                  <p class="dx-platform-alt">Runs on every Mac. On Apple silicon, the
+                    <a class="dx-link" [href]="arm.url">native arm64 .dmg</a> starts faster.</p>
+                }
               </div>
             </div>
             <div class="dx-platform-cell ds-item" [style.--d]="400">
@@ -175,6 +179,8 @@ export class DownloadPage {
   protected readonly sums = INSTALLER_SUMS;
   /** The Linux package, once a release ships one. */
   protected readonly deb = INSTALLERS.deb;
+  /** The Apple-silicon build, once a release ships one. */
+  protected readonly dmgArm = INSTALLERS.dmgArm;
   protected readonly releaseUrl = INSTALLERS.url;
 
   protected readonly inside: GuideFeature[] = [
