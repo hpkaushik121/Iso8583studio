@@ -1,0 +1,190 @@
+/* ==========================================================================
+   Practice labs (/labs, /labs/<slug>): `lab-` and `labs-`.
+
+   Built on the long-form shell, so these rules ship inside the longform
+   bundle (imported by longform.css). Every selector is prefixed; the bundle
+   stays loaded after a visit, so nothing here may match another page.
+   ========================================================================== */
+
+/* ---- Hub: progress ------------------------------------------------------ */
+
+.labs-progress {
+    margin: 4px 0 22px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--bg);
+    box-shadow: inset 0 1px 0 rgba(233, 236, 245, .05);
+}
+
+.labs-progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.labs-progress-k { color: var(--faint); font-size: var(--fs-caption); letter-spacing: .09em; text-transform: uppercase; }
+.labs-progress-v { color: var(--text); font-family: var(--mono); font-size: var(--fs-sm); }
+
+.labs-meter {
+    position: relative;
+    height: 6px;
+    overflow: hidden;
+    border-radius: var(--r-pill);
+    background: var(--card-deep);
+}
+
+.labs-meter-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--blue), var(--teal-hi));
+    transition: width var(--dur) var(--ease);
+}
+
+.labs-progress-note { margin: 12px 0 0; color: var(--faint); font-size: var(--fs-sm); line-height: 1.6; }
+
+.labs-reset {
+    margin-left: 6px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid rgba(106, 183, 255, .35);
+    background: none;
+    color: var(--blue-hi);
+    font: inherit;
+    cursor: pointer;
+}
+
+.labs-reset:hover { border-bottom-color: rgba(100, 216, 203, .5); color: var(--teal-hi); }
+
+/* ---- Hub: cards --------------------------------------------------------- */
+
+.lab-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lab-card.is-done { border-color: var(--teal-line); }
+.lab-card.is-done .lf-card-ico { color: var(--teal-hi); }
+
+.lab-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border: 1px solid var(--line2);
+    border-radius: var(--r-pill);
+    background: var(--card-deep);
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+
+.lab-pill--started { border-color: var(--blue-line); background: var(--blue-wash); color: var(--blue-hi); }
+.lab-pill--done { border-color: var(--teal-line); background: var(--teal-wash); color: var(--teal-hi); }
+
+/* ---- Lab page ----------------------------------------------------------- */
+
+.lab-teaches { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+
+.lab-teaches li {
+    padding: 4px 11px;
+    border: 1px solid var(--line2);
+    border-radius: var(--r-pill);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+.lab-inputs td:first-child { width: 34%; }
+.lab-value { display: inline-flex; align-items: flex-start; gap: 8px; max-width: 100%; }
+.lab-value .ref-mono { color: var(--text); }
+.lab-note { display: block; margin-top: 4px; color: var(--faint); font-size: var(--fs-sm); }
+
+.lab-copy {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--line2);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--faint);
+    cursor: pointer;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.lab-copy:hover { border-color: var(--line-hi); color: var(--text); }
+.lab-copy.is-copied { color: var(--teal-hi); }
+
+.lab-fine { max-width: 68ch; margin: -10px 0 20px; color: var(--faint); font-size: var(--fs-sm); line-height: 1.6; }
+
+/* Self-check */
+.lab-check {
+    margin: 0 0 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--bg);
+    transition: border-color var(--dur) var(--ease);
+}
+
+.lab-check.is-pass { border-color: var(--teal-line); }
+
+.lab-check-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    color: var(--text);
+    font-size: var(--fs-base);
+    font-weight: 500;
+}
+
+.lab-check-row { display: flex; align-items: flex-start; gap: 10px; }
+
+.lab-input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--card-deep);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    resize: vertical;
+    transition: border-color var(--dur) var(--ease);
+}
+
+.lab-input::placeholder { color: var(--faint); }
+.lab-input:focus { border-color: var(--focus-ring); outline: none; }
+.lab-check-go { flex: none; }
+
+.lab-verdict { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-size: var(--fs-sm); line-height: 1.6; }
+.lab-verdict .ui-icon { flex: none; margin-top: 1px; }
+.lab-verdict--ok { color: var(--teal-hi); }
+.lab-verdict--bad { color: var(--amber-hi); }
+
+/* Previous / all / next */
+.lab-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 4px 0 24px; }
+
+.lab-nav-link {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--line2);
+    border-radius: var(--r-md);
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease);
+}
+
+.lab-nav-link:hover { border-color: var(--blue-line); color: var(--text); }
+.lab-nav-link--next { text-align: right; }
+.lab-nav-k { color: var(--faint); font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; }
+
+@media (max-width: 560px) {
+    .lab-check-row { flex-direction: column; align-items: stretch; }
+    .lab-inputs td:first-child { width: auto; }
+    .lab-nav-link--next { text-align: left; }
+}

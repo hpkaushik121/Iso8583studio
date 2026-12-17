@@ -63,7 +63,7 @@ const PENDING_KEY = 'iso8583_enquiry_pending';
           <div class="lead-box lead-box--ok" role="status">
             @if (updates()) {
               <span class="lead-box-title"><ui-icon name="check-circle" [size]="20" />Thanks — you are on the list</span>
-              <span class="lead-box-text">We will email you when a release ships.</span>
+              <span class="lead-box-text">{{ sentText() || 'We will email you when a release ships.' }}</span>
             } @else {
               <span class="lead-box-title"><ui-icon name="check-circle" [size]="20" />Thanks — that's with us</span>
               <span class="lead-box-text">We answer engagement enquiries within one business week, usually sooner.</span>
@@ -140,9 +140,9 @@ const PENDING_KEY = 'iso8583_enquiry_pending';
 
             <div class="lead-actions">
               <button class="btn btn--primary btn--glow" type="submit">
-                {{ updates() ? 'Email me release notes' : 'Send enquiry' }}<ui-icon name="arrow-right" [size]="16" />
+                {{ submitLabel() || (updates() ? 'Email me release notes' : 'Send enquiry') }}<ui-icon name="arrow-right" [size]="16" />
               </button>
-              <span class="lead-fineprint">{{ updates() ? 'Optional. Release notes and new simulators only, no sharing.' : 'Goes straight to a human. No newsletter, no sharing.' }}</span>
+              <span class="lead-fineprint">{{ fineprint() || (updates() ? 'Optional. Release notes and new simulators only, no sharing.' : 'Goes straight to a human. No newsletter, no sharing.') }}</span>
             </div>
           </form>
         }
@@ -159,6 +159,10 @@ export class LeadForm {
   readonly anchor = input('enquiry');
   /** 'updates' asks for an email address only: the release-notes sign-up. */
   readonly variant = input<'enquiry' | 'updates'>('enquiry');
+  /** Copy overrides for another use of the updates sign-up (the labs' "send me the next lab"); empty keeps the defaults. */
+  readonly submitLabel = input('');
+  readonly fineprint = input('');
+  readonly sentText = input('');
   /** The submission came back accepted (the same moment generate_lead is reported). */
   readonly delivered = output<void>();
 

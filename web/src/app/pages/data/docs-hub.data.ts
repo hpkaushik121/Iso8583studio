@@ -86,6 +86,7 @@ export const HUB_SOLUTIONS: readonly HubSolution[] = [
 ];
 
 export const HUB_RESOURCES: readonly HubResource[] = [
+  { icon: 'flask', title: 'Practice Labs', href: '/labs', desc: 'Six guided exercises with test keys and a self-check: TR-31, PIN translation, DUKPT AES, ARQC, ISO 8583 and retail MAC.' },
   { icon: 'download-simple', title: 'Installation', href: '/docs/installation', desc: 'Prerequisites and install steps for Windows, macOS and Linux, plus building from source.' },
   { icon: 'tag', title: 'Versions', href: '/docs/versions', desc: `Current release (v${RELEASE.version}), the release channel and upgrade notes.` },
   { icon: 'git-pull-request', title: 'How to Contribute', href: '/docs/contributing', desc: 'Kotlin Multiplatform dev setup, project layout, code style and the PR flow.' },

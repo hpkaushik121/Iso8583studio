@@ -185,6 +185,8 @@ export class AnalyticsService {
       return { group: 'reference', id: seg.length <= 2 ? seg[1] || 'index' : `${seg[1]}/${slug}` };
     }
 
+    if (seg[0] === 'labs') return { group: 'labs', id: seg.length === 1 ? 'index' : seg[1] };
+
     if (seg[0] === 'about' || seg[0] === 'authors') return { group: 'about', id: slug };
     if (/^(privacy-policy|terms-and-conditions)$/.test(slug)) return { group: 'legal', id: slug };
     if (SOLUTION_PAGES.includes(seg[0])) return { group: 'solution', id: seg[0] };
@@ -953,6 +955,24 @@ export class AnalyticsService {
       link_url: this.trim100(path),
       link_text: this.trim100(referrer ? this.domainOf(referrer) : '(direct)'),
     });
+  }
+
+  /**
+   * The practice labs (/labs/*). lab_start fires once per view, on the first
+   * tool link or check box the reader touches; lab_check on every check run,
+   * with its outcome; lab_complete when the last check of a lab first passes
+   * in this browser. Only ids and the outcome are sent, never what was pasted.
+   * lab_id, check_id and check_result are new parameters: register them as
+   * event-scoped custom dimensions in GA4 to report on them.
+   */
+  reportLabStart(labId: string, via: string): void {
+    this.trackOnce(`lab_start:${labId}`, 'lab_start', { lab_id: labId, cta_location: via });
+  }
+  reportLabCheck(labId: string, checkId: string, pass: boolean): void {
+    this.track('lab_check', { lab_id: labId, check_id: checkId, check_result: pass ? 'pass' : 'fail' });
+  }
+  reportLabComplete(labId: string): void {
+    this.track('lab_complete', { lab_id: labId });
   }
 
   reportSectionView(name: string, index: number): void {

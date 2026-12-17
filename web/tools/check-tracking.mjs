@@ -147,6 +147,8 @@ const GUIDE_SECTIONS = {
   '/privacy-policy': ['overview', 'data-collection', 'data-usage', 'data-sharing', 'security', 'retention', 'rights', 'cookies', 'international', 'minors', 'updates', 'compliance'],
   '/terms-and-conditions': [],
   '/pro': ['what', 'register', 'faq'],
+  '/labs': ['labs', 'how', 'updates', 'enquiry'],
+  '/labs/tr31-key-block-zpk': ['background', 'inputs', 'steps', 'check', 'next', 'enquiry'],
 };
 
 /*
@@ -223,6 +225,8 @@ for (const route of pages) {
 
   if (route === '/docs') expect(route, doc, 'a.hub-card .hub-title', 28);
   if (route === '/contact') expect(route, doc, 'a.hub-card .hub-title .badge', 4);
+  if (route === '/labs') expect(route, doc, 'a.hub-card.lab-card .hub-title .badge', 6, true);
+  if (route.startsWith('/labs/')) expect(route, doc, 'a.hub-app-link[data-surface="lab"][data-tool]');
   if (route === '/simulator') expect(route, doc, 'a.hub-card .hub-title', 9);
   if (route === '/privacy-policy') expect(route, doc, 'a.hub-card .hub-title', 2);
   if (route === '/download') {

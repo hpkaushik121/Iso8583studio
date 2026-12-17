@@ -203,6 +203,7 @@ const SECTIONS = [
   ['Tool guides', (r) => r.startsWith('/tools/') && !r.startsWith('/tools/app')],
   ['Tools in the browser', (r) => r.startsWith('/tools/app')],
   ['Reference', (r) => r.startsWith('/reference/')],
+  ['Practice labs', (r) => r === '/labs' || r.startsWith('/labs/')],
   ['Documentation and download', (r) => r === '/docs' || r.startsWith('/docs/') || r === '/download'],
   ['Services and Pro', (r) => ['/emv-certification', '/middleware', '/kernel', '/cloud-simulators', '/pro'].includes(r)],
   ['Blog', (r) => r === '/blogs' || r.startsWith('/blogs/')],

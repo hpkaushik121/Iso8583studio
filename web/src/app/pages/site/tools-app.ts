@@ -201,6 +201,8 @@ const HEADER_KEY = 'ta-header';
             <a routerLink="/tools/app">All tools in the browser</a>
             <span aria-hidden="true">·</span>
             <a routerLink="/download">Download the desktop app</a>
+            <span aria-hidden="true">·</span>
+            <a routerLink="/labs">Practice labs</a>
           </p>
           @if (siblings().length) {
             <h3 class="ta-about-sub">More {{ pageCategory()!.label }}</h3>

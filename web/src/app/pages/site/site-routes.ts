@@ -7,6 +7,7 @@ import { downloadJsonLd } from './catalog.data';
 import { RELEASE } from '../../core/release';
 import { CLOUD_SIMULATORS_FAQ, EMV_CERTIFICATION_FAQ, HOME_FAQ, KERNEL_FAQ, MIDDLEWARE_FAQ, PRO_FAQ } from './faq.data';
 import { referenceRoutes } from './reference.routes';
+import { labsRoutes } from './labs.routes';
 
 /** One lazy component per page. */
 export const siteRoutes: Routes = [
@@ -490,7 +491,7 @@ export const siteRoutes: Routes = [
     resolve: { styles: styleBundles('guide', 'sims') },
     data: { seo: {
       "title": "payShield 10K Simulator, Free & Open Source | ISO8583Studio",
-      "description": "Free Thales payShield 10K HSM simulator: 41 host commands for keys, PIN, MAC, RSA and DUKPT. Runs beside the ISO 8583 host, POS and APDU simulators.",
+      "description": "Free Thales payShield 10K HSM simulator: 44 host commands for keys, PIN, MAC, RSA and DUKPT. Runs beside the ISO 8583 host, POS and APDU simulators.",
       "keywords": "HSM simulator, HSM vendor profiles, SafeNet Luna, Utimaco CryptoServer, Futurex Excrypt, nCipher nShield, Thales payShield 10K emulator, payShield 9000, hardware security module, HSM emulator, payment HSM, key management, PIN block operations, PIN translation, PIN verification, DUKPT key derivation, ZMK zone master key, ZPK zone PIN key, TPK terminal PIN key, BDK base derivation key, ZEK zone encryption key, 3DES encryption, AES encryption, RSA key generation, MAC generation, ISO 9797, LMK local master key, key check value KCV, PIN block format, ISO 9564, VISA PVV, IBM 3624 PIN, cryptographic operations, payment security, HSM host commands, payShield commands, HSM testing, payment cryptography, financial HSM, key injection, secure key storage, HSM API, PIN encryption",
       "path": "/simulator/hsm",
       "ogType": "article",
@@ -675,4 +676,6 @@ export const siteRoutes: Routes = [
   },
   // /reference/*: EMV tag and payShield command pages (reference.routes.ts).
   ...referenceRoutes,
+  // /labs and /labs/<slug>: the practice labs (labs.routes.ts).
+  ...labsRoutes,
 ];

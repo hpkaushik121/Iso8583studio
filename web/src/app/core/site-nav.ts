@@ -64,6 +64,7 @@ export const RESOURCES: NavLink[] = [
   { label: 'EMV Tag Reference', link: '/reference/emv-tags' },
   { label: 'payShield Commands', link: '/reference/payshield-commands' },
   { label: 'End to End', link: '/end-to-end' },
+  { label: 'Practice Labs', link: '/labs' },
   { label: 'Compare', link: '/compare' },
   { label: 'About', link: '/about' },
   { label: 'Contact', link: '/contact' },
