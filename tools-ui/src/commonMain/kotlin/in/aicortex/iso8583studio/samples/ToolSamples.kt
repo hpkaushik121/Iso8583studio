@@ -114,9 +114,9 @@ object ToolSamples {
         "dukpt-aes" to mapOf(
             "tab" to "0", "designation" to "BDK", "initialKeyType" to "AES-128", "workingKeyType" to "AES-128",
             "bdk" to AES_BDK, "ksn" to AES_KSN,
-            "pin.pek" to "00B8D8632E8BBA988ACD15D8BF022DDF", "pin.pinBlock" to "441234AAAAAAAAAA0123456789ABCDEF",
-            "mac.key" to "2EF1345464E8DC8F51D49AE0360D04FB", "mac.data" to "8C9ED6C8616BF534B77D339BE0C2CB5C",
-            "data.dek" to "952E49A205C12ECB4DF8ADD5581AD8AD", "data.type" to "ASCII", "data.data" to "Hello, World!",
+            "pin.pek" to "AF8CB133A78F8DC2D1359F18527593FB", "pin.pinBlock" to "441234AAAAAAAAAA0123456789ABCDEF",
+            "mac.key" to "A2DC23DE6FDE0824A2BC321E08E4B8B7", "mac.data" to "8C9ED6C8616BF534B77D339BE0C2CB5C",
+            "data.dek" to "A308E080DD15A1B741F1721BF67DE11C", "data.type" to "ASCII", "data.data" to "Hello, World!",
         ),
         "tr31-key-blocks" to mapOf(
             "tab" to "0", "kbpk" to TR31_KBPK, "plainKey" to TR31_KEY,

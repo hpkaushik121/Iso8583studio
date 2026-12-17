@@ -193,6 +193,38 @@ class ToolSamplesTest {
     }
 
     @Test
+    fun `DUKPT AES reproduces the ANSI X9_24-3 test vectors`() {
+        val bdk = "FEDCBA9876543210F1F1F1F1F1F1F1F1"
+        fun keys(k: String, ksn: String, designation: String = "BDK", working: String = "AES-128") =
+            DUKPTAESService.deriveKeys(k, ksn, designation, "AES-128", working)
+
+        val one = keys(bdk, "123456789012345600000001")
+        assertEquals("1273671EA26AC29AFA4D1084127652A1", one["Initial Key (IK)"])
+        assertEquals("4F21B565BAD9835E112B6465635EAE44", one["Transaction Key"])
+        assertEquals("AF8CB133A78F8DC2D1359F18527593FB", one["PIN Encryption Key (PEK)"])
+        assertEquals("A2DC23DE6FDE0824A2BC321E08E4B8B7", one["MAC Key"])
+        assertEquals("A308E080DD15A1B741F1721BF67DE11C", one["Data Encryption Key (DEK)"])
+
+        val two = keys(bdk, "123456789012345600000002")
+        assertEquals("2F34D68DE10F68D38091A73B9E7C437C", two["Transaction Key"])
+        assertEquals("D30BDC73EC9714B000BEC66BDB7B6D09", two["PIN Encryption Key (PEK)"])
+
+        // Starting from the initial key gives the same transaction keys.
+        assertEquals(one["Transaction Key"], keys("1273671EA26AC29AFA4D1084127652A1", "123456789012345600000001", "IK")["Transaction Key"])
+
+        // A multi-bit counter walks one step per set bit; 3 = 2 then 3.
+        val three = keys(bdk, "123456789012345600000003")
+        assertEquals("031504E530365CF81264238540518318", three["Transaction Key"])
+
+        // AES-256 BDK: the initial key takes two derivation blocks.
+        val big = DUKPTAESService.deriveKeys(bdk + bdk, "123456789012345600000001", "BDK", "AES-256", "AES-256")
+        assertEquals("CE9CE0C101D1138F97FB6CAD4DF045A7083D4EAE2D35A31789D01CCF0949550F", big["Initial Key (IK)"])
+
+        // A TDEA working key changes the algorithm indicator, so the key differs from the AES one.
+        assertEquals("630C706D9546E47D4449313F61C4D4AB", keys(bdk, "123456789012345600000001", working = "2TDEA")["PIN Encryption Key (PEK)"])
+    }
+
+    @Test
     fun `TR-31 example unwraps the X9_143 sample block and wraps a block that unwraps`() {
         val s = sample("tr31-key-blocks")
         val decoded = Tr31CryptoService.decode(s.getValue("decode.kbpk"), s.getValue("decode.keyBlock"))

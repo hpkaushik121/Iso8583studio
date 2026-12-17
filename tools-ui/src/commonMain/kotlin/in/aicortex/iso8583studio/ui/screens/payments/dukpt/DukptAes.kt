@@ -129,133 +129,70 @@ object DUKPTAESLogManager {
 /**
  * AES DUKPT Service — ANSI X9.24-3:2017
  *
- * Key derivation hierarchy:
- *   BDK → IK (Initial Key) via NIST SP 800-108 CMAC-KDF
- *   IK  → Transaction Key via DUKPT tree (CMAC-based NRKGP)
- *   TK  → Working Keys via key usage derivation:
- *         PIN Encryption  (keyUsage = 0x1000)
- *         MAC Generation  (keyUsage = 0x2000)
- *         Data Encryption (keyUsage = 0x3000)
+ * Every key is one or more AES-ECB encryptions of a 16-byte derivation data block under the
+ * parent key (the standard's Derive_Key), not a CMAC:
+ *
+ *   BDK → Initial Key       usage 0x8001, data ends in the 8-byte Initial Key ID
+ *   IK  → Transaction key   usage 0x8000, one step per set counter bit, MSB first
+ *   TK  → Working keys      PIN 0x1000, MAC generation 0x2000, data (both ways) 0x3002
+ *
+ * Checked against the standard's test vectors in DukptAesVectorsTest.
  */
 object DUKPTAESService {
 
-    // ── Key Usage constants per ANSI X9.24-3 Table 3 ──
-    private const val KEY_DERIVATION: Int = 0x0000   // intermediate derivation
+    // ── Key usage indicators, X9.24-3 Table 2 ──
     private const val PIN_ENCRYPTION: Int = 0x1000
     private const val MAC_GENERATION: Int = 0x2000
-    private const val DATA_ENCRYPTION_ENCRYPT: Int = 0x3000
-    private const val DATA_ENCRYPTION_DECRYPT: Int = 0x3001
     private const val DATA_ENCRYPTION_BOTH: Int = 0x3002
+    private const val KEY_DERIVATION: Int = 0x8000
+    private const val KEY_DERIVATION_INITIAL_KEY: Int = 0x8001
 
-    // ── NIST SP 800-108 CMAC-KDF (counter mode) ──
-    // derivation_data = [01] || key_usage(2) || separator(1) || key_derivation_key_length(2)
-    private fun deriveKeyFromKdk(kdk: ByteArray, keyUsage: Int, derivedKeyLen: Int = kdk.size): ByteArray {
-        val L = derivedKeyLen * 8 // length in bits
-        val blocksNeeded = (derivedKeyLen + 15) / 16
-        val derived = ByteArray(blocksNeeded * 16)
-        for (counter in 1..blocksNeeded) {
-            val derivationData = byteArrayOf(
-                counter.toByte(),                            // counter [1]
-                (keyUsage shr 8).toByte(),                   // key usage high byte
-                (keyUsage and 0xFF).toByte(),                // key usage low byte
-                0x00,                                        // separator
-                (L shr 8).toByte(),                          // derived key length (bits) high
-                (L and 0xFF).toByte()                        // derived key length (bits) low
-            )
-            val block = AesCalculatorEngine.computeCmac(derivationData, kdk)
-            block.copyInto(derived, (counter - 1) * 16)
-        }
-        return derived.copyOf(derivedKeyLen)
+    /** Algorithm indicator and key length in bits for a derived key type. */
+    private fun keyType(name: String): Pair<Int, Int> = when (name) {
+        "2TDEA" -> 0x0000 to 128
+        "3TDEA" -> 0x0001 to 192
+        "AES-128" -> 0x0002 to 128
+        "AES-192" -> 0x0003 to 192
+        "AES-256" -> 0x0004 to 256
+        else -> error("Unsupported key type: $name")
     }
 
-    // ── BDK → Initial Key (IK) ──
-    // IK = KDF(BDK, derivation_data) where derivation_data includes the Initial Key ID (IKSN)
-    private fun deriveInitialKey(bdk: ByteArray, ksn: ByteArray, ikLen: Int = bdk.size): ByteArray {
-        // IKSN = KSN with counter bits zeroed (last 4 bytes, low 32 bits of counter)
-        val iksn = ksn.copyOf()
-        // For AES DUKPT: 32-bit counter in the rightmost 4 bytes
-        // Zero out the counter: last 4 bytes
-        val ksnLen = iksn.size
-        iksn[ksnLen - 4] = 0
-        iksn[ksnLen - 3] = 0
-        iksn[ksnLen - 2] = 0
-        iksn[ksnLen - 1] = 0
-
-        // Derivation data for IK: [01] || IKSN(8) || KEY_DERIVATION(2) || separator(1) || L(2)
-        val L = ikLen * 8
-        val blocksNeeded = (ikLen + 15) / 16
-        val derived = ByteArray(blocksNeeded * 16)
-        for (counter in 1..blocksNeeded) {
-            val derivationData = byteArrayOf(counter.toByte()) + iksn +
-                byteArrayOf(
-                    (KEY_DERIVATION shr 8).toByte(), (KEY_DERIVATION and 0xFF).toByte(),
-                    0x00,
-                    (L shr 8).toByte(), (L and 0xFF).toByte()
-                )
-            val block = AesCalculatorEngine.computeCmac(derivationData, bdk)
-            block.copyInto(derived, (counter - 1) * 16)
-        }
-        return derived.copyOf(ikLen)
+    private fun aesTypeOf(key: ByteArray): String = when (key.size) {
+        16 -> "AES-128"
+        24 -> "AES-192"
+        32 -> "AES-256"
+        else -> error("The key must be an AES key of 16, 24 or 32 bytes")
     }
 
-    // ── IK → Transaction Key via DUKPT tree ──
-    // Walk the counter bits from MSB to LSB, deriving intermediate keys
-    private fun deriveTransactionKey(ik: ByteArray, ksn: ByteArray): ByteArray {
-        val ksnLen = ksn.size
-        // Extract the 32-bit counter from the last 4 bytes
-        val counter = ((ksn[ksnLen - 4].toInt() and 0xFF) shl 24) or
-                ((ksn[ksnLen - 3].toInt() and 0xFF) shl 16) or
-                ((ksn[ksnLen - 2].toInt() and 0xFF) shl 8) or
-                (ksn[ksnLen - 1].toInt() and 0xFF)
-
-        // Build KSN with counter zeroed for tree walking
-        val baseKsn = ksn.copyOf()
-        baseKsn[ksnLen - 4] = 0
-        baseKsn[ksnLen - 3] = 0
-        baseKsn[ksnLen - 2] = 0
-        baseKsn[ksnLen - 1] = 0
-
-        var currentKey = ik.copyOf()
-
-        // Walk each set bit from MSB to LSB (32-bit counter)
-        for (shiftReg in 31 downTo 0) {
-            val bit = 1 shl shiftReg
-            if (counter and bit != 0) {
-                // Set this bit in baseKsn counter
-                val currentCounter = ((baseKsn[ksnLen - 4].toInt() and 0xFF) shl 24) or
-                        ((baseKsn[ksnLen - 3].toInt() and 0xFF) shl 16) or
-                        ((baseKsn[ksnLen - 2].toInt() and 0xFF) shl 8) or
-                        (baseKsn[ksnLen - 1].toInt() and 0xFF)
-                val newCounter = currentCounter or bit
-                baseKsn[ksnLen - 4] = (newCounter shr 24).toByte()
-                baseKsn[ksnLen - 3] = (newCounter shr 16).toByte()
-                baseKsn[ksnLen - 2] = (newCounter shr 8).toByte()
-                baseKsn[ksnLen - 1] = newCounter.toByte()
-
-                // Derive next level key: KDF(currentKey, baseKsn)
-                currentKey = deriveIntermediateKey(currentKey, baseKsn)
-            }
+    /**
+     * Derive_Key. Derivation data: version 01, block counter, key usage (2), algorithm (2),
+     * length in bits (2), then either the 8-byte Initial Key ID (initial key only) or its
+     * rightmost 4 bytes followed by the 4-byte transaction counter.
+     */
+    private fun deriveKey(
+        derivationKey: ByteArray, keyUsage: Int, derivedType: String,
+        initialKeyId: ByteArray, counter: Int, initialKey: Boolean = false
+    ): ByteArray {
+        val (algorithm, bits) = keyType(derivedType)
+        val data = ByteArray(16)
+        data[0] = 0x01
+        data[2] = (keyUsage shr 8).toByte(); data[3] = keyUsage.toByte()
+        data[4] = (algorithm shr 8).toByte(); data[5] = algorithm.toByte()
+        data[6] = (bits shr 8).toByte(); data[7] = bits.toByte()
+        if (initialKey) {
+            initialKeyId.copyInto(data, 8, 0, 8)
+        } else {
+            initialKeyId.copyInto(data, 8, 4, 8)
+            data[12] = (counter ushr 24).toByte(); data[13] = (counter ushr 16).toByte()
+            data[14] = (counter ushr 8).toByte(); data[15] = counter.toByte()
         }
-        return currentKey
-    }
-
-    // Derive intermediate/leaf key using CMAC-KDF with KSN as derivation context
-    private fun deriveIntermediateKey(parentKey: ByteArray, ksn: ByteArray): ByteArray {
-        val keyLen = parentKey.size
-        val L = keyLen * 8
-        val blocksNeeded = (keyLen + 15) / 16
-        val derived = ByteArray(blocksNeeded * 16)
-        for (counter in 1..blocksNeeded) {
-            val derivationData = byteArrayOf(counter.toByte()) + ksn +
-                byteArrayOf(
-                    (KEY_DERIVATION shr 8).toByte(), (KEY_DERIVATION and 0xFF).toByte(),
-                    0x00,
-                    (L shr 8).toByte(), (L and 0xFF).toByte()
-                )
-            val block = AesCalculatorEngine.computeCmac(derivationData, parentKey)
-            block.copyInto(derived, (counter - 1) * 16)
+        val blocks = (bits + 127) / 128
+        val out = ByteArray(blocks * 16)
+        for (i in 1..blocks) {
+            data[1] = i.toByte()
+            AesCalculatorEngine.encryptECB(data, derivationKey).copyInto(out, (i - 1) * 16, 0, 16)
         }
-        return derived.copyOf(keyLen)
+        return out.copyOf(bits / 8)
     }
 
     // ── Public API ──
@@ -266,22 +203,36 @@ object DUKPTAESService {
     ): Map<String, String> {
         val baseKeyBytes = baseKey.decodeHex()
         val ksnBytes = ksn.decodeHex()
+        check(ksnBytes.size == 12) { "The KSN must be 12 bytes: an 8-byte Initial Key ID and a 4-byte counter" }
+        // The initial key and every derivation key have the BDK's own AES size.
+        val derivationType = aesTypeOf(baseKeyBytes)
+        val initialKeyId = ksnBytes.copyOf(8)
+        val counter = ((ksnBytes[8].toInt() and 0xFF) shl 24) or ((ksnBytes[9].toInt() and 0xFF) shl 16) or
+            ((ksnBytes[10].toInt() and 0xFF) shl 8) or (ksnBytes[11].toInt() and 0xFF)
 
-        // Step 1: Get Initial Key
+        // Step 1: Initial Key
         val ik = if (inputKeyDesignation == "IK") {
             baseKeyBytes
         } else {
-            deriveInitialKey(baseKeyBytes, ksnBytes, baseKeyBytes.size)
+            deriveKey(baseKeyBytes, KEY_DERIVATION_INITIAL_KEY, derivationType, initialKeyId, 0, initialKey = true)
         }
 
-        // Step 2: Derive Transaction Key from IK via tree
-        val txKey = deriveTransactionKey(ik, ksnBytes)
+        // Step 2: walk the counter's set bits, most significant first
+        var txKey = ik
+        var workingCounter = 0
+        for (shift in 31 downTo 0) {
+            val mask = 1 shl shift
+            if (counter and mask != 0) {
+                workingCounter = workingCounter or mask
+                txKey = deriveKey(txKey, KEY_DERIVATION, derivationType, initialKeyId, workingCounter)
+            }
+        }
 
-        // Step 3: Derive working keys from Transaction Key
-        val workingKeyLen = DUKPTAESValidationUtils.getExpectedLength(workingKeyType) / 2
-        val pek = deriveKeyFromKdk(txKey, PIN_ENCRYPTION, workingKeyLen)
-        val macKey = deriveKeyFromKdk(txKey, MAC_GENERATION, workingKeyLen)
-        val dek = deriveKeyFromKdk(txKey, DATA_ENCRYPTION_BOTH, workingKeyLen)
+        // Step 3: working keys for this transaction
+        val pek = deriveKey(txKey, PIN_ENCRYPTION, workingKeyType, initialKeyId, counter)
+        val macKey = deriveKey(txKey, MAC_GENERATION, workingKeyType, initialKeyId, counter)
+        val dek = deriveKey(txKey, DATA_ENCRYPTION_BOTH, workingKeyType, initialKeyId, counter)
+        val tdea = workingKeyType.endsWith("TDEA")
 
         return mapOf(
             "Initial Key (IK)" to ik.toHex().uppercase(),
@@ -289,11 +240,11 @@ object DUKPTAESService {
             "Transaction Key" to txKey.toHex().uppercase(),
             "TK KCV" to computeKcv(txKey),
             "PIN Encryption Key (PEK)" to pek.toHex().uppercase(),
-            "PEK KCV" to computeKcv(pek),
+            "PEK KCV" to (if (tdea) "n/a (TDEA key)" else computeKcv(pek)),
             "MAC Key" to macKey.toHex().uppercase(),
-            "MAC KCV" to computeKcv(macKey),
+            "MAC KCV" to (if (tdea) "n/a (TDEA key)" else computeKcv(macKey)),
             "Data Encryption Key (DEK)" to dek.toHex().uppercase(),
-            "DEK KCV" to computeKcv(dek)
+            "DEK KCV" to (if (tdea) "n/a (TDEA key)" else computeKcv(dek))
         )
     }
 
