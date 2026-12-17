@@ -91,7 +91,7 @@ When something breaks, time-ordered traces beat screenshots.
 
 ## Broader toolkit context
 
-ISO8583Studio includes **64 tools**: **Host Simulator** (Server/Client/Proxy), **HSM Simulator** (PayShield 10K–compatible, **41 documented commands**), **APDU Simulator**, **EMV** tools (tag parser, cryptogram validation, SDA/DDA, ATR, dictionary), **cryptography**, **key management** (Thales, Futurex, Atalla, SafeNet calculators, TR-31, key blocks), and payment utilities (CVV, PIN block, DUKPT, MAC/HMAC/CMAC).
+ISO8583Studio includes **77 tools**: **Host Simulator** (Server/Client/Proxy), **HSM Simulator** (PayShield 10K–compatible, **41 documented commands**), **APDU Simulator**, **EMV** tools (tag parser, cryptogram validation, SDA/DDA, ATR, dictionary), **cryptography**, **key management** (Thales, Futurex, Atalla, SafeNet calculators, TR-31, key blocks), and payment utilities (CVV, PIN block, DUKPT, MAC/HMAC/CMAC).
 
 ## Sequencing diagrams help more than paragraphs
 

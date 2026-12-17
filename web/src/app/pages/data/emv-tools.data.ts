@@ -174,7 +174,7 @@ const TAG_DECODER_SECTION: ToolGuideData['sections'][number] = {
 export const EMV_TOOLS_GUIDE: ToolGuideData = {
   slug: 'emv-tools',
   crumb: 'EMV Tools',
-  meta: '9 tools · hex-driven',
+  meta: `${TOOLS.length} tools · hex-driven`,
   title: 'EMV & Card Tools',
   lede: 'The EMV & Card Tools group — offline authentication verifiers (SDA, DDA), cryptogram calculators for EMV 4.1, EMV 4.2, M/Chip and VSDC, issuer-script secure messaging, CAP tokens and HCE contactless keys. Each tool is hex-driven, with annotated outputs and an audit log.',
   hub: {
@@ -185,10 +185,10 @@ export const EMV_TOOLS_GUIDE: ToolGuideData = {
     columns: 3,
     category: 1,
     search: 'Search EMV tools…',
-    badge: '9 tools',
+    badge: `${TOOLS.length} tools`,
     label: 'In the order an EMV transaction reaches them',
     note: 'Every intermediate value stays visible.',
-    aria: 'The EMV & Card Tools hub: tool categories, the four stages and the thirteen tools documented on this page',
+    aria: `The EMV & Card Tools hub: tool categories, the four stages and the ${TOOLS.length} tools documented on this page`,
   },
   panels: PANELS,
   panelBadge: 'EMV',

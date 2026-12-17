@@ -9,7 +9,7 @@ author: "Sourabh Kaushik"
 read_time: "4 min read"
 ---
 
-If you have ever waited weeks for a **hardware HSM** slot in a lab—or watched a sprint stall because **no one can import a key**—you already know why **HSM simulation** exists. **ISO8583Studio** is a free, cross-platform desktop application (**Windows, macOS, Linux**) built with **Kotlin** and **Compose**. Among **64 tools**, its **HSM Simulator** speaks **PayShield 10K–compatible** command flows so developers can integrate cryptography the way acquirers and issuers expect—without racking equipment for every developer machine.
+If you have ever waited weeks for a **hardware HSM** slot in a lab—or watched a sprint stall because **no one can import a key**—you already know why **HSM simulation** exists. **ISO8583Studio** is a free, cross-platform desktop application (**Windows, macOS, Linux**) built with **Kotlin** and **Compose**. Among **77 tools**, its **HSM Simulator** speaks **PayShield 10K–compatible** command flows so developers can integrate cryptography the way acquirers and issuers expect—without racking equipment for every developer machine.
 
 This introduction explains **what an HSM is**, **why you simulate it**, how **PayShield 10K** fits the ecosystem, and how to **get started** responsibly in software.
 

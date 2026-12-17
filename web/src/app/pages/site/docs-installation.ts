@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { SitePage } from './site-page';
 import { UiIcon } from '../../ui';
 import { LONGFORM, LfBadge, LfHighlight, LfTocEntry } from '../shared/longform';
-import { INSTALLERS } from '../../core/release';
+import { INSTALLERS, RELEASE as SOURCE_RELEASE } from '../../core/release';
 
 /** The release the installers are published under. Native installers bundle
  *  their own Java runtime, so a user who downloads one needs no JDK at all. */
@@ -167,7 +167,7 @@ export class DocsInstallationPage {
   protected readonly buildJar = [
     '# fat/uber JAR with all dependencies (recommended)',
     './gradlew :composeApp:packageUberJarForCurrentOS',
-    '# output: composeApp/build/compose/jars/ISO8583Studio-<os>-<arch>-1.0.14.jar',
+    `# output: composeApp/build/compose/jars/ISO8583Studio-<os>-<arch>-${SOURCE_RELEASE.version}.jar`,
     '',
     '# run it',
     'java -jar composeApp/build/compose/jars/ISO8583Studio-*.jar',

@@ -78,7 +78,7 @@ const PANELS: Record<string, GlassSpec> = {
   bitmap: { app, badge: 'ISO 8583', title: 'Bitmap Calculator', sub: 'Calculated Bitmap', tabs: null, icon: 'grid-four', hint: 'toggle a field and the bitmap recalculates · copy it out', fields: [T('Fields present', '1 2 3 10 11 12 20 21 35 37 53 55 · 66 67 128', { w: 6 })], button: 'Calculate bitmap', alt: 'Copy', result: [['Calculated Bitmap', 'E0701800 28000A00 60000000 00000001'], ['Primary', 'E0701800 28000A00 · field 1 set, secondary follows'], ['Secondary', '60000000 00000001 · 66 67 128']], grid: [1, 2, 3, 10, 11, 12, 20, 21, 35, 37, 53, 55, 66, 67, 128] },
 };
 
-// The whole Payment Utilities group as the studio lists it (21 tools), in five families — what the hero hub shows.
+// The whole Payment Utilities group as the studio lists it, in five families — what the hero hub shows.
 const HUB_STAGES: HubStage[] = [['01', 'PIN blocks', 'ISO 9564 · AES · offset · PVV · ZKA'], ['02', 'Card verification', 'CVV · CSC · CVC3'], ['03', 'MAC & hash', '9797-1 · X9.9 · HMAC · CMAC · MDC'], ['04', 'DUKPT', 'ISO 9797 · AES'], ['05', 'ISO 8583', 'AS2805 · bitmap · parser']];
 const HUB: HubTool[] = [
   { id: 'pin-block-general', stage: 0, icon: 'keyboard', app: 'pin-block-calculator', name: 'PIN Block Calculator', desc: 'Encoding and Decoding PIN Blocks' },
@@ -295,10 +295,10 @@ export const PIN_TOOLS_GUIDE: ToolGuideData = {
     category: 4,
     dense: true,
     search: 'Search payment utilities…',
-    badge: '21 tools',
+    badge: `${HUB.length} tools`,
     label: 'PIN blocks, card verification, MACs, DUKPT and ISO 8583 helpers',
     note: 'Every operation logged with its inputs.',
-    aria: 'The Payment Utilities hub: tool categories, five tool families and the 21 tools in the group',
+    aria: `The Payment Utilities hub: tool categories, five tool families and the ${HUB.length} tools in the group`,
   },
   panels: PANELS,
   panelBadge: 'PIN',

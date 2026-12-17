@@ -13,7 +13,7 @@ Retail payments spent decades living inside DES-shaped boxes. Modern systems inc
 
 But “modern” does not mean “interchangeable.” **HMAC-SHA256** and **CMAC-AES** differ in assumptions, performance profiles, key sizes, and—most importantly—what your counterpart actually implements. If you pick the wrong family, you will generate beautiful authentication tags that are correct for *some* protocol—but not yours.
 
-This article compares the two at an integrator level and outlines practical testing patterns. **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free cross-platform desktop app (Windows, macOS, Linux) with 64 payment tools—including HMAC and CMAC helpers—so you can validate tags locally before you burn bridge time with partners.
+This article compares the two at an integrator level and outlines practical testing patterns. **ISO8583Studio** ([iso8583.studio](https://iso8583.studio)) is a free cross-platform desktop app (Windows, macOS, Linux) with 77 payment tools—including HMAC and CMAC helpers—so you can validate tags locally before you burn bridge time with partners.
 
 ## HMAC-SHA256: keyed hashing done carefully
 

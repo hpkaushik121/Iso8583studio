@@ -6,18 +6,19 @@ import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { UiIcon } from '../../../ui';
 import { HubStage, HubTool } from './glass-model';
 import { GlassTicker } from './glass-ticker';
+import { catalogCountIn, simulatorCounts } from '../../site/catalog.data';
 
-/** The studio's tool categories, as its sidebar lists them. */
+/** The studio's tool categories, as its sidebar lists them; counted from the catalog (site/catalog.data.ts). */
 const CATEGORIES: { icon: string; name: string; count: string }[] = [
-  { icon: 'wifi-high', name: 'Payment Simulators', count: '9 tools' },
-  { icon: 'credit-card', name: 'EMV & Card Tools', count: '12 tools' },
-  { icon: 'lock-key', name: 'Cryptographic Tools', count: '7 tools' },
-  { icon: 'key', name: 'Key Management', count: '10 tools' },
-  { icon: 'keyboard', name: 'Payment Utilities', count: '21 tools' },
-  { icon: 'swap', name: 'Data Converters', count: '6 tools' },
-  { icon: 'seal-check', name: 'Card Validation', count: '4 tools' },
-  { icon: 'gear', name: 'DUKPT Tools', count: '6 tools' },
-  { icon: 'shield-check', name: 'MAC Tools', count: '5 tools' },
+  { icon: 'wifi-high', name: 'Payment Simulators', count: `${simulatorCounts().total} tools` },
+  { icon: 'credit-card', name: 'EMV & Card Tools', count: `${catalogCountIn('EMV')} tools` },
+  { icon: 'lock-key', name: 'Cryptographic Tools', count: `${catalogCountIn('CIPHER')} tools` },
+  { icon: 'key', name: 'Key Management', count: `${catalogCountIn('KEYS')} tools` },
+  { icon: 'keyboard', name: 'Payment Utilities', count: `${catalogCountIn('PIN')} tools` },
+  { icon: 'swap', name: 'Data Converters', count: `${catalogCountIn('CONVERTERS')} tools` },
+  { icon: 'seal-check', name: 'Card Validation', count: `${catalogCountIn('CARD_VALIDATION')} tools` },
+  { icon: 'gear', name: 'DUKPT Tools', count: `${catalogCountIn('DUKPT')} tools` },
+  { icon: 'shield-check', name: 'MAC Tools', count: `${catalogCountIn('MAC')} tools` },
 ];
 
 /**

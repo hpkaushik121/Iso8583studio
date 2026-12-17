@@ -8,10 +8,11 @@
  * them without pulling a lazily loaded page into the main bundle.
  */
 import { FaqItem } from '../../core/seo';
+import { catalogToolsLabel } from './catalog.data';
 import { GST_PERCENT, PRO_MONTHLY_LABEL, PRO_MONTHLY_USD, PRO_RESERVE_USD, RESERVE_LABEL } from '../pro/pro-pricing';
 
 export const HOME_FAQ: FaqItem[] = [
-  { q: 'What is ISO8583Studio?', a: 'A desktop workbench for payment engineers: nine simulators — five shipping (host, HSM, HSM command console, POS, APDU) and four in development (switch, issuer, ATM, ECR) — and 70+ tools for ISO 8583, EMV, PIN, MAC and key work. Installers for Windows and macOS, build from source on Linux, free and open source under the GNU AGPL v3.' },
+  { q: 'What is ISO8583Studio?', a: `A desktop workbench for payment engineers: nine simulators — five shipping (host, HSM, HSM command console, POS, APDU) and four in development (switch, issuer, ATM, ECR) — and ${catalogToolsLabel()} tools for ISO 8583, EMV, PIN, MAC and key work. Installers for Windows and macOS, build from source on Linux, free and open source under the GNU AGPL v3.` },
   { q: 'Can I test ISO 8583 transactions without a production host?', a: 'Yes. Stand up an authorization host on your laptop, script any MTI and response code, and run a full 0200 → 0210 flow with no bank connection, no lab booking and no scheme contact.' },
   { q: 'Do I need a real payShield HSM to test PIN blocks and MACs?', a: 'No. The HSM Simulator implements payShield 10K host commands for key management, PIN block translation and ISO 9797 MAC verification, and implements the 41 host commands documented on the HSM Simulator page.' },
   { q: 'Does it help with EMV L2/L3 certification?', a: 'That is what it is built for. Drive APDU dialogues command by command, work through certification test cases, validate cryptograms and capture logs — so you cut lab time and re-submission cycles before you book a slot.' },

@@ -39,7 +39,7 @@ When debugging is a sequence of ad-hoc steps, it is hard to produce a clean writ
 
 ## What ISO8583Studio changes: structure without pretending to be production
 
-ISO8583Studio is not a replacement for your authorization host or your certified HSM. It is a **developer-grade workbench** with **64 tools** that align with how payment systems are actually built:
+ISO8583Studio is not a replacement for your authorization host or your certified HSM. It is a **developer-grade workbench** with **77 tools** that align with how payment systems are actually built:
 
 - **Host Simulator** for rehearsing ISO 8583 exchanges
 - **HSM Simulator (PayShield 10K)** for command/response learning and comparison

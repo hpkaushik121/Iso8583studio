@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { SitePage } from './site-page';
 import { AUTHOR, EXTERNAL } from '../../core/site-nav';
 import { RELEASE } from '../../core/release';
+import { browserToolCount, catalogToolCount, catalogToolsLabel } from './catalog.data';
 import { BLOG_POSTS } from '../../content/blog-index';
 import { UiBadge, UiCtaPanel, UiIcon, UiReveal, UiWords } from '../../ui';
 import { LONGFORM, LfBadge, LfTocEntry } from '../shared/longform';
@@ -36,11 +37,11 @@ const AGPL_URL = 'https://www.gnu.org/licenses/agpl-3.0.html#license-text';
 
     <lf-body [toc]="toc">
       <section lfSection id="what" n="01" heading="What it is">
-        <p class="lf-p">ISO8583Studio is a free, open-source desktop application for working with ISO 8583 payment messages and the cryptography around them. It bundles nine simulators (five shipping, four in development) and 70+ tools: an authorization host you can script, a Thales payShield 10K emulation with 41 documented host commands, an Android terminal emulator, an APDU card session, and calculators for PIN blocks, DUKPT, TR-31, EMV cryptograms, MACs and key check values.</p>
+        <p class="lf-p">ISO8583Studio is a free, open-source desktop application for working with ISO 8583 payment messages and the cryptography around them. It bundles nine simulators (five shipping, four in development) and {{ toolsLabel }} tools: an authorization host you can script, a Thales payShield 10K emulation with 41 documented host commands, an Android terminal emulator, an APDU card session, and calculators for PIN blocks, DUKPT, TR-31, EMV cryptograms, MACs and key check values.</p>
         <p class="lf-p">It runs on Windows and macOS as a native installer and builds from source on Linux. It is written in Kotlin Multiplatform with Compose Desktop and released under the GNU AGPL v3. Keys and test data never leave the machine it runs on.</p>
         <ul class="lf-ul lf-ul--def">
           <li><strong>Simulators:</strong> Host, HSM, HSM Command Console, POS and APDU shipping; Switch, Issuer, ATM and ECR in development. <a routerLink="/simulator">All nine</a>.</li>
-          <li><strong>Tools:</strong> 64 across six disciplines: EMV and card, cryptography, key management, PIN and payment utilities, MAC, data converters. <a routerLink="/docs">Documentation</a>.</li>
+          <li><strong>Tools:</strong> {{ toolsTotal }} across eight categories: EMV and card, cryptography, key management, PIN and payment utilities, card validation, DUKPT, MAC, data converters. {{ browserTools }} of them also run in the browser. <a routerLink="/docs">Documentation</a>.</li>
           <li><strong>Release:</strong> v{{ release.version }} · {{ release.dateLabel }} · installers are v{{ release.installers }} · <a routerLink="/docs/versions">every version</a>.</li>
           <li><strong>License:</strong> GNU AGPL v3 — free to use, study, modify and redistribute; no trial, no seat limit. <a [href]="agplUrl" rel="noopener">Read the licence</a>.</li>
         </ul>
@@ -132,6 +133,9 @@ const AGPL_URL = 'https://www.gnu.org/licenses/agpl-3.0.html#license-text';
 export class AboutPage {
   protected readonly author = AUTHOR;
   protected readonly release = RELEASE;
+  protected readonly toolsLabel = catalogToolsLabel();
+  protected readonly toolsTotal = catalogToolCount();
+  protected readonly browserTools = browserToolCount();
   protected readonly repo = EXTERNAL.repo;
   protected readonly releases = EXTERNAL.releases;
   protected readonly linkedin = EXTERNAL.linkedin;

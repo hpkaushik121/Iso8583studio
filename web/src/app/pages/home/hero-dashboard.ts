@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { UiIcon } from '../../ui';
+import { RELEASE } from '../../core/release';
 import { catalogCountIn, catalogToolCount, catalogToolsLabel, simulatorCounts } from '../site/catalog.data';
 
 const SIMULATOR_COUNT = simulatorCounts().total;
@@ -88,7 +89,7 @@ const TOOLS: [icon: string, name: string, desc: string][] = [
             </div>
             <div class="hd-head-r">
               <div class="hd-search hd-wide"><ui-icon name="magnifying-glass" /><span>Search across all {{ toolsLabel }} tools…</span></div>
-              <span class="hd-version">v1.0.14</span>
+              <span class="hd-version">v{{ version }}</span>
             </div>
           </div>
 
@@ -128,7 +129,7 @@ const TOOLS: [icon: string, name: string, desc: string][] = [
             <div class="hd-foot">
               <div class="hd-sunk hd-note hd-wide ds-tile" [style.--d]="delay() + 1500">
                 <div class="hd-label">What's New</div>
-                <div class="hd-note-text">v1.0.14 is out — check the latest additions.</div>
+                <div class="hd-note-text">v{{ version }} is out — check the latest additions.</div>
               </div>
             </div>
           </div>
@@ -145,4 +146,6 @@ export class HomeHeroDashboard {
   protected readonly stats = STATS;
   protected readonly tools = TOOLS;
   protected readonly toolsLabel = catalogToolsLabel();
+  /** The current source release (core/release.ts). */
+  protected readonly version = RELEASE.version;
 }

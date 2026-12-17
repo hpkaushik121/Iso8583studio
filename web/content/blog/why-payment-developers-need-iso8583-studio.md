@@ -10,7 +10,7 @@ read_time: "4 min read"
 
 If you have shipped anything touching **authorization**, **EMV**, or **HSM** workflows, you already know the feeling: the ticket says “transaction declined,” the logs show a response code, and nobody can point to the *first* wrong byte. Payment development is not hard because the standards are impossible—it is hard because **truth is fragmented** across specs, vendor dialects, key ceremonies, and production-only behaviors that resist reproduction.
 
-**ISO8583Studio** is a **free, cross-platform desktop application** (Windows, macOS, Linux) that attacks that fragmentation directly. Built with **Kotlin/Compose Multiplatform**, it bundles **64 tools** spanning **ISO 8583** workflows, **EMV** chip data, **HSM (PayShield 10K)**-style command patterns, **cryptography**, **key management**, and **payment utilities**—so you can answer concrete questions locally, without shipping secrets to random websites.
+**ISO8583Studio** is a **free, cross-platform desktop application** (Windows, macOS, Linux) that attacks that fragmentation directly. Built with **Kotlin/Compose Multiplatform**, it bundles **77 tools** spanning **ISO 8583** workflows, **EMV** chip data, **HSM (PayShield 10K)**-style command patterns, **cryptography**, **key management**, and **payment utilities**—so you can answer concrete questions locally, without shipping secrets to random websites.
 
 ## The real pain points (and why they persist)
 

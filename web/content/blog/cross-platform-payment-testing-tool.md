@@ -10,7 +10,7 @@ read_time: "4 min read"
 
 Payment engineering organizations rarely standardize on a single operating system. Backend teams live on **Linux**, mobile developers use **macOS**, operations and partners often sit on **Windows**, and contractors bring whatever machine their policy allows. If your “payment lab toolchain” only works on one OS, you quietly pay a tax: duplicated scripts, inconsistent screenshots, and slower onboarding whenever someone switches platforms.
 
-**ISO8583Studio** is a **free desktop application** for **payment transaction processing** testing, built with **Kotlin/Compose Multiplatform**, and distributed for **Windows**, **macOS**, and **Linux**. It packages **64 tools**—including **Host Simulator**, **HSM Simulator (PayShield 10K)**, **APDU Simulator**, **EMV** utilities, **cryptography**, **key management**, and **converters**—so teams can share **one** coherent workflow instead of three fragile ones.
+**ISO8583Studio** is a **free desktop application** for **payment transaction processing** testing, built with **Kotlin/Compose Multiplatform**, and distributed for **Windows**, **macOS**, and **Linux**. It packages **77 tools**—including **Host Simulator**, **HSM Simulator (PayShield 10K)**, **APDU Simulator**, **EMV** utilities, **cryptography**, **key management**, and **converters**—so teams can share **one** coherent workflow instead of three fragile ones.
 
 ## Cross-platform is not about preference—it is about pipeline reality
 

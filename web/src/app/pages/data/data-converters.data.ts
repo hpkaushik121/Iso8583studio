@@ -126,7 +126,7 @@ const TIPS: string[] = [
 export const DATA_CONVERTERS_GUIDE: ToolGuideData = {
   slug: 'utility-tools',
   crumb: 'Data Converters',
-  meta: '6 tools · both directions · hex & ASCII',
+  meta: `${TOOLS.length} tools · both directions · hex & ASCII`,
   title: 'Data Converters',
   lede: 'Format conversion and encoding utilities — Base64, Base94, BCD, character encoding, check digits and the Track 2 codec. Each one works in both directions, on the representations payment data actually arrives in.',
   hub: {
@@ -137,10 +137,10 @@ export const DATA_CONVERTERS_GUIDE: ToolGuideData = {
     columns: 3,
     category: 5,
     search: 'Search converters…',
-    badge: '6 tools',
+    badge: `${TOOLS.length} tools`,
     label: 'Every tool is a two-direction pair',
     note: 'Encode, then decode the result to prove the format.',
-    aria: 'The Data Converters hub: tool categories, three format groups and the six converters in the group',
+    aria: `The Data Converters hub: tool categories, three format groups and the ${TOOLS.length} converters in the group`,
   },
   panels: PANELS,
   captionFrom: 'title',

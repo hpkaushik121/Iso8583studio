@@ -79,7 +79,7 @@ When you simulate commands, map your **integration spec** field-by-field to the 
 
 ## How ISO8583Studio helps you practice
 
-Beyond key management, the app bundles **64 tools**: **Host Simulator** (TCP/REST/RS232), **EMV** utilities, **AES/DES/RSA/ECDSA**, calculators for **Thales, Futurex, Atalla, SafeNet**, and payment utilities (**CVV, PIN block, DUKPT, MAC/HMAC/CMAC**).
+Beyond key management, the app bundles **77 tools**: **Host Simulator** (TCP/REST/RS232), **EMV** utilities, **AES/DES/RSA/ECDSA**, calculators for **Thales, Futurex, Atalla, SafeNet**, and payment utilities (**CVV, PIN block, DUKPT, MAC/HMAC/CMAC**).
 
 ## Key ceremonies: simulation vs production
 

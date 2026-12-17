@@ -1,6 +1,6 @@
 ---
 title: "ISO8583Studio Feature Overview: Simulators, EMV, Crypto, Keys, and Converters"
-description: "Tour ISO8583Studio’s 64 tools: host/HSM/APDU simulators, EMV utilities, cryptography, key management, and payment converters."
+description: "Tour ISO8583Studio’s 77 tools: host/HSM/APDU simulators, EMV utilities, cryptography, key management, and payment converters."
 date: "2025-01-25"
 tags: [feature tour, EMV tools, HSM simulator, cryptography, payment utilities]
 tools: [/tools/app]
@@ -9,7 +9,7 @@ author: "Sourabh Kaushik"
 read_time: "4 min read"
 ---
 
-Payment engineering teams rarely have “one problem.” They have a **chain of problems**: a message must be framed correctly, a **bitmap** must select the right fields, **chip data** must decode, a **MAC** must match, and sometimes an **HSM** must prove a command was understood before you even reach authorization logic. **ISO8583Studio** is a **free desktop toolkit** that groups these concerns into **64 tools** so you can move from hypothesis to evidence without rebuilding the same utilities repo in every company.
+Payment engineering teams rarely have “one problem.” They have a **chain of problems**: a message must be framed correctly, a **bitmap** must select the right fields, **chip data** must decode, a **MAC** must match, and sometimes an **HSM** must prove a command was understood before you even reach authorization logic. **ISO8583Studio** is a **free desktop toolkit** that groups these concerns into **77 tools** so you can move from hypothesis to evidence without rebuilding the same utilities repo in every company.
 
 This article is a **feature-oriented tour**: what the major buckets are, what you typically use them for, and how they fit together in real integration work.
 

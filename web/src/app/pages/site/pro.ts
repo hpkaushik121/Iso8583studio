@@ -13,6 +13,7 @@ import { CheckoutOutcome } from '../pro/checkout-outcome';
 import { ProOrbit } from '../pro/pro-orbit';
 import { ProAlgos, ProLane, ProSpotlight } from '../pro/pro-motion';
 import { AnalyticsService } from '../../core/analytics';
+import { catalogToolsLabel, simulatorCounts } from './catalog.data';
 
 interface Tier { kind: 'free' | 'pro'; name: string; text: string; height: number; }
 interface Addition { icon: string; title: string; body: string; tint?: 'teal' | 'blue'; }
@@ -21,7 +22,7 @@ interface Addition { icon: string; title: string; body: string; tint?: 'teal' | 
 const TIERS: Tier[] = [
   {
     kind: 'free', name: 'Free', height: 64,
-    text: 'All 9 simulators, all 70+ tools, standard algorithms, throttled cryptographic throughput, '
+    text: `All ${simulatorCounts().total} simulators, all ${catalogToolsLabel()} tools, standard algorithms, throttled cryptographic throughput, `
       + 'local configs, manual test runs, community support on GitHub.',
   },
   {

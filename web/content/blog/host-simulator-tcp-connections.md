@@ -118,6 +118,6 @@ Also align on **endianness** for length-prefix framing—ISO stacks often use **
 
 ## Conclusion
 
-Solid **TCP/IP** and **TLS** hygiene makes ISO 8583 testing trustworthy. ISO8583Studio bundles the **Host Simulator** alongside **64 tools**—HSM simulation (PayShield 10K–compatible), EMV utilities, cryptography, key management, and payment helpers like CVV, PIN block, and MAC—so you can move from socket stability to full transaction realism.
+Solid **TCP/IP** and **TLS** hygiene makes ISO 8583 testing trustworthy. ISO8583Studio bundles the **Host Simulator** alongside **77 tools**—HSM simulation (PayShield 10K–compatible), EMV utilities, cryptography, key management, and payment helpers like CVV, PIN block, and MAC—so you can move from socket stability to full transaction realism.
 
 **Get ISO8583Studio** free for **Windows, macOS, and Linux** at [https://iso8583.studio](https://iso8583.studio) and ship payment integrations with confidence.

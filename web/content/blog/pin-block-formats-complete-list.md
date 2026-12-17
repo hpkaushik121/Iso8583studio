@@ -11,7 +11,7 @@ read_time: "4 min read"
 
 A **PIN block** is the fixed-format encoding of a cardholder PIN that gets encrypted under a PIN key (TPK, ZPK, PEK) and carried in ISO 8583 field 52. ISO 9564-1 defines formats 0 to 4; a few vendor and regional formats survive from before the standard. This page lists every format with its exact byte layout, a worked example for each ISO format using the same PIN and PAN, and the rules for when each is allowed.
 
-All examples use PIN `1234` and PAN `4123456789012345` (an illustrative number). The PAN's rightmost twelve digits excluding the check digit are `345678901234`, so the PAN block for the PAN-bound formats is `0000345678901234`. Everything is hex; a block is 8 bytes (16 hex digits) except format 4, which is 16 bytes.
+All examples use PIN `1234` and the test PAN `4111111111111111`. The PAN's rightmost twelve digits excluding the check digit are `111111111111`, so the PAN block for formats 0 and 3 is `0000111111111111`. Everything is hex; a block is 8 bytes (16 hex digits) except format 4, which is 16 bytes.
 
 ## Complete list of PIN block formats
 
@@ -36,11 +36,11 @@ Two 8-byte fields are XORed:
 |---|---|---|
 | PIN field | 0 | Format code `0` |
 | | 1 | PIN length `4` to `C` (4 to 12) |
-| | 2 to 13 | The PIN digits, then `F` fill |
+| | 2 to 15 | The PIN digits (4 to 12), then `F` fill |
 | PAN field | 0 to 3 | `0000` |
 | | 4 to 15 | Rightmost 12 PAN digits, check digit excluded |
 
-Example: PIN field `041234FFFFFFFFFF`, PAN field `0000345678901234`, clear PIN block `041200A9876FEDCB`. The block is then encrypted with TDES under the PIN key. Because the PAN is XORed in, the same PIN on two cards gives two different blocks, but a known PAN lets anyone with the key recover the PIN, which is why the clear block never travels.
+Example: PIN field `041234FFFFFFFFFF`, PAN field `0000111111111111`, clear PIN block `041225EEEEEEEEEE`. The block is then encrypted with TDES under the PIN key; under the double-length test key `0123456789ABCDEFFEDCBA9876543210` it becomes `2A3D408A1977DDE9`. Because the PAN is XORed in, the same PIN on two cards gives two different blocks, but a known PAN lets anyone with the key recover the PIN, which is why the clear block never travels.
 
 ## Format 1 (ISO-1): no PAN
 
@@ -48,9 +48,9 @@ Example: PIN field `041234FFFFFFFFFF`, PAN field `0000345678901234`, clear PIN b
 |---|---|
 | 0 | Format code `1` |
 | 1 | PIN length |
-| 2 to 13 | PIN digits, then random fill |
+| 2 to 15 | PIN digits (4 to 12), then a fill of random or transaction-unique hex digits |
 
-Example: `1412349B2C7D4E1A` (fill is random, so every encoding differs). Used where the PAN is unavailable at encoding time, for instance a PIN change where the new PIN is entered before the account is known, and by some ATM networks.
+Example: `141234443F08DE36` (the ten fill digits `443F08DE36` are random, so every encoding differs). Used where the PAN is unavailable at encoding time, for instance a PIN change where the new PIN is entered before the account is known, and by some ATM networks.
 
 ## Format 2 (ISO-2): the chip's offline PIN
 
@@ -58,15 +58,15 @@ Example: `1412349B2C7D4E1A` (fill is random, so every encoding differs). Used wh
 |---|---|
 | 0 | Format code `2` |
 | 1 | PIN length |
-| 2 to 13 | PIN digits, then `F` fill |
+| 2 to 15 | PIN digits (4 to 12), then `F` fill |
 
 Example: `241234FFFFFFFFFF`. This is the plaintext block an EMV terminal sends in VERIFY (P2 = 80) or encrypts under the ICC public key for enciphered offline PIN (P2 = 88). It never appears in an authorization message.
 
 ## Format 3 (ISO-3): ISO-0 with random fill
 
-Same two-field XOR as format 0, with format code `3` and random digits `A` to `F` in place of the `F` fill.
+Same two-field XOR as format 0, with format code `3` and random fill in place of the `F` fill. Each fill digit is a hex digit from `A` to `F`, never `0` to `9`, so the fill cannot be mistaken for PIN digits.
 
-Example: PIN field `341234A7B3C9D1E5`, PAN field `0000345678901234`, clear block `341200F1CB59C3D1`. The random fill defeats the dictionary attack on format 0, which is why PCI PIN prefers it where TDES is still allowed.
+Example: PIN field `341234FAEECDFCEB` (fill `FAEECDFCEB`), PAN field `0000111111111111`, clear block `341225EBFFDCEDFA`. Under the test key `0123456789ABCDEFFEDCBA9876543210` the encrypted block is `B17BF0B52ECD90A8`. The random fill defeats the dictionary attack on format 0, which is why PCI PIN prefers it where TDES is still allowed.
 
 ## Format 4 (ISO-4): the AES block
 
@@ -78,7 +78,16 @@ A 16-byte PIN field and a 16-byte PAN field, combined inside the cipher rather t
 | PAN field (16 bytes) | Nibble 0 = PAN length minus 12 (`0` to `7`), then the full PAN (12 to 19 digits), zero-padded |
 | Block | AES(K, AES(K, PIN field) XOR PAN field) |
 
-Example for PAN `4123456789012345` (16 digits, so nibble 0 = `4`): PAN field `44123456789012345` padded with zeros to 32 hex digits. The clear PIN field begins `441234AAAAAAAAAA` followed by 16 random hex digits. Two AES-128 operations give the block. Format 4 is the only format the PCI PIN standard accepts for new deployments and the only one defined for AES keys.
+Example for PAN `4111111111111111` (16 digits, so nibble 0 = `4`): PAN field `44111111111111111000000000000000`, which is `4`, the PAN, and zeros up to 32 hex digits. The clear PIN field is `441234AAAAAAAAAA` followed by 16 random hex digits, here `5D9FE7E43762245D`. With the AES-128 test key `0123456789ABCDEFFEDCBA9876543210`:
+
+| Step | Value |
+|---|---|
+| PIN field | `441234AAAAAAAAAA5D9FE7E43762245D` |
+| A = AES(K, PIN field) | `74997AEE7DD9B7E50C7A05A5585E6029` |
+| B = A XOR PAN field | `30886BFF6CC8A6F41C7A05A5585E6029` |
+| Block = AES(K, B) | `848E150B5B16A05343E6845E7E05C4A1` |
+
+The random half of the PIN field changes on every encoding, so the same PIN and PAN never give the same block twice. Format 4 is the only format the PCI PIN standard accepts for new deployments and the only one defined for AES keys.
 
 ## Translation between formats
 

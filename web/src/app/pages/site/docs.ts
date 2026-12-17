@@ -8,6 +8,8 @@ import { SitePage } from './site-page';
 import { HomeHeroDashboard } from '../home/hero-dashboard';
 import { UiBadge, UiCtaPanel, UiIcon, UiReveal, UiWords } from '../../ui';
 import { LONGFORM, LfBadge, LfTocEntry } from '../shared/longform';
+import { RELEASE } from '../../core/release';
+import { catalogToolsLabel } from './catalog.data';
 import {
   HUB_RESOURCES, HUB_SIMULATORS, HUB_SOLUTIONS, HUB_START, HUB_TOOLS, HubStatus,
 } from '../data/docs-hub.data';
@@ -110,7 +112,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
       <section lfSection id="tools" heading="Tool references" [count]="count(tools().length)" [hold]="false"
                [hidden]="!tools().length"
-               sub="Category references for the 70+ tools in the studio: calculators and codecs, grouped by family. The number is how many tools that reference covers.">
+               [sub]="toolsSub">
         <div class="lf-tiles">
           @for (t of tools(); track t.title; let i = $index) {
             <div class="lf-tile-cell ds-item" [style.--d]="240 + i * 60">
@@ -175,7 +177,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 })
 export class DocsPage {
   protected readonly crumbs = [{ label: 'Home', link: '/' }, { label: 'Documentation' }];
-  protected readonly badge: LfBadge = { tone: 'teal', label: 'Docs for v1.0.14' };
+  protected readonly badge: LfBadge = { tone: 'teal', label: `Docs for v${RELEASE.version}` };
+  protected readonly toolsSub = `Category references for the ${catalogToolsLabel()} tools in the studio: calculators and codecs, grouped by family. The number is how many tools the catalog lists in that category.`;
   protected readonly all =
     HUB_START.length + HUB_SIMULATORS.length + HUB_TOOLS.length + HUB_SOLUTIONS.length + HUB_RESOURCES.length;
 

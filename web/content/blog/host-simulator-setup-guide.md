@@ -81,6 +81,6 @@ This discipline matters because payment integrations fail more often on **wiring
 
 ## Conclusion
 
-Configuring the Host Simulator is mostly about **correct gateway semantics** and **boring TCP details** done right. ISO8583Studio bundles **64 tools**—including HSM simulation, EMV utilities, cryptography, and key management—so you can grow from a single socket test into full payment scenarios on one machine.
+Configuring the Host Simulator is mostly about **correct gateway semantics** and **boring TCP details** done right. ISO8583Studio bundles **77 tools**—including HSM simulation, EMV utilities, cryptography, and key management—so you can grow from a single socket test into full payment scenarios on one machine.
 
 **Download ISO8583Studio** for free at [https://iso8583.studio](https://iso8583.studio)—Windows, macOS, and Linux—and stand up a Host Simulator that matches how your system really connects.

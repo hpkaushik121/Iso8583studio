@@ -100,7 +100,7 @@ REST tests often leak secrets into shell history.
 
 ## How ISO8583Studio fits
 
-Beyond REST, ISO8583Studio ships **64 tools**: **Host Simulator** (TCP, REST, RS232, Server/Client/Proxy), **HSM Simulator** (PayShield 10K–compatible commands), **APDU Simulator**, **EMV** utilities, **cryptography**, **key management**, and payment helpers (CVV, PIN block, DUKPT, MAC, HMAC, CMAC).
+Beyond REST, ISO8583Studio ships **77 tools**: **Host Simulator** (TCP, REST, RS232, Server/Client/Proxy), **HSM Simulator** (PayShield 10K–compatible commands), **APDU Simulator**, **EMV** utilities, **cryptography**, **key management**, and payment helpers (CVV, PIN block, DUKPT, MAC, HMAC, CMAC).
 
 ## Contract testing vs UI testing
 

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { SitePage } from './site-page';
 import { EXTERNAL } from '../../core/site-nav';
 import { INSTALLERS, INSTALLERS_CURRENT, RELEASE } from '../../core/release';
+import { catalogToolsLabel, simulatorCounts } from './catalog.data';
 import { UiBadge, UiCtaPanel, UiIcon, UiReveal, UiWords } from '../../ui';
 import { LONGFORM, LfBadge } from '../shared/longform';
 
@@ -28,7 +29,7 @@ interface Release { v: string; date: string; note: string; latest?: boolean; }
             </div>
             <div class="lf-spec">
               <span class="lf-spec-ico"><ui-icon name="stack" [size]="16" /></span>
-              <div class="lf-spec-text"><span class="lf-caps">Contents</span><span class="lf-spec-value">70+ tools and 9 simulators — Host, HSM (payShield 10K), HSM Command Console, POS, APDU, and the in-development Switch, Issuer, ATM and ECR.</span></div>
+              <div class="lf-spec-text"><span class="lf-caps">Contents</span><span class="lf-spec-value">{{ toolsLabel }} tools and {{ simulatorTotal }} simulators — Host, HSM (payShield 10K), HSM Command Console, POS, APDU, and the in-development Switch, Issuer, ATM and ECR.</span></div>
             </div>
             <div class="lf-spec">
               <span class="lf-spec-ico"><ui-icon name="desktop" [size]="16" /></span>
@@ -111,6 +112,8 @@ export class DocsVersionsPage {
     { label: 'Home', link: '/' }, { label: 'Documentation', link: '/docs' }, { label: 'Versions' },
   ];
   protected readonly release = RELEASE;
+  protected readonly toolsLabel = catalogToolsLabel();
+  protected readonly simulatorTotal = simulatorCounts().total;
   /** True once the published installers are the current source release. */
   protected readonly installersCurrent = INSTALLERS_CURRENT;
   protected readonly lede = 'Every version with its date and changes. ' + (INSTALLERS_CURRENT

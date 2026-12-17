@@ -177,7 +177,7 @@ const TIPS: string[] = [
 export const KEY_TOOLS_GUIDE: ToolGuideData = {
   slug: 'key-tools',
   crumb: 'Key Management Tools',
-  meta: '9 tools · key blocks · KCVs · X.509',
+  meta: `${HUB_TOOLS.length} tools · key blocks · KCVs · X.509`,
   title: 'Key Management Tools',
   lede: 'Generate, validate, wrap, share, and verify cryptographic keys used across payment systems — from raw 3DES key generation and parity enforcement to TR-31 / Thales key blocks, vendor HSM-specific calculators, keyshare splitting, and X.509 certificate workflows.',
   hub: {
@@ -188,10 +188,10 @@ export const KEY_TOOLS_GUIDE: ToolGuideData = {
     columns: 4,
     category: 3,
     search: 'Search key tools…',
-    badge: '9 tools',
+    badge: `${HUB_TOOLS.length} tools`,
     label: 'Build, wrap, distribute, check',
     note: 'A KCV beside every key that leaves the screen.',
-    aria: 'The Key Management hub: tool categories, three job groups and the ten tools in the group',
+    aria: `The Key Management hub: tool categories, three job groups and the ${HUB_TOOLS.length} tools in the group`,
   },
   panels: PANELS,
   panelBadge: 'KEYS',

@@ -92,7 +92,7 @@ Track coverage like software branches:
 
 ## How ISO8583Studio helps
 
-ISO8583Studio bundles **64 tools**: **Host Simulator** (TCP, REST, RS232; Server/Client/Proxy), **HSM Simulator** (PayShield 10K–compatible), **APDU** and **EMV** utilities, **cryptography**, **key management**, and payment utilities (CVV, PIN block, DUKPT, MAC/HMAC/CMAC).
+ISO8583Studio bundles **77 tools**: **Host Simulator** (TCP, REST, RS232; Server/Client/Proxy), **HSM Simulator** (PayShield 10K–compatible), **APDU** and **EMV** utilities, **cryptography**, **key management**, and payment utilities (CVV, PIN block, DUKPT, MAC/HMAC/CMAC).
 
 ## From demo to certification: what reviewers ask
 

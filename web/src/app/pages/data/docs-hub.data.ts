@@ -7,6 +7,9 @@
  * stay as the previous hub had them.
  */
 
+import { RELEASE } from '../../core/release';
+import { catalogCountIn } from '../site/catalog.data';
+
 export type HubStatus = 'Available' | 'Beta' | 'In development';
 
 export interface HubStart {
@@ -20,7 +23,7 @@ export interface HubStart {
 
 export interface HubGuide { icon: string; title: string; desc: string; status: HubStatus; href: string; }
 
-/** `count` is the number of tools the reference covers, where one is published. */
+/** `count` is the number of catalog tools in the reference's category (site/catalog.data.ts). */
 export interface HubTool { icon: string; title: string; count: number | null; desc: string; href: string; }
 
 export interface HubSolution { icon: string; title: string; desc: string; href: string; }
@@ -46,7 +49,7 @@ export const HUB_START: readonly HubStart[] = [
   {
     icon: 'tag',
     title: 'Check the release',
-    body: 'v1.0.14 is current. Release history, the release channel and upgrade notes.',
+    body: `v${RELEASE.version} is current. Release history, the release channel and upgrade notes.`,
     href: '/docs/versions',
     cta: 'Versions',
   },
@@ -65,14 +68,14 @@ export const HUB_SIMULATORS: readonly HubGuide[] = [
 ];
 
 export const HUB_TOOLS: readonly HubTool[] = [
-  { icon: 'cards', title: 'EMV & Card Tools', count: 9, href: '/tools/emv-tools', desc: 'Cryptograms (ARQC/TC), SDA/DDA, M/Chip and VSDC, CAP tokens, secure messaging, HCE.' },
-  { icon: 'lock-key', title: 'Cryptographic Tools', count: 7, href: '/tools/cipher-tools', desc: 'AES, DES/3DES, RSA, Thales RSA, ECDSA and format-preserving encryption calculators.' },
-  { icon: 'key', title: 'Key Management', count: 9, href: '/tools/key-tools', desc: 'DEA keys, key shares, SSL certificates, Thales and Atalla key calculators.' },
-  { icon: 'keyboard', title: 'Payment Utilities', count: 21, href: '/tools/pin-tools', desc: 'PIN blocks (ISO 9564 and OEM), AES PIN blocks, TPK-to-ZPK translation and DUKPT PIN encryption.' },
-  { icon: 'swap', title: 'Data Converters', count: 6, href: '/tools/utility-tools', desc: 'Base64, Base94, BCD, character encoding, check digits and the Track 2 codec.' },
-  { icon: 'gear', title: 'DUKPT Tools', count: null, href: '/tools/dukpt-tools', desc: 'Key derivation per ANSI X9.24: IPEK, KSN walks and transaction keys.' },
-  { icon: 'shield-check', title: 'MAC Tools', count: null, href: '/tools/mac-tools', desc: 'Message authentication: ISO 9797 algorithms, retail MAC and HMAC.' },
-  { icon: 'seal-check', title: 'Card Validation', count: null, href: '/tools/card-validation', desc: 'MasterCard dynamic CVC3 and Amex CSC computation.' },
+  { icon: 'cards', title: 'EMV & Card Tools', count: catalogCountIn('EMV'), href: '/tools/emv-tools', desc: 'Cryptograms (ARQC/TC), SDA/DDA, M/Chip and VSDC, CAP tokens, secure messaging, HCE.' },
+  { icon: 'lock-key', title: 'Cryptographic Tools', count: catalogCountIn('CIPHER'), href: '/tools/cipher-tools', desc: 'AES, DES/3DES, RSA, Thales RSA, ECDSA and format-preserving encryption calculators.' },
+  { icon: 'key', title: 'Key Management', count: catalogCountIn('KEYS'), href: '/tools/key-tools', desc: 'DEA keys, key shares, SSL certificates, Thales and Atalla key calculators.' },
+  { icon: 'keyboard', title: 'Payment Utilities', count: catalogCountIn('PIN'), href: '/tools/pin-tools', desc: 'PIN blocks (ISO 9564 and OEM), AES PIN blocks, TPK-to-ZPK translation and DUKPT PIN encryption.' },
+  { icon: 'swap', title: 'Data Converters', count: catalogCountIn('CONVERTERS'), href: '/tools/utility-tools', desc: 'Base64, Base94, BCD, character encoding, check digits and the Track 2 codec.' },
+  { icon: 'gear', title: 'DUKPT Tools', count: catalogCountIn('DUKPT'), href: '/tools/dukpt-tools', desc: 'Key derivation per ANSI X9.24: IPEK, KSN walks and transaction keys.' },
+  { icon: 'shield-check', title: 'MAC Tools', count: catalogCountIn('MAC'), href: '/tools/mac-tools', desc: 'Message authentication: ISO 9797 algorithms, retail MAC and HMAC.' },
+  { icon: 'seal-check', title: 'Card Validation', count: catalogCountIn('CARD_VALIDATION'), href: '/tools/card-validation', desc: 'MasterCard dynamic CVC3 and Amex CSC computation.' },
 ];
 
 export const HUB_SOLUTIONS: readonly HubSolution[] = [
@@ -84,7 +87,7 @@ export const HUB_SOLUTIONS: readonly HubSolution[] = [
 
 export const HUB_RESOURCES: readonly HubResource[] = [
   { icon: 'download-simple', title: 'Installation', href: '/docs/installation', desc: 'Prerequisites and install steps for Windows, macOS and Linux, plus building from source.' },
-  { icon: 'tag', title: 'Versions', href: '/docs/versions', desc: 'Current release (v1.0.14), the release channel and upgrade notes.' },
+  { icon: 'tag', title: 'Versions', href: '/docs/versions', desc: `Current release (v${RELEASE.version}), the release channel and upgrade notes.` },
   { icon: 'git-pull-request', title: 'How to Contribute', href: '/docs/contributing', desc: 'Kotlin Multiplatform dev setup, project layout, code style and the PR flow.' },
   { icon: 'envelope-simple', title: 'Contact', href: '/contact', desc: 'Email, issues, discussions and LinkedIn.' },
   { icon: 'article', title: 'Blog', href: '/blogs', desc: 'Deep dives on ISO 8583, EMV and payment cryptography.' },
