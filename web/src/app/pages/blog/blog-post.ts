@@ -1,6 +1,6 @@
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject,
-  signal, viewChild,
+  ApplicationRef, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, EnvironmentInjector,
+  afterNextRender, computed, inject, signal, viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -12,6 +12,7 @@ import { Crumb, UiBadge, UiBreadcrumb, UiCtaPanel, UiIcon, UiReveal, UiWords } f
 import { SitePage } from '../site/site-page';
 import { RelatedPosts } from './related-posts';
 import { BlogMeta, PostContent, longDate } from './blog-meta';
+import { mountPostWidgets } from './widgets/post-widgets';
 
 const TOPIC_BY_ID = new Map(BLOG_TOPICS.map((t) => [t.id, t]));
 const two = (n: number) => String(n).padStart(2, '0');
@@ -30,7 +31,9 @@ const two = (n: number) => String(n).padStart(2, '0');
  * The body is HTML produced at build time by tools/build-blog-routes.mjs and
  * delivered by the route's resolver, so the heading and the whole article are
  * in the prerendered file. The read-progress bar, the contents scroll-spy and
- * the pointer glow in the header are started after hydration.
+ * the pointer glow in the header are started after hydration, and so are
+ * the interactive widgets a body may carry as <div data-widget="…">
+ * placeholders (widgets/post-widgets.ts).
  */
 @Component({
   selector: 'app-blog-post',
@@ -188,6 +191,8 @@ export class BlogPost {
   private readonly route = inject(ActivatedRoute);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly appRef = inject(ApplicationRef);
+  private readonly envInjector = inject(EnvironmentInjector);
 
   protected readonly releases = EXTERNAL.releases;
   /** The on-site author page; the byline used to leave for GitHub. */
@@ -264,6 +269,8 @@ export class BlogPost {
       if (cover && cover.complete && cover.naturalWidth === 0) this.coverFailed.set(true);
 
       this.trackReading();
+      const article = this.article()?.nativeElement;
+      if (article) this.destroyRef.onDestroy(mountPostWidgets(article, this.envInjector, this.appRef));
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.lightDots();
     });
   }

@@ -1,4 +1,5 @@
 @import './blog.tokens.css';
+@import './_post-widgets.css';
 
 /* ==========================================================================
    blog — the index (/blogs, .bl-) and the article page (/blogs/<slug>, .bp-).
