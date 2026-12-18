@@ -1,5 +1,6 @@
 /**
- * Post-build: sitemap, llms.txt, the host-specific URL shape and 404.html.
+ * Post-build: sitemap, llms.txt, the host-specific URL shape, 404.html and
+ * versioned style-bundle URLs.
  *
  * The output shape is a build mode, chosen with the HOSTING environment
  * variable, because the two hosts resolve URLs differently and the wrong shape
@@ -27,6 +28,7 @@
 import {
   readdirSync, readFileSync, writeFileSync, statSync, copyFileSync, existsSync, mkdirSync, renameSync, rmSync, rmdirSync,
 } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MOVED_ROUTES } from './moved-routes.mjs';
@@ -431,10 +433,52 @@ if (CLOUDFLARE) {
   copyFileSync(notFound, join(DIST, '404.html'));
 }
 
+// ---- style bundle versions ------------------------------------------------
+
+/**
+ * The per-family stylesheets (src/styles/bundles/ -> /blog.css, /docs.css, ...)
+ * keep the same name on every build, and the host lets browsers cache them for
+ * hours. A deploy that changed blog.css was then shown with the old copy: the
+ * Kyber post's widgets rendered unstyled until the cache expired.
+ *
+ * So every page asks for /<name>.css?v=<content hash>, and carries the map in
+ * <meta name="style-versions"> for route-styles.ts, which adds bundles on
+ * client-side navigation. A changed file gets a new URL; an unchanged one
+ * keeps its URL and its cache. Runs last, over every HTML file written above
+ * (aliases and 404.html included), and is safe to run on its own output.
+ */
+const BUNDLES = readdirSync(DIST).filter((f) => /^[a-z]+\.css$/.test(f)).map((f) => f.slice(0, -4));
+const versions = Object.fromEntries(BUNDLES.map((name) => [
+  name, createHash('sha256').update(readFileSync(join(DIST, `${name}.css`))).digest('hex').slice(0, 10),
+]));
+const versionMeta = `<meta name="style-versions" content="${BUNDLES.map((n) => `${n}:${versions[n]}`).join(',')}">`;
+const bundleHref = new RegExp(`href="/(${BUNDLES.join('|')})\\.css(?:\\?v=[0-9a-f]*)?"`, 'g');
+
+function htmlFiles(dir = DIST) {
+  const out = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      if (isRouteFile(relative(DIST, full))) out.push(...htmlFiles(full));
+    } else if (entry.endsWith('.html')) out.push(full);
+  }
+  return out;
+}
+
+let versioned = 0;
+for (const file of htmlFiles()) {
+  const html = readFileSync(file, 'utf8');
+  const next = html
+    .replace(/<meta name="style-versions" content="[^"]*">/g, '')
+    .replace(bundleHref, (_, name) => `href="/${name}.css?v=${versions[name]}"`)
+    .replace('</head>', `${versionMeta}</head>`);
+  if (next !== html) { writeFileSync(file, next); versioned++; }
+}
+
 if (CLOUDFLARE) {
-  console.log(`cloudflare: sitemap: ${urls.length} urls | pages flattened: ${flattened} | ` +
-    `_redirects: ${redirects} rules for ${Object.keys(MOVED_ROUTES).length} moved routes | _headers and 404.html written`);
+  console.log(`cloudflare: sitemap:${urls.length} urls | pages flattened: ${flattened} | ` +
+    `_redirects: ${redirects} rules for ${Object.keys(MOVED_ROUTES).length} moved routes | _headers and 404.html written | style bundles versioned in ${versioned} pages`);
 } else {
   console.log(`sitemap: ${urls.length} urls | .html aliases: ${aliases.length} | ` +
-    `moved-route stubs: ${Object.keys(MOVED_ROUTES).length} | 404.html written`);
+    `moved-route stubs: ${Object.keys(MOVED_ROUTES).length} | 404.html written | style bundles versioned in ${versioned} pages`);
 }

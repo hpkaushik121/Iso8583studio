@@ -11,6 +11,20 @@ export type StyleBundle =
   | 'home' | 'solutions' | 'guide' | 'tools' | 'sims' | 'preview'
   | 'longform' | 'docs' | 'blog' | 'pro';
 
+/**
+ * The bundle's URL. tools/postbuild.mjs stamps every page with
+ * <meta name="style-versions" content="blog:3f9a…,docs:…"> and rewrites the
+ * prerendered links to /<name>.css?v=<hash>, so a deploy that changes a
+ * stylesheet is never shown with a cached old copy. Links added here on
+ * client-side navigation use the same version. Without the meta (dev server,
+ * prerender) the plain URL is used.
+ */
+function bundleHref(doc: Document, name: StyleBundle): string {
+  const map = doc.querySelector('meta[name="style-versions"]')?.getAttribute('content') ?? '';
+  const version = map.split(',').find((entry) => entry.startsWith(`${name}:`))?.slice(name.length + 1);
+  return version ? `/${name}.css?v=${version}` : `/${name}.css`;
+}
+
 /** Longest a navigation waits for a stylesheet before showing the page anyway. */
 const LOAD_TIMEOUT_MS = 4000;
 
@@ -21,7 +35,7 @@ function ensure(doc: Document, name: StyleBundle, server: boolean): Promise<void
   const link = doc.createElement('link');
   link.id = id;
   link.rel = 'stylesheet';
-  link.href = `/${name}.css`;
+  link.href = bundleHref(doc, name);
   doc.head.appendChild(link);
 
   // The prerender only has to leave the tag in the document.
