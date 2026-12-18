@@ -1,0 +1,4254 @@
+<!DOCTYPE html><html lang="en" data-beasties-container><head>
+  <meta charset="utf-8">
+  <title>Merchant Category Codes (MCC): Complete List by Range | ISO8583Studio</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    Every icon here is the same mark, rendered from logo-mark.svg by
+    tools/build-favicons.mjs. The ICO is listed first with a fixed size so
+    browsers that understand SVG prefer the vector; Google Search reads the
+    192px PNG, since it does not rasterise SVG favicons.
+  -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/images/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="/images/logo-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" sizes="180x180">
+  <!--
+    Home page boot gate. The hero's entrance animations are paused by this class (home.css)
+    until the home loader lifts it, so they never play half-hidden behind the curtain. Set
+    before first paint, and cleared on a timer in case the app never boots.
+  -->
+  <script>
+    if (location.pathname === '/' || location.pathname === '/index.html') {
+      document.documentElement.classList.add('is-booting');
+      setTimeout(function () { document.documentElement.classList.remove('is-booting'); }, 7000);
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iIq129k.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1isq129k.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1pUL8lJdhg.woff2) format('woff2');unicode-range:U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iAq129k.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl1FgtIU.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlRFgtIU.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwupkp-8tFQ.woff2) format('woff2');unicode-range:U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl9FgtIU.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl1FgtIU.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlRFgtIU.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwupkp-8tFQ.woff2) format('woff2');unicode-range:U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl9FgtIU.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}</style>
+  <!--
+    New Relic browser agent.
+
+    The configuration is exactly the snippet New Relic generates for this app;
+    only the agent itself is loaded from their CDN instead of being pasted
+    inline. The inline copy is ~80KB of script in the document, and this site
+    prerenders 105 of them, so none of it would ever be cached. From the CDN it
+    is 28KB gzipped once, with a one-year cache, shared by every page.
+
+    nr-loader-spa is the right build: the site is an Angular SPA, so route
+    changes are soft navigations rather than document loads.
+
+    Before the AdSense tag and immediately after the consent defaults, so the
+    agent is watching early enough to catch errors from the rest of the head.
+
+    The licence key here is a browser key (NRJS- prefix) and is public by
+    construction, like the AdSense client id below.
+
+    Scope: error and performance telemetry only. Session replay is off and the
+    agent sets no cookies, so it runs without a consent gate and is disclosed
+    in the privacy policy as monitoring rather than tracking. It used to record
+    10% of sessions regardless of the cookie banner; that recorder was never
+    disclosed, so it is disabled rather than gated.
+  -->
+  <script>
+    window.NREUM || (NREUM = {});
+    NREUM.init = {
+      browser_consent_mode: { enabled: false },
+      privacy: { cookies_enabled: false },
+      session_replay: {
+        enabled: false, block_selector: '', mask_text_selector: '*',
+        sampling_rate: 10.0, error_sampling_rate: 100.0, mask_all_inputs: true,
+        collect_fonts: true, inline_images: false, inline_stylesheet: true,
+        fix_stylesheets: true, preload: false, mask_input_options: {},
+      },
+      distributed_tracing: { enabled: true },
+      performance: { capture_measures: true },
+      // Without this the agent would instrument its own beacon and loop.
+      ajax: { deny_list: ['bam.eu01.nr-data.net'], capture_payloads: 'none' },
+    };
+    NREUM.loader_config = {
+      accountID: '8593848', trustKey: '8593848', agentID: '538911667',
+      licenseKey: 'NRJS-b77fb49cda40242b5bd', applicationID: '538911667',
+    };
+    NREUM.info = {
+      beacon: 'bam.eu01.nr-data.net', errorBeacon: 'bam.eu01.nr-data.net',
+      licenseKey: 'NRJS-b77fb49cda40242b5bd', applicationID: '538911667', sa: 1,
+    };
+  </script>
+  <script async src="https://js-agent.newrelic.com/nr-loader-spa-1.323.0.min.js"></script>
+
+  <!--
+    Google AdSense. Here rather than injected from a component because every
+    route is prerendered from this one shell, so this is the only place that
+    reaches all of them — including the legacy .html aliases postbuild writes.
+    async, so it never blocks first paint.
+  -->
+  <!--
+    Suppressed for paid sessions (?src=ads or a Google click id): paying for a
+    click and then showing that visitor display ads is both bad economics and
+    the exact landing-page pattern Ads' quality signal punishes. The flag is
+    kept in sessionStorage so the suppression survives in-site navigation.
+
+    This script is the single writer of that flag; core/analytics.ts only reads
+    it, through paidSession().
+
+    Consent Mode is set up here, before the AdSense loader, and not in
+    core/analytics.ts. AdSense reads consent off this same dataLayer, and the
+    Angular bundle does not run until long after this tag has loaded — so
+    defaults pushed from there arrived too late to govern it, and an EEA
+    visitor could be served personalised ads before the deny default existed.
+    The region list and the storage key are duplicated from
+    core/analytics.ts (CONSENT_DENY_REGIONS, CONSENT_KEY); keep the two in step.
+  -->
+  <script>
+    (function () {
+      // The standard stub: it must push the `arguments` object, not an array —
+      // gtag.js ignores a plain array, which is the bug core/analytics.ts's
+      // own gtag() goes out of its way to avoid.
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      window.gtag = window.gtag || gtag;
+
+      // EU-27 + EEA three + UK + CH. The more specific default wins for a
+      // matching visitor, so declaration order does not matter.
+      gtag('consent', 'default', {
+        ad_storage: 'denied', ad_user_data: 'denied',
+        ad_personalization: 'denied', analytics_storage: 'denied',
+        region: ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR',
+                 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL',
+                 'PT', 'RO', 'SE', 'SI', 'SK', 'IS', 'LI', 'NO', 'GB', 'CH'],
+        wait_for_update: 500,
+      });
+      gtag('consent', 'default', {
+        ad_storage: 'granted', ad_user_data: 'granted',
+        ad_personalization: 'granted', analytics_storage: 'granted',
+      });
+      // Replay a stored choice now, so a returning visitor's decision also
+      // governs AdSense. Mirrors AnalyticsService.applyConsent.
+      try {
+        var choice = localStorage.getItem('iso8583-cookie-consent');
+        if (choice) {
+          var ad = choice === 'all' ? 'granted' : 'denied';
+          gtag('consent', 'update', {
+            ad_storage: ad, ad_user_data: ad, ad_personalization: ad,
+            analytics_storage: 'granted',
+          });
+        }
+      } catch (e) { /* private mode: the defaults above stand */ }
+
+      var KEY = 'iso8583_paid_session';
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('src') === 'ads' || q.has('gclid') || q.has('gbraid') || q.has('wbraid')) {
+          sessionStorage.setItem(KEY, '1');
+        }
+        if (sessionStorage.getItem(KEY) === '1') return;
+      } catch (e) { /* private mode: fall through and load ads */ }
+      // Loaded after the page is interactive rather than in the head: the tag
+      // is ~250 KB and ~90 ms of main thread, none of which the first paint
+      // needs. Idle after `load`, with a ceiling so it still arrives on a
+      // page that never goes idle.
+      var load = function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8756347363236718';
+        document.head.appendChild(s);
+      };
+      var idle = function () {
+        if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 4000 });
+        else setTimeout(load, 1500);
+      };
+      if (document.readyState === 'complete') idle();
+      else window.addEventListener('load', idle, { once: true });
+    })();
+  </script>
+<style>:root{--bg-deep: #15161f;--bg: #1b1d27;--surface: #252836;--card: #2f3142;--card-hi: #383b50;--card-deep: #1e1f2e;--canvas: #0f1017;--line: rgba(151, 168, 214, .14);--line2: rgba(151, 168, 214, .07);--line-hi: rgba(151, 168, 214, .28);--text: #e9ecf5;--muted: #9aa3ba;--faint: #6a7288;--blue: #1e88e5;--blue-hi: #6ab7ff;--blue-lo: #9fd3ff;--blue-deep: #005cb2;--teal: #26a69a;--teal-hi: #64d8cb;--teal-lo: #a0f4ea;--green: #43a047;--green-hi: #5ec26a;--amber: #ff9800;--amber-hi: #ffb74d;--yellow: #ffd43b;--red: #e5484d;--red-hi: #ff8a8d;--purple: #9c27b0;--purple-hi: #d78ae4;--on-accent: #fff;--blue-hover: #3d9bef;--blue-wash: rgba(30, 136, 229, .12);--blue-wash-hi: rgba(106, 183, 255, .1);--neutral-wash: rgba(151, 168, 214, .07);--green-wash: rgba(94, 194, 106, .12);--green-line: rgba(94, 194, 106, .3);--red-wash: rgba(229, 72, 77, .12);--red-line: rgba(229, 72, 77, .3);--amber-wash: rgba(255, 152, 0, .08);--amber-line: rgba(255, 152, 0, .24);--neutral-line: rgba(151, 168, 214, .22);--teal-wash: rgba(38, 166, 154, .14);--teal-line: rgba(100, 216, 203, .3);--blue-line: rgba(106, 183, 255, .3);--glow: radial-gradient(60% 60% at 50% 100%, rgba(30, 136, 229, .55), rgba(0, 92, 178, .25) 45%, transparent 75%);--bloom: radial-gradient(circle at 50% 50%, rgba(106, 183, 255, .2), rgba(30, 136, 229, .11) 36%, rgba(0, 92, 178, .045) 60%, transparent 78%);--art-window-dot: #3c4256;--art-check-ink: #184a55;--art-beam-core: #eaf2ff;--art-packet: #d5f3ff;--red-hover: #f05a5f;--white: #fff;--black: #000;--surface-page: var(--canvas);--surface-section: var(--bg-deep);--surface-card: var(--bg);--surface-card-raised: var(--surface);--surface-input: var(--card-deep);--surface-overlay: rgba(21, 22, 31, .72);--text-body: var(--text);--text-secondary: var(--muted);--text-tertiary: var(--faint);--text-link: var(--blue-hi);--text-link-hover: var(--teal-hi);--accent: var(--blue);--accent-hover: var(--blue-hover);--accent-secondary: var(--teal);--status-up: var(--green-hi);--status-down: var(--red-hi);--status-warn: var(--amber-hi);--border-default: var(--line);--border-subtle: var(--line2);--border-strong: var(--line-hi);--focus-ring: var(--blue-hi);--sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;--mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;--fs-2xs: 12px;--fs-badge: 12px;--fs-th: 12.5px;--fs-note: 13.5px;--fs-btn: 14.5px;--fs-caption: 12px;--fs-prose-h4: 18px;--fs-xs: 12px;--fs-sm: 13px;--fs-base: 14px;--fs-body: 16px;--fs-md: 15.5px;--fs-lg: 17.5px;--fs-xl: 19px;--fs-2xl: 24px;--fs-3xl: 30px;--fs-icon: 21px;--fs-result-title: 25px;--fs-result-amount: clamp(33px, 6vw, 44px);--fs-display: clamp(34px, 4.4vw, 48px);--fs-h2: clamp(24px, 3vw, 30px);--fs-hero: clamp(32px, 6vw, 52px);--fs-hero-xl: clamp(40px, 6.4vw, 72px);--fw-regular: 400;--fw-medium: 500;--fw-semibold: 600;--font-display: var(--sans);--font-body: var(--sans);--font-numeric: var(--mono);--lh-tight: 1.2;--lh-snug: 1.4;--lh-base: 1.6;--lh-relaxed: 1.7;--lh-loose: 1.8;--ls-tight: -.03em;--ls-snug: -.01em;--ls-wide: .16em;--sp-1: 4px;--sp-2: 8px;--sp-3: 12px;--sp-4: 16px;--sp-5: 20px;--sp-6: 24px;--sp-8: 32px;--sp-10: 40px;--sp-12: 48px;--sp-14: 56px;--sp-16: 64px;--sp-20: 80px;--sp-section: 112px;--r-sm: 6px;--r-md: 9px;--r-lg: 12px;--r-xl: 16px;--r-2xl: 24px;--r-pill: 99px;--sh-btn: 0 4px 18px rgba(30, 136, 229, .34);--sh-menu: 0 24px 60px rgba(0, 0, 0, .5);--sh-modal: 0 30px 80px rgba(0, 0, 0, .6);--sh-card: 0 12px 32px rgba(0, 0, 0, .3);--sh-glass: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 0 rgba(0, 0, 0, .4);--sh-halo: 0 0 0 1px rgba(106, 183, 255, .25), 0 0 48px rgba(30, 136, 229, .45);--dur-fast: .16s;--dur: .18s;--dur-slow: .4s;--ease: cubic-bezier(.4, 0, .2, 1);--ease-out: cubic-bezier(.16, 1, .3, 1);--gutter: 32px;--wrap-max: 1240px;--nav-max: 1300px;--doc-max: 1000px;--prose-max: 800px;--nav-h: 72px;--z-nav: 100;--z-menu: 99;--z-modal: 200;--z-toast: 300}@media(max-width:860px){:root{--nav-h: 64px}}*,*:before,*:after{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}body{background:var(--canvas);color:var(--text);font-family:var(--sans);font-size:var(--fs-body);line-height:var(--lh-base);overflow-x:clip;-webkit-font-smoothing:antialiased}a{color:var(--blue-hi);text-decoration:none;transition:color var(--dur) var(--ease)}a:hover{color:var(--teal-hi)}img{max-width:100%;height:auto}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.skip-link{position:absolute;left:var(--sp-4);top:calc(var(--sp-4) * -6);z-index:var(--z-toast);background:var(--blue);color:var(--on-accent);padding:var(--sp-3) var(--sp-5);border-radius:var(--r-md);font-weight:600;transition:top var(--dur) var(--ease)}.skip-link:focus{top:var(--sp-4);color:var(--on-accent)}@media(max-width:768px){:root{--gutter: 20px}}@keyframes ds-word-in{0%{opacity:0;filter:blur(10px);transform:translateY(6px)}to{opacity:1;filter:blur(0);transform:none}}@keyframes ds-fade-in{0%{opacity:0}to{opacity:1}}@keyframes ds-drop-in{0%{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}.ds-word{display:inline-block}.ds-in .ds-word{animation:ds-word-in .7s var(--ease-out) both}.ds-fade{animation:ds-fade-in .6s var(--ease-out) both}.ds-drop{animation:ds-drop-in .6s var(--ease-out) both}.ds-in .ds-word,.ds-fade,.ds-drop{animation-delay:calc(var(--d, 0) * 1ms)}@media(prefers-reduced-motion:reduce){.ds-word,.ds-item,.ds-fade,.ds-drop,.ds-hold{animation:none!important;opacity:1!important;filter:none!important;transition:none!important}}.ui-icon{display:inline-flex;flex:none;width:var(--icon-size, 1em);height:var(--icon-size, 1em);line-height:1}.ui-icon svg{display:block;width:100%;height:100%;fill:currentcolor}.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);height:40px;padding:0 var(--sp-5);border:1px solid transparent;border-radius:var(--r-pill);font-family:var(--sans);font-size:var(--fs-btn);font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease),transform var(--dur-fast) var(--ease)}.btn:active{transform:scale(.98)}.btn--sm{height:32px;padding:0 14px;font-size:var(--fs-sm)}.btn--lg{height:48px;padding:0 26px;font-size:var(--fs-md)}.btn--block{width:100%}.btn--primary{background:var(--blue);color:var(--on-accent)}.btn--primary:hover{background:var(--blue-hover);color:var(--on-accent);box-shadow:var(--sh-btn)}.btn--glow{box-shadow:var(--sh-halo)}.btn--secondary{background:var(--surface);color:var(--text);border-color:var(--line)}.btn--secondary:hover{background:var(--card);color:var(--text)}.btn--outline{background:transparent;color:var(--text);border-color:var(--line-hi)}.btn--outline:hover{background:var(--neutral-wash);color:var(--text)}.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:var(--ib-size, 36px);height:var(--ib-size, 36px);padding:0;border:1px solid transparent;border-radius:var(--r-md);background:transparent;color:var(--muted);cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease)}.icon-btn:hover{background:var(--neutral-wash);color:var(--text)}.icon-btn--filled{background:var(--surface);border-color:var(--line)}.icon-btn--filled:hover{background:var(--card)}.icon-btn--round{border-radius:var(--r-pill)}.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:2px 9px;border:1px solid var(--neutral-line);border-radius:var(--r-pill);background:var(--neutral-wash);color:var(--muted);font-family:var(--sans);font-size:var(--fs-badge);font-weight:500;letter-spacing:.01em;white-space:nowrap}.badge--blue{background:var(--blue-wash);color:var(--blue-hi);border-color:var(--blue-line)}.badge--teal{background:var(--teal-wash);color:var(--teal-hi);border-color:var(--teal-line)}.cta-panel{position:relative;overflow:hidden;width:min(var(--wrap-max) - 2 * var(--gutter),100% - 2 * var(--gutter));margin:var(--sp-section) auto 0;padding:104px var(--sp-8) 96px;border:1px solid var(--line2);border-radius:var(--r-2xl);background:var(--bg-deep);box-shadow:var(--sh-glass);text-align:center}.cta-panel-in{position:relative}.cta-panel h2{margin:0 auto;max-width:720px;font-size:var(--fs-display);font-weight:500;letter-spacing:var(--ls-tight);line-height:1.15;text-wrap:balance}.cta-panel p{max-width:560px;margin:var(--sp-4) auto 0;color:var(--muted);font-size:var(--fs-md);text-wrap:pretty}.cta-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-3);margin-top:var(--sp-8)}.cta-planet{position:absolute;top:50%;width:560px;height:560px;overflow:hidden;border:1px solid var(--line2);border-radius:50%;background:radial-gradient(rgba(151,168,214,.1) 1px,transparent 1px) 0 0 / 14px 14px,radial-gradient(closest-side,rgba(151,168,214,.06),rgba(151,168,214,.025) 72%,transparent);transform:translateY(-50%);pointer-events:none;-webkit-mask-image:radial-gradient(58% 58% at 34% 36%,black 20%,transparent 100%);mask-image:radial-gradient(58% 58% at 34% 36%,black 20%,transparent 100%)}.cta-planet--left{left:-270px}.cta-planet--right{right:-270px}@media(max-width:760px){.cta-panel{padding:var(--sp-16) var(--sp-5)}.cta-planet{display:none}}.lit-capsule{position:relative;display:inline-flex;align-items:center;gap:28px;padding:11px 28px;border-radius:var(--r-pill);background:#ffffff05;box-shadow:inset 0 0 0 1px #e9ecf50b;transition:background var(--dur-slow) var(--ease),box-shadow var(--dur-slow) var(--ease)}.lit-capsule:before{content:"";position:absolute;left:10%;right:10%;top:0;height:1px;border-radius:1px;background:linear-gradient(90deg,transparent,rgba(233,236,245,.5) 38%,rgba(255,255,255,.62) 50%,rgba(233,236,245,.5) 62%,transparent);transition:opacity var(--dur-slow) var(--ease)}.ui-card-title{display:block;font-size:var(--fs-lg);font-weight:700;color:var(--text);line-height:var(--lh-snug);margin-bottom:var(--sp-2)}.ui-card-eyebrow{display:block;font-size:var(--fs-2xs);color:var(--blue-hi);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:var(--sp-2)}.table-wrapper{overflow-x:auto;margin:0 0 var(--sp-6);border:1px solid var(--line);border-radius:var(--r-lg)}.table-wrapper table{width:100%;border-collapse:collapse;font-size:var(--fs-base)}.table-wrapper thead{background:var(--surface)}.table-wrapper th{text-align:left;padding:13px var(--sp-4);font-weight:600;font-size:var(--fs-th);letter-spacing:.02em;color:var(--blue-hi);border-bottom:1px solid var(--line);white-space:nowrap}.table-wrapper td{padding:var(--sp-3) var(--sp-4);color:var(--muted);border-bottom:1px solid var(--line2)}.table-wrapper tr:last-child td{border-bottom:none}.table-wrapper tr:hover td{background:#1e88e508}.breadcrumb{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:26px;font-size:var(--fs-sm);color:var(--muted);flex-wrap:wrap}.breadcrumb a{color:var(--blue-hi)}.breadcrumb a:hover{color:var(--teal-hi)}.breadcrumb-sep{opacity:.5}ui-logo-mark{display:inline-flex}.logo-tile{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--logo-size, 27px);height:var(--logo-size, 27px);border-radius:var(--r-sm);background:linear-gradient(150deg,var(--blue),var(--blue-deep));transition:transform .55s var(--ease)}.brand:hover .logo-tile{transform:rotate(180deg)}.logo-s{display:block;width:64%;height:64%}.logo-glyph{display:block;flex:none}.logo-s--draw .logo-arc-a{stroke-dasharray:44;animation:logo-draw-a .55s var(--ease) .05s both}.logo-s--draw .logo-arc-b{stroke-dasharray:36;transform-box:fill-box;transform-origin:20% 20%;animation:logo-draw-b .5s var(--ease) .55s both,logo-beat 5s ease-in-out 1.6s infinite}@keyframes logo-draw-a{0%{stroke-dashoffset:44}to{stroke-dashoffset:0}}@keyframes logo-draw-b{0%{stroke-dashoffset:36}to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.logo-tile{transition:none}.logo-s--draw .logo-arc-a,.logo-s--draw .logo-arc-b{animation:none;stroke-dashoffset:0}}@media(pointer:coarse){.btn--sm,.nav-download,.btn--primary,.btn--secondary,.btn--outline{min-height:44px}.ham.icon-btn,.icon-btn{min-width:44px;min-height:44px}.f-col a{min-height:44px;display:inline-flex;align-items:center}.nav-noscript{display:flex;gap:16px;padding:10px 16px;flex-wrap:wrap}.nav-noscript a{min-height:44px;display:inline-flex;align-items:center}}.nav-noscript{display:flex;gap:16px;margin-top:var(--nav-h);padding:8px 16px;flex-wrap:wrap;font-size:var(--fs-sm);position:relative;z-index:1}.nav-bar{position:fixed;inset:0 0 auto;z-index:var(--z-nav);background:transparent;transition:background var(--dur) var(--ease),backdrop-filter var(--dur) var(--ease)}.nav-shine{position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(233,236,245,.28) 22%,rgba(255,255,255,.62) 50%,rgba(233,236,245,.28) 78%,transparent);opacity:0;transition:opacity var(--dur-slow) var(--ease);pointer-events:none}.nav-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--sp-4);max-width:var(--nav-max);height:var(--nav-h);margin:0 auto;padding:0 var(--gutter)}.brand{display:inline-flex;align-items:center;gap:9px;justify-self:start;color:var(--text);font-size:var(--fs-lg);font-weight:500;letter-spacing:var(--ls-snug);white-space:nowrap}.brand:hover{color:var(--text)}.nav-links{gap:26px;padding:11px 26px}.nav-item{position:relative;display:flex;align-items:center}.nav-a{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:var(--fs-base);cursor:pointer;transition:color var(--dur) var(--ease)}.nav-a:hover,.nav-a.active,.nav-item:hover>.nav-a{color:var(--text)}.nav-a .ui-icon{transition:transform var(--dur) var(--ease)}.nav-item:hover>.nav-a .ui-icon{transform:rotate(180deg)}.menu{position:absolute;top:100%;left:50%;padding-top:14px;opacity:0;visibility:hidden;transform:translate(-50%) translateY(-4px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease),visibility var(--dur)}.nav-item:hover>.menu:not(.hover-off){opacity:1;visibility:visible;transform:translate(-50%)}.menu-panel{position:relative;display:grid;grid-template-columns:minmax(250px,1fr);gap:2px;width:max-content;overflow:hidden;padding:10px;border:1px solid rgba(133,181,232,.22);border-radius:var(--r-lg);background:color-mix(in oklab,var(--bg-deep) 97%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 28px 70px #0000009e,inset 0 1px #e9ecf50f}.menu.mega .menu-panel{grid-template-columns:repeat(2,minmax(250px,1fr))}.menu-panel:before{content:"";position:absolute;inset:0;background:radial-gradient(52% 40% at 50% -6%,rgba(30,136,229,.22),transparent 70%);pointer-events:none}.menu-item{position:relative;display:grid;grid-template-columns:32px 1fr 14px;gap:var(--sp-3);align-items:start;padding:10px var(--sp-3);border-radius:var(--r-md);box-shadow:inset 0 0 0 1px transparent;transition:background var(--dur) var(--ease),transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}.menu-item:hover,.menu-item:focus-visible{background:linear-gradient(100deg,rgba(30,136,229,.16),rgba(30,136,229,.05) 60%,transparent);box-shadow:inset 0 0 0 1px #85b5e838;transform:translate(2px)}.menu-tile{display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(106,183,255,.42);border-radius:var(--r-sm);background:#1e88e529;color:var(--blue-hi);transition:box-shadow var(--dur) var(--ease),opacity var(--dur) var(--ease)}.menu-item:hover .menu-tile{box-shadow:0 0 16px #1e88e547}.menu-item--live .menu-tile{border-color:#26c6aa6b;background:#26c6aa24;color:var(--teal-hi)}.menu-item--live:hover .menu-tile{box-shadow:0 0 16px #26c6aa42}.menu-item--dev .menu-tile{border-color:var(--line2);background:var(--surface);color:var(--faint);opacity:.7}.menu-item--dev:hover .menu-tile{box-shadow:none;opacity:1}.menu-text{display:grid;gap:3px}.menu-text b{color:var(--text);font-size:var(--fs-base);font-weight:500;letter-spacing:var(--ls-snug)}.menu-text .mi-sub{color:var(--muted);font-size:var(--fs-sm)}.menu-arrow{margin-top:var(--sp-1);color:var(--blue-hi);opacity:0;transform:translate(-4px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}.menu-item:hover .menu-arrow{opacity:1;transform:none}.nav-right{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-5)}.pro-pill{color:var(--muted);font-size:var(--fs-base);transition:color var(--dur) var(--ease)}.pro-pill:hover{color:var(--text)}.ham{display:none}@media(max-width:1100px){.nav-links{gap:18px;padding-inline:18px}.nav-right{gap:var(--sp-3)}}@media(max-width:860px){.nav-in{grid-template-columns:1fr auto}.nav-links,.nav-right .pro-pill{display:none}.nav-right{gap:10px}.nav-download{height:32px;padding:0 14px;font-size:var(--fs-sm)}.ham{display:inline-flex}}@media(max-width:400px){.brand{font-size:var(--fs-md)}.nav-download .ui-icon{display:none}}.m-menu{position:fixed;inset:0;z-index:var(--z-modal);display:none;overflow-y:auto;padding:0 var(--gutter) var(--sp-8);background:var(--canvas)}.m-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;height:var(--nav-h);margin-bottom:var(--sp-1);background:var(--canvas)}.m-top .ham{display:inline-flex}.m-menu .grp{margin:var(--sp-4) 0 0;padding-top:var(--sp-4);border-top:1px solid var(--line2);color:var(--faint);font-size:var(--fs-caption);letter-spacing:var(--ls-wide);text-transform:uppercase}.m-top+.grp{margin-top:0;border-top:0}.m-link{display:flex;align-items:center;gap:10px;padding:var(--sp-2) 0;color:var(--text);font-size:var(--fs-lg);font-weight:500}.m-link .ui-icon{color:var(--muted)}.m-download{margin-top:28px}footer{margin-top:var(--sp-section)}.f-in{max-width:var(--wrap-max);margin:0 auto;padding:var(--sp-14) var(--gutter) var(--sp-8);border-top:1px solid var(--line2)}.f-grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:var(--sp-8)}.f-brand p{max-width:260px;margin:14px 0;color:var(--muted);font-size:var(--fs-sm)}.f-social{display:flex;gap:var(--sp-2);margin-top:14px}.f-col{display:flex;flex-direction:column;gap:var(--sp-2)}.f-col b{margin-bottom:var(--sp-1);color:var(--text);font-size:var(--fs-sm);font-weight:600}.f-col a{color:var(--muted);font-size:var(--fs-sm)}.f-col a:hover{color:var(--text)}.f-btm{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--sp-3);margin-top:var(--sp-10);padding-top:var(--sp-5);border-top:1px solid var(--line2);color:var(--faint);font-size:var(--fs-caption)}.f-legal{flex-direction:row;gap:18px}.f-legal a{color:var(--faint);font-size:var(--fs-caption)}@media(max-width:860px){.f-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.f-brand{grid-column:1 / -1}footer{margin-top:var(--sp-20)}}
+</style><link rel="stylesheet" href="styles-X5ALGWCF.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="styles-X5ALGWCF.css"></noscript><style>:root{--bl-chip: #f2f4fa;--bl-chip-ink: #141826}.bp-page{display:block;min-height:100vh;background:var(--canvas)}.blog-cover{position:relative;display:block;overflow:hidden;aspect-ratio:16 / 9;background:var(--card-deep)}.blog-cover img{position:absolute;inset:0;display:block;width:100%;max-width:none;height:100%;object-fit:cover;transition:transform .9s var(--ease-out)}.blog-cover-fallback{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(70% 90% at 50% 0%,rgba(30,136,229,.2),transparent 70%);color:var(--faint)}.bp-mini .ui-card-eyebrow{position:absolute;overflow:hidden;width:1px;height:1px;margin:-1px;padding:0;border:0;white-space:nowrap;clip-path:inset(50%)}.bp-cta .cta-panel{width:auto;margin:88px 0 0;padding:52px}.bp-cta .cta-panel{margin-top:72px}.bp-cta-in{display:grid;gap:16px;justify-items:center;text-align:center}.bp-cta .cta-panel h2{max-width:none;margin:0;color:var(--text);font-size:var(--fs-2xl);font-weight:500;letter-spacing:var(--ls-tight);line-height:1.15}.bp-cta .cta-panel p{max-width:620px;margin:0;color:var(--muted);font-size:var(--fs-base);line-height:1.7;text-wrap:pretty}.bp-cta .cta-actions{margin-top:4px}@media(max-width:1040px){.bp-cta .cta-panel{padding:32px}}.bp-progress{position:fixed;top:var(--nav-h);left:0;z-index:var(--z-menu);width:100%;height:2px;background:linear-gradient(90deg,var(--blue),var(--blue-hi) 70%,var(--teal-hi));pointer-events:none;transform:scaleX(0);transform-origin:left}.bp-hero{position:relative;overflow:hidden}.bp-dots{position:absolute;inset:0;opacity:.8;pointer-events:none;isolation:isolate;-webkit-mask-image:radial-gradient(50% 70% at 18% 20%,black 20%,transparent 100%),radial-gradient(40% 60% at 86% 30%,black 20%,transparent 100%);mask-image:radial-gradient(50% 70% at 18% 20%,black 20%,transparent 100%),radial-gradient(40% 60% at 86% 30%,black 20%,transparent 100%)}.bp-dots-base,.bp-dots-hot{position:absolute;inset:0;background-size:14px 14px}.bp-dots-base{background-image:radial-gradient(rgba(151,168,214,.04) 1px,transparent 1px)}.bp-dots-hot{background-image:radial-gradient(rgba(159,211,255,.55) 1px,transparent 1px);opacity:0;transition:opacity .3s var(--ease);mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%),black 0%,rgba(0,0,0,.6) 46%,transparent 74%);mask-image:radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%),black 0%,rgba(0,0,0,.6) 46%,transparent 74%)}.bp-hero-glow{position:absolute;inset:0;background:radial-gradient(58% 70% at 50% -12%,rgba(30,136,229,.16),transparent 70%);pointer-events:none}.bp-hero-in{position:relative;max-width:var(--wrap-max);margin:0 auto;padding:calc(48px + var(--nav-h)) var(--gutter) 40px}.bp-crumbs .breadcrumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:26px;color:var(--faint);font-size:var(--fs-sm)}.bp-crumbs .breadcrumb a{color:var(--muted);text-decoration:none}.bp-crumbs .breadcrumb a:hover,.bp-crumbs .breadcrumb [aria-current]{color:var(--text)}.bp-crumbs .breadcrumb-sep{opacity:1}.bp-head{max-width:880px}.bp-kicker{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.bp-part{flex-shrink:0;color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption);white-space:nowrap}.bp-title{margin:0 0 18px;color:var(--text);font-size:calc(var(--fs-display) * .74);font-weight:500;letter-spacing:var(--ls-tight);line-height:1.1;text-wrap:balance}.bp-excerpt{max-width:680px;margin:0 0 22px;color:var(--muted);font-size:var(--fs-xl);line-height:1.55;text-wrap:pretty}.bp-byline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption)}.bp-body{max-width:var(--wrap-max);margin:0 auto;padding:0 var(--gutter) 88px}.bp-cover{position:relative;margin-bottom:56px}.bp-cover-bloom{position:absolute;inset:20% 8% -4%;background:var(--bloom);filter:blur(28px);opacity:.55}.bp-cover-frame{position:relative;display:block;overflow:hidden;max-height:520px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card-deep);box-shadow:0 24px 60px #00000073,inset 0 1px #e9ecf50f}.bp-cover-fallback{display:grid;place-items:center;aspect-ratio:16 / 9;background:radial-gradient(70% 90% at 50% 0%,rgba(30,136,229,.2),transparent 70%);color:var(--faint)}.bp-layout{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:72px;align-items:start}.bp-article{width:100%;min-width:0;max-width:740px}.bp-aside{position:sticky;top:calc(var(--nav-h) + 36px);display:grid;gap:28px;max-height:calc(100vh - var(--nav-h) - 72px);overflow-y:auto;scrollbar-width:thin}.bp-toc{display:grid;gap:2px}.bp-toc-label{margin-bottom:10px;color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption);letter-spacing:.06em;text-transform:uppercase}.bp-toc-link{display:block;padding:6px 0 6px 14px;border-left:1px solid var(--line2);color:var(--muted);font-size:var(--fs-sm);line-height:1.45;text-decoration:none;text-wrap:pretty;transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease)}.bp-toc-link:hover{color:var(--text)}.bp-all{display:inline-flex;gap:6px;align-items:center;color:var(--blue-hi);font-size:var(--fs-sm);text-decoration:none}.bp-all:hover{color:var(--teal-hi)}.bp-prose.prose{max-width:none;margin:0;color:var(--muted);font-size:var(--fs-lg);line-height:1.78;text-wrap:pretty}.bp-prose.prose>*:first-child{margin-top:0}.bp-prose.prose p{margin:0 0 1.15em;color:inherit;font-size:inherit;line-height:inherit;text-wrap:pretty}.bp-prose.prose>p:first-child{color:var(--text);font-size:var(--fs-xl);line-height:1.65}.bp-prose.prose h2,.bp-prose.prose h3{background:none;color:var(--text);font-weight:500;-webkit-text-fill-color:currentcolor}.bp-prose.prose h2{margin:2.3em 0 .65em;font-size:var(--fs-2xl);letter-spacing:var(--ls-tight);line-height:1.2;scroll-margin-top:calc(var(--nav-h) + 28px)}.bp-prose.prose h3{margin:1.9em 0 .5em;font-size:var(--fs-xl);letter-spacing:var(--ls-snug);line-height:1.3;scroll-margin-top:calc(var(--nav-h) + 28px)}.bp-prose.prose strong,.bp-prose.prose li strong{color:var(--text);font-weight:500}.bp-prose.prose a{border-bottom:0;color:var(--blue-hi);text-decoration:underline;text-decoration-color:#6ab7ff66;text-underline-offset:3px;overflow-wrap:anywhere;transition:color var(--dur) var(--ease),text-decoration-color var(--dur) var(--ease)}.bp-prose.prose a:hover{border-bottom:0;color:var(--teal-hi);text-decoration-color:currentcolor}.bp-prose.prose ul{display:grid;gap:.45em;margin:0 0 1.3em;padding-left:1.4em}.bp-prose.prose li{min-width:0;margin:0;padding-left:.3em;color:inherit;font-size:inherit;line-height:inherit}.bp-prose.prose ul li::marker{color:var(--blue-hi)}.bp-prose.prose code,.bp-prose.prose p code,.bp-prose.prose li code{padding:.12em .4em;border:1px solid var(--line2);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font-family:var(--mono);font-size:.86em}.bp-prose.prose .table-wrapper{margin:1.6em 0;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg)}.bp-prose.prose table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);line-height:1.55}.bp-prose.prose .table-wrapper th,.bp-prose.prose th{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg-deep);color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption);font-weight:400;letter-spacing:.05em;text-align:left;text-transform:uppercase}.bp-prose.prose td{padding:10px 14px;border-bottom:1px solid var(--line2);color:inherit;vertical-align:top}.bp-prose.prose tr:last-child td{border-bottom:0}.bp-prose.prose td:first-child{color:var(--text)}.bp-prose.prose tr:hover td{background:none}.bp-author-box{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:start;margin-top:40px;padding:20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg)}.bp-avatar{display:grid;place-items:center;width:48px;height:48px;border:1px solid rgba(106,183,255,.3);border-radius:var(--r-pill);background:#1e88e51a;color:var(--blue-hi);font-family:var(--mono);font-size:var(--fs-md);letter-spacing:.04em}.bp-author-text{display:grid;gap:4px;justify-items:start;min-width:0}.bp-author-k{color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption)}.bp-author-name{color:var(--text);font-size:var(--fs-lg);font-weight:500;letter-spacing:var(--ls-snug);text-decoration:none}.bp-author-name:hover{color:var(--blue-hi)}.bp-author-line{margin:0;color:var(--muted);font-size:var(--fs-base);line-height:1.7;text-wrap:pretty}.bp-author-more{display:inline-flex;gap:6px;align-items:center;margin-top:4px;color:var(--blue-hi);font-size:var(--fs-sm);text-decoration:none}.bp-author-more:hover{color:var(--teal-hi)}.bp-author-box+.bp-tags{margin-top:24px}.bp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line2)}.bp-tag{padding:3px 8px;border:1px solid var(--line2);border-radius:var(--r-sm);color:var(--faint);font-size:var(--fs-caption);line-height:1.4}.bp-series{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:32px}.bp-step,.bp-mini{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg);box-shadow:inset 0 1px #e9ecf50d;text-decoration:none;transition:border-color var(--dur) var(--ease),transform .35s var(--ease-out),box-shadow .35s var(--ease-out)}.bp-step:hover,.bp-mini:hover{border-color:#6ab7ff57;box-shadow:0 18px 44px #00000057;transform:translateY(-3px)}.bp-step{display:grid;gap:8px;align-content:start;height:100%;padding:18px 20px}.bp-step-label{display:flex;gap:6px;align-items:center;color:var(--blue-hi);font-family:var(--mono);font-size:var(--fs-caption)}.bp-step-label .ui-icon{transition:transform .35s var(--ease-out)}.bp-step--prev:hover .ui-icon{transform:translate(-3px)}.bp-step--next:hover .ui-icon{transform:translate(3px)}.bp-step--next{text-align:right}.bp-step--next .bp-step-label{justify-content:flex-end}.bp-step-title,.bp-mini .ui-card-title{display:block;margin:0;color:var(--text);font-size:var(--fs-lg);font-weight:500;letter-spacing:var(--ls-snug);line-height:1.3;text-wrap:pretty}.bp-related{margin-top:88px}.bp-related-head{display:flex;gap:12px;align-items:center;margin-bottom:22px}.bp-related-head h2{color:var(--text);font-size:var(--fs-2xl);font-weight:500;letter-spacing:var(--ls-tight);line-height:1.15}.bp-related-rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line-hi),var(--line2))}.bp-related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.bp-mini-slot{display:grid}.bp-mini{display:grid;grid-template-rows:auto 1fr;overflow:hidden;height:100%}.bp-mini .blog-cover img{transition-duration:.8s}.bp-mini:hover .blog-cover img{transform:scale(1.045)}.bp-mini-body{display:grid;gap:8px;align-content:start;padding:16px 18px 18px;border-top:1px solid var(--line2)}.bp-mini-meta{color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption)}@media(max-width:1040px){.bp-layout{grid-template-columns:minmax(0,1fr)}.bp-aside{display:none}.bp-article{margin:0 auto}.bp-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.bp-title{font-size:var(--fs-2xl)}.bp-cover{margin-bottom:36px}.bp-prose.prose{font-size:var(--fs-base)}.bp-series,.bp-related-grid{grid-template-columns:minmax(0,1fr)}.bp-step--next{text-align:left}.bp-step--next .bp-step-label{justify-content:flex-start}}
+</style><link id="rs-blog" rel="stylesheet" href="/blog.css?v=616ad910e2" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/blog.css?v=616ad910e2"></noscript><meta name="description" content="Every merchant category code: all 981 MCCs with descriptions by range, from 0742 to 9950, as carried in ISO 8583 field 18. Includes 5411 grocery, 5812 restaurants, 6011 ATM and 7995 gambling."><meta name="keywords" content="MCC, merchant category code, ISO 18245, field 18, reference"><meta name="robots" content="index, follow, max-image-preview:large"><meta name="author" content="Sourabh Kaushik"><meta property="og:type" content="article"><meta property="og:url" content="https://iso8583.studio/blogs/merchant-category-codes-mcc-list"><meta property="og:title" content="Merchant Category Codes (MCC): Complete List by Range | ISO8583Studio"><meta property="og:description" content="Every merchant category code: all 981 MCCs with descriptions by range, from 0742 to 9950, as carried in ISO 8583 field 18. Includes 5411 grocery, 5812 restaurants, 6011 ATM and 7995 gambling."><meta property="og:image" content="https://iso8583.studio/images/app.png"><meta property="og:site_name" content="ISO8583Studio"><meta property="og:locale" content="en_US"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://iso8583.studio/blogs/merchant-category-codes-mcc-list"><meta name="twitter:title" content="Merchant Category Codes (MCC): Complete List by Range | ISO8583Studio"><meta name="twitter:description" content="Every merchant category code: all 981 MCCs with descriptions by range, from 0742 to 9950, as carried in ISO 8583 field 18. Includes 5411 grocery, 5812 restaurants, 6011 ATM and 7995 gambling."><meta name="twitter:image" content="https://iso8583.studio/images/app.png"><link rel="canonical" href="https://iso8583.studio/blogs/merchant-category-codes-mcc-list"><script type="application/ld+json" data-seo-jsonld>{"@context":"https://schema.org","@type":"BlogPosting","headline":"Merchant Category Codes (MCC): Complete List by Range","description":"Every merchant category code: all 981 MCCs with descriptions by range, from 0742 to 9950, as carried in ISO 8583 field 18. Includes 5411 grocery, 5812 restaurants, 6011 ATM and 7995 gambling.","author":{"@type":"Person","@id":"https://iso8583.studio/#sourabh-kaushik","name":"Sourabh Kaushik","url":"https://iso8583.studio/authors/sourabh-kaushik","sameAs":["https://github.com/hpkaushik121","https://www.linkedin.com/in/sourabh-kaushik/"]},"publisher":{"@type":"Organization","name":"AiCortex Solutions","url":"https://iso8583.studio/","logo":{"@type":"ImageObject","url":"https://iso8583.studio/images/app.png","width":512,"height":512}},"datePublished":"2026-12-14","url":"https://iso8583.studio/blogs/merchant-category-codes-mcc-list","mainEntityOfPage":{"@type":"WebPage","@id":"https://iso8583.studio/blogs/merchant-category-codes-mcc-list"},"inLanguage":"en","keywords":"MCC, merchant category code, ISO 18245, field 18, reference"}</script><script type="application/ld+json" data-seo-jsonld>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://iso8583.studio/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://iso8583.studio/blogs"},{"@type":"ListItem","position":3,"name":"Merchant Category Codes (MCC): Complete List by Range","item":"https://iso8583.studio/blogs/merchant-category-codes-mcc-list"}]}</script><meta name="style-versions" content="blog:616ad910e2,docs:851b11103b,guide:a94ec28257,home:f45f351cc8,longform:608f8d1a62,preview:0f067b8ee9,pro:59bb8832de,sims:845255eaee,solutions:fef89c890b,tools:0b9f865412"></head>
+<body><!--nghm--><script type="text/javascript" id="ng-event-dispatch-contract">(()=>{function p(t,n,r,o,e,i,f,m){return{eventType:t,event:n,targetElement:r,eic:o,timeStamp:e,eia:i,eirp:f,eiack:m}}function u(t){let n=[],r=e=>{n.push(e)};return{c:t,q:n,et:[],etc:[],d:r,h:e=>{r(p(e.type,e,e.target,t,Date.now()))}}}function s(t,n,r){for(let o=0;o<n.length;o++){let e=n[o];(r?t.etc:t.et).push(e),t.c.addEventListener(e,t.h,r)}}function c(t,n,r,o,e=window){let i=u(t);e._ejsas||(e._ejsas={}),e._ejsas[n]=i,s(i,r),s(i,o,!0)}window.__jsaction_bootstrap=c;})();
+</script><script>window.__jsaction_bootstrap(document.body,"ng",["click"],["error"]);</script>
+  <!-- Navigation for visitors without JavaScript: the header's menu button is
+       inert without script, which left phones with no links at all. Kept out of
+       the Angular templates because hydration cannot reconcile <noscript>
+       content, whose children the browser parses as text when scripting is on. -->
+  <noscript>
+    <nav class="nav-noscript" aria-label="Site">
+      <a href="/simulator">Simulators</a><a href="/docs">Tools &amp; docs</a><a href="/blogs">Blog</a><a href="/download">Download</a><a href="/pro">Pro</a>
+    </nav>
+  </noscript>
+  <app-root ng-version="22.1.4" ngh="18" ng-server-context="ssg"><a fragment="main" class="skip-link" href="/blogs/merchant-category-codes-mcc-list#main" jsaction="click:;">Skip to content</a><app-route-progress ngh="0"><!----></app-route-progress><app-header ngh="5"><header class="nav-bar ds-drop"><div class="nav-in"><a routerlink="/" class="brand" href="/" jsaction="click:;"><ui-logo-mark ngh="1"><span aria-hidden="true" class="logo-tile" style="--logo-size: 24px;"><svg viewBox="0 0 48 48" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" class="logo-s logo-s--draw"><path stroke="#fff" class="logo-arc-a" d="M35 14 H20 A6 6 0 0 0 20 26 H28"/><path stroke="var(--teal-hi)" class="logo-arc-b" d="M28 26 A6 6 0 0 1 28 38 H13"/></svg></span><!----><!----><!----><!----></ui-logo-mark>ISO8583Studio </a><nav aria-label="Main" class="nav-links lit-capsule"><div class="nav-item"><button type="button" class="nav-a" aria-expanded="false" jsaction="click:;"> Simulators<ui-icon name="caret-down" class="ui-icon" style="--icon-size: 12px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#caret-down"/></svg></ui-icon></button><div class="menu mega"><div class="menu-panel"><a class="menu-item menu-item--live" href="/simulator/host" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrows-left-right"/></svg></ui-icon></span><span class="menu-text"><b>Host Simulator<span class="visually-hidden"> Available</span><!----></b><span class="mi-sub">Acquirer / issuer host, proxy</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--live" href="/simulator/hsm" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#key"/></svg></ui-icon></span><span class="menu-text"><b>HSM Simulator<span class="visually-hidden"> Available</span><!----></b><span class="mi-sub">payShield 10K keys, PIN, MAC</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/simulator/hsm-command-console" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#terminal-window"/></svg></ui-icon></span><span class="menu-text"><b>HSM Command Console<span class="visually-hidden"> Beta</span><!----></b><span class="mi-sub">Host-command client</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/simulator/pos" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#credit-card"/></svg></ui-icon></span><span class="menu-text"><b>POS Simulator<span class="visually-hidden"> Beta</span><!----></b><span class="mi-sub">Terminal, EMV &amp; contactless</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/simulator/apdu" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#sim-card"/></svg></ui-icon></span><span class="menu-text"><b>APDU Simulator<span class="visually-hidden"> Beta</span><!----></b><span class="mi-sub">Card session &amp; TLV</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--dev" href="/simulator/payment-switch" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#shuffle"/></svg></ui-icon></span><span class="menu-text"><b>Switch Simulator<span class="visually-hidden"> Dev</span><!----></b><span class="mi-sub">Routing &amp; translation</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--dev" href="/simulator/issuer" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#bank"/></svg></ui-icon></span><span class="menu-text"><b>Issuer System<span class="visually-hidden"> Dev</span><!----></b><span class="mi-sub">Authorization decisioning</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--dev" href="/simulator/atm" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#money"/></svg></ui-icon></span><span class="menu-text"><b>ATM Simulator<span class="visually-hidden"> Dev</span><!----></b><span class="mi-sub">Cash withdrawal, NDC/DDC</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--dev" href="/simulator/ecr" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#printer"/></svg></ui-icon></span><span class="menu-text"><b>ECR Simulator<span class="visually-hidden"> Dev</span><!----></b><span class="mi-sub">Register ↔ POS integration</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><!----></div></div></div><div class="nav-item"><button type="button" class="nav-a" aria-expanded="false" jsaction="click:;"> Tools<ui-icon name="caret-down" class="ui-icon" style="--icon-size: 12px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#caret-down"/></svg></ui-icon></button><div class="menu mega"><div class="menu-panel"><a class="menu-item menu-item--beta" href="/simulator" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#plugs-connected"/></svg></ui-icon></span><span class="menu-text"><b>Payment Simulators<span class="visually-hidden"> 9</span><!----></b><span class="mi-sub">Host, HSM, POS, ATM, switch &amp; scheme</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/emv-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cards"/></svg></ui-icon></span><span class="menu-text"><b>EMV &amp; Card Tools<span class="visually-hidden"> 9</span><!----></b><span class="mi-sub">Cryptograms, SDA/DDA, CAP, HCE</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/cipher-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#lock-key"/></svg></ui-icon></span><span class="menu-text"><b>Cryptographic Tools<span class="visually-hidden"> 7</span><!----></b><span class="mi-sub">AES, DES/3DES, RSA, FPE, hashing</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/key-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#key"/></svg></ui-icon></span><span class="menu-text"><b>Key Management<span class="visually-hidden"> 9</span><!----></b><span class="mi-sub">DUKPT, TR-31, shares, Thales, Atalla</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/pin-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#keyboard"/></svg></ui-icon></span><span class="menu-text"><b>PIN Block &amp; Payment Utilities<span class="visually-hidden"> 21</span><!----></b><span class="mi-sub">PIN blocks, PVV, MAC, parsing</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/utility-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#swap"/></svg></ui-icon></span><span class="menu-text"><b>Data Converters<span class="visually-hidden"> 6</span><!----></b><span class="mi-sub">Base64, Base94, BCD, check digits, Track 2</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/card-validation" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#identification-card"/></svg></ui-icon></span><span class="menu-text"><b>Card Validation<span class="visually-hidden"> 4</span><!----></b><span class="mi-sub">PAN, Luhn, IIN and check digits</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/dukpt-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#tree-structure"/></svg></ui-icon></span><span class="menu-text"><b>DUKPT Tools<span class="visually-hidden"> 6</span><!----></b><span class="mi-sub">BDK, IPEK and transaction keys</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/mac-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#seal-check"/></svg></ui-icon></span><span class="menu-text"><b>MAC Tools<span class="visually-hidden"> 5</span><!----></b><span class="mi-sub">ISO 9797, X9.9/X9.19, retail MAC</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/app" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#play"/></svg></ui-icon></span><span class="menu-text"><b>Run in browser<!----></b><span class="mi-sub">Use the calculators without installing</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><!----></div></div></div><div class="nav-item"><button type="button" class="nav-a" aria-expanded="false" jsaction="click:;"> Solutions<ui-icon name="caret-down" class="ui-icon" style="--icon-size: 12px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#caret-down"/></svg></ui-icon></button><div class="menu"><div class="menu-panel"><a class="menu-item menu-item--beta" href="/emv-certification" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#check-circle"/></svg></ui-icon></span><span class="menu-text"><b>EMV Certification<!----></b><span class="mi-sub">L1/L2/L3 &amp; scheme certification</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/cloud-simulators" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cloud"/></svg></ui-icon></span><span class="menu-text"><b>Cloud Simulators<!----></b><span class="mi-sub">Hosted test endpoints for CI</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/middleware" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrows-left-right"/></svg></ui-icon></span><span class="menu-text"><b>Payment Middleware<!----></b><span class="mi-sub">Switching, routing, translation</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/kernel" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cpu"/></svg></ui-icon></span><span class="menu-text"><b>Kernel Development<!----></b><span class="mi-sub">EMV L2 kernel engineering</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><!----></div></div></div><!----><div class="nav-item"><a routerlink="/docs" routerlinkactive="active" class="nav-a" href="/docs" jsaction="click:;">Docs</a></div><div class="nav-item"><a routerlink="/blogs" routerlinkactive="active" class="nav-a active" href="/blogs" jsaction="click:;">Blog</a></div></nav><div class="nav-right"><a routerlink="/pro" routerlinkactive="active" title="ISO8583Studio Pro" class="pro-pill" href="/pro" jsaction="click:;">Pro</a><a class="btn btn--primary nav-download" href="/download"> Download Studio<ui-icon name="arrow-up-right" class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-up-right"/></svg></ui-icon></a><button type="button" aria-label="Open menu" aria-controls="m-menu" class="ham icon-btn" aria-expanded="false" jsaction="click:;"><ui-icon name="list" class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#list"/></svg></ui-icon></button></div></div><span aria-hidden="true" class="nav-shine"></span></header><app-mobile-menu ngh="4"><div id="m-menu" class="m-menu" aria-hidden="true"><div class="m-top"><a routerlink="/" class="brand" href="/" jsaction="click:;"><ui-logo-mark mode="still" ngh="3"><!----><!----><!----><svg viewBox="0 0 48 48" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="logo-glyph" width="24" height="24"><path stroke="var(--blue)" d="M35 14 H20 A6 6 0 0 0 20 26 H28"/><path stroke="var(--teal-hi)" d="M28 26 A6 6 0 0 1 28 38 H13"/></svg><!----></ui-logo-mark>ISO8583Studio</a><button type="button" aria-label="Close menu" aria-controls="m-menu" aria-expanded="true" class="ham icon-btn" jsaction="click:;"><ui-icon name="x" class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#x"/></svg></ui-icon></button></div><p class="grp">Simulators</p><a class="m-link" href="/simulator/host" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrows-left-right"/></svg></ui-icon><!---->Host Simulator </a><a class="m-link" href="/simulator/hsm" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#key"/></svg></ui-icon><!---->HSM Simulator </a><a class="m-link" href="/simulator/hsm-command-console" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#terminal-window"/></svg></ui-icon><!---->HSM Command Console </a><a class="m-link" href="/simulator/pos" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#credit-card"/></svg></ui-icon><!---->POS Simulator </a><a class="m-link" href="/simulator/apdu" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#sim-card"/></svg></ui-icon><!---->APDU Simulator </a><a class="m-link" href="/simulator/payment-switch" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#shuffle"/></svg></ui-icon><!---->Switch Simulator </a><a class="m-link" href="/simulator/issuer" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#bank"/></svg></ui-icon><!---->Issuer System </a><a class="m-link" href="/simulator/atm" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#money"/></svg></ui-icon><!---->ATM Simulator </a><a class="m-link" href="/simulator/ecr" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#printer"/></svg></ui-icon><!---->ECR Simulator </a><!----><p class="grp">Tools</p><a class="m-link" href="/simulator" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#plugs-connected"/></svg></ui-icon><!---->Payment Simulators </a><a class="m-link" href="/tools/emv-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cards"/></svg></ui-icon><!---->EMV &amp; Card Tools </a><a class="m-link" href="/tools/cipher-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#lock-key"/></svg></ui-icon><!---->Cryptographic Tools </a><a class="m-link" href="/tools/key-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#key"/></svg></ui-icon><!---->Key Management </a><a class="m-link" href="/tools/pin-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#keyboard"/></svg></ui-icon><!---->PIN Block &amp; Payment Utilities </a><a class="m-link" href="/tools/utility-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#swap"/></svg></ui-icon><!---->Data Converters </a><a class="m-link" href="/tools/card-validation" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#identification-card"/></svg></ui-icon><!---->Card Validation </a><a class="m-link" href="/tools/dukpt-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#tree-structure"/></svg></ui-icon><!---->DUKPT Tools </a><a class="m-link" href="/tools/mac-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#seal-check"/></svg></ui-icon><!---->MAC Tools </a><a class="m-link" href="/tools/app" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#play"/></svg></ui-icon><!---->Run in browser </a><!----><p class="grp">Solutions</p><a class="m-link" href="/emv-certification" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#check-circle"/></svg></ui-icon><!---->EMV Certification </a><a class="m-link" href="/cloud-simulators" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cloud"/></svg></ui-icon><!---->Cloud Simulators </a><a class="m-link" href="/middleware" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrows-left-right"/></svg></ui-icon><!---->Payment Middleware </a><a class="m-link" href="/kernel" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cpu"/></svg></ui-icon><!---->Kernel Development </a><!----><p class="grp">Resources</p><a class="m-link" href="/docs" jsaction="click:;"><!---->Documentation </a><a class="m-link" href="/docs/installation" jsaction="click:;"><!---->Installation </a><a class="m-link" href="/docs/versions" jsaction="click:;"><!---->Versions </a><a class="m-link" href="/docs/contributing" jsaction="click:;"><!---->Contribute </a><a class="m-link" href="/reference/emv-tags" jsaction="click:;"><!---->EMV Tag Reference </a><a class="m-link" href="/reference/payshield-commands" jsaction="click:;"><!---->payShield Commands </a><a class="m-link" href="/end-to-end" jsaction="click:;"><!---->End to End </a><a class="m-link" href="/labs" jsaction="click:;"><!---->Practice Labs </a><a class="m-link" href="/compare" jsaction="click:;"><!---->Compare </a><a class="m-link" href="/about" jsaction="click:;"><!---->About </a><a class="m-link" href="/contact" jsaction="click:;"><!---->Contact </a><a class="m-link" href="/blogs" jsaction="click:;"><!---->Blog </a><a class="m-link" href="/pro" jsaction="click:;"><!---->ISO8583Studio Pro </a><!----><p class="grp">Legal</p><a class="m-link" href="/privacy-policy" jsaction="click:;"><!---->Privacy Policy </a><a class="m-link" href="/terms-and-conditions" jsaction="click:;"><!---->Terms &amp; Conditions </a><!----><!----><a class="btn btn--primary btn--block m-download" href="/download"> Download Studio<ui-icon name="arrow-up-right" class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-up-right"/></svg></ui-icon></a></div></app-mobile-menu></app-header><main id="main" tabindex="-1"><router-outlet></router-outlet><app-blog-post class="bp-page" ngh="14" jsaction="click:;"><span aria-hidden="true" class="bp-progress"></span><header data-sect="post_hero" class="bp-hero"><div aria-hidden="true" class="bp-dots"><span class="bp-dots-base"></span><span class="bp-dots-hot"></span></div><span aria-hidden="true" class="bp-hero-glow"></span><div class="bp-hero-in"><div class="bp-crumbs ds-fade"><ui-breadcrumb ngh="6"><nav aria-label="Breadcrumb" class="breadcrumb"><a href="/" jsaction="click:;">Home</a><span aria-hidden="true" class="breadcrumb-sep">/</span><!----><!----><a href="/blogs" jsaction="click:;">Blog</a><span aria-hidden="true" class="breadcrumb-sep">/</span><!----><!----><!----><span aria-current="page">ISO8583 Fundamentals</span><!----><!----></nav></ui-breadcrumb></div><div class="bp-head"><div class="bp-kicker ds-fade" style="--d: 80;"><ui-badge tone="blue" ngh="7"><span class="badge badge--blue"><!----><ui-icon class="ui-icon" style="--icon-size: 11px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#binary"/></svg></ui-icon><!---->ISO8583 Fundamentals</span></ui-badge><span class="bp-part">Part 08 of 10</span></div><h1 class="bp-title ds-in"><ui-words style="display: contents;" ngh="8"><!----><span class="ds-word" style="--d: 160;">Merchant</span> <span class="ds-word" style="--d: 250;">Category</span> <span class="ds-word" style="--d: 340;">Codes</span> <span class="ds-word" style="--d: 430;">(MCC):</span> <span class="ds-word" style="--d: 520;">Complete</span> <span class="ds-word" style="--d: 610;">List</span> <span class="ds-word" style="--d: 700;">by</span> <span class="ds-word" style="--d: 790;">Range</span><!--ngetn--><!----><!----></ui-words></h1><p class="bp-excerpt ds-fade" style="--d: 380;">Every merchant category code: all 981 MCCs with descriptions by range, from 0742 to 9950, as carried in ISO 8583 field 18. Includes 5411 grocery, 5812 restaurants, 6011 ATM and 7995 gambling.</p><div class="bp-byline ds-fade" style="--d: 480;"><span>Dec 14, 2026</span><!----><span aria-hidden="true">·</span><span>13 min read</span><span aria-hidden="true">·</span><a rel="author" class="bp-author" href="/authors/sourabh-kaushik" jsaction="click:;">Sourabh Kaushik</a></div></div></div></header><div class="bp-body"><div class="bp-cover ds-fade" style="--d: 300;"><span aria-hidden="true" class="bp-cover-bloom"></span><span class="bp-cover-frame"><!----><span aria-hidden="true" class="bp-cover-fallback"><ui-icon class="ui-icon" style="--icon-size: 30px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#binary"/></svg></ui-icon></span><!----></span></div><div class="bp-layout"><article class="bp-article"><div data-sect="post_body" class="prose bp-prose"><p>A <strong>merchant category code (MCC)</strong> is the four-digit number, defined in ISO 18245 and assigned by the card schemes, that classifies what a merchant sells: <code>5411</code> is a grocery store, <code>5812</code> a restaurant, <code>6011</code> an ATM cash withdrawal, <code>4814</code> a telecom bill. In ISO 8583 it travels in data element 18 (merchant type), and issuers use it for everything from interchange rates and rewards to blocking categories such as gambling (<code>7995</code>) on a given card. This page lists all 981 codes in the current assignment, grouped by range, with the descriptions the schemes publish.</p>
+<p>The ranges are fixed: <code>0001</code> to <code>1499</code> agriculture, <code>1500</code> to <code>2999</code> contracted services, <code>3000</code> to <code>3299</code> airlines (one code per carrier), <code>3300</code> to <code>3499</code> car rental (one per company), <code>3500</code> to <code>3999</code> lodging (one per chain), <code>4000</code> to <code>4799</code> transport, <code>4800</code> to <code>4999</code> utilities, <code>5000</code> to <code>5599</code> retail, <code>5600</code> to <code>5699</code> clothing, <code>5700</code> to <code>7299</code> miscellaneous stores and personal services, <code>7300</code> to <code>7999</code> business, repair, entertainment and recreation, <code>8000</code> to <code>8999</code> professional services and membership organisations, <code>9000</code> to <code>9999</code> government. Visa, Mastercard, Amex and Discover each publish the full assignment list (about a thousand codes) in their merchant data standards; the table below is the full assignment with the scheme-level wording; the ranges in the thousands are per-company codes and the rest are categories.</p>
+<h2 id="merchant-category-codes-by-range">Merchant category codes by range</h2>
+<h3 id="agricultural-services-0001-to-1499">Agricultural services (0001 to 1499)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0742</code></td>
+<td>Veterinary Services</td>
+</tr>
+<tr>
+<td><code>0763</code></td>
+<td>Agricultural Co-operatives</td>
+</tr>
+<tr>
+<td><code>0780</code></td>
+<td>Horticultural Services, Landscaping Services</td>
+</tr>
+</tbody>
+</table></div><h3 id="contracted-services-1500-to-2999">Contracted services (1500 to 2999)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1520</code></td>
+<td>General Contractors-Residential and Commercial</td>
+</tr>
+<tr>
+<td><code>1711</code></td>
+<td>Air Conditioning Contractors – Sales and Installation, Heating Contractors – Sales, Service, Installation</td>
+</tr>
+<tr>
+<td><code>1731</code></td>
+<td>Electrical Contractors</td>
+</tr>
+<tr>
+<td><code>1740</code></td>
+<td>Insulation – Contractors, Masonry, Stonework Contractors, Plastering Contractors, Stonework and Masonry Contractors, Tile Settings Contractors</td>
+</tr>
+<tr>
+<td><code>1750</code></td>
+<td>Carpentry Contractors</td>
+</tr>
+<tr>
+<td><code>1761</code></td>
+<td>Roofing – Contractors, Sheet Metal Work – Contractors, Siding – Contractors</td>
+</tr>
+<tr>
+<td><code>1771</code></td>
+<td>Contractors – Concrete Work</td>
+</tr>
+<tr>
+<td><code>1799</code></td>
+<td>Contractors – Special Trade, Not Elsewhere Classified</td>
+</tr>
+<tr>
+<td><code>2741</code></td>
+<td>Miscellaneous Publishing and Printing</td>
+</tr>
+<tr>
+<td><code>2791</code></td>
+<td>Typesetting, Plate Making, &amp; Related Services</td>
+</tr>
+<tr>
+<td><code>2842</code></td>
+<td>Specialty Cleaning, Polishing, and Sanitation Preparations</td>
+</tr>
+</tbody>
+</table></div><h3 id="airlines-3000-to-3299">Airlines (3000 to 3299)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3000</code></td>
+<td>UNITED AIRLINES</td>
+</tr>
+<tr>
+<td><code>3001</code></td>
+<td>AMERICAN AIRLINES</td>
+</tr>
+<tr>
+<td><code>3002</code></td>
+<td>PAN AMERICAN</td>
+</tr>
+<tr>
+<td><code>3003</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3004</code></td>
+<td>TRANS WORLD AIRLINES</td>
+</tr>
+<tr>
+<td><code>3005</code></td>
+<td>BRITISH AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3006</code></td>
+<td>JAPAN AIRLINES</td>
+</tr>
+<tr>
+<td><code>3007</code></td>
+<td>AIR FRANCE</td>
+</tr>
+<tr>
+<td><code>3008</code></td>
+<td>LUFTHANSA</td>
+</tr>
+<tr>
+<td><code>3009</code></td>
+<td>AIR CANADA</td>
+</tr>
+<tr>
+<td><code>3010</code></td>
+<td>KLM (ROYAL DUTCH AIRLINES)</td>
+</tr>
+<tr>
+<td><code>3011</code></td>
+<td>AEORFLOT</td>
+</tr>
+<tr>
+<td><code>3012</code></td>
+<td>QANTAS</td>
+</tr>
+<tr>
+<td><code>3013</code></td>
+<td>ALITALIA</td>
+</tr>
+<tr>
+<td><code>3014</code></td>
+<td>SAUDIA ARABIAN AIRLINES</td>
+</tr>
+<tr>
+<td><code>3015</code></td>
+<td>SWISSAIR</td>
+</tr>
+<tr>
+<td><code>3016</code></td>
+<td>SAS</td>
+</tr>
+<tr>
+<td><code>3017</code></td>
+<td>SOUTH AFRICAN AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3018</code></td>
+<td>VARIG (BRAZIL)</td>
+</tr>
+<tr>
+<td><code>3019</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3020</code></td>
+<td>AIR-INDIA</td>
+</tr>
+<tr>
+<td><code>3021</code></td>
+<td>AIR ALGERIE</td>
+</tr>
+<tr>
+<td><code>3022</code></td>
+<td>PHILIPPINE AIRLINES</td>
+</tr>
+<tr>
+<td><code>3023</code></td>
+<td>MEXICANA</td>
+</tr>
+<tr>
+<td><code>3024</code></td>
+<td>PAKISTAN INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3025</code></td>
+<td>AIR NEW ZEALAND</td>
+</tr>
+<tr>
+<td><code>3026</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3027</code></td>
+<td>UTA/INTERAIR</td>
+</tr>
+<tr>
+<td><code>3028</code></td>
+<td>AIR MALTA</td>
+</tr>
+<tr>
+<td><code>3029</code></td>
+<td>SABENA</td>
+</tr>
+<tr>
+<td><code>3030</code></td>
+<td>AEROLINEAS ARGENTINAS</td>
+</tr>
+<tr>
+<td><code>3031</code></td>
+<td>OLYMPIC AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3032</code></td>
+<td>EL AL</td>
+</tr>
+<tr>
+<td><code>3033</code></td>
+<td>ANSETT AIRLINES</td>
+</tr>
+<tr>
+<td><code>3034</code></td>
+<td>AUSTRAINLIAN AIRLINES</td>
+</tr>
+<tr>
+<td><code>3035</code></td>
+<td>TAP (PORTUGAL)</td>
+</tr>
+<tr>
+<td><code>3036</code></td>
+<td>VASP (BRAZIL)</td>
+</tr>
+<tr>
+<td><code>3037</code></td>
+<td>EGYPTAIR</td>
+</tr>
+<tr>
+<td><code>3038</code></td>
+<td>KUWAIT AIRLINES</td>
+</tr>
+<tr>
+<td><code>3039</code></td>
+<td>AVIANCA</td>
+</tr>
+<tr>
+<td><code>3040</code></td>
+<td>GULF AIR (BAHRAIN)</td>
+</tr>
+<tr>
+<td><code>3041</code></td>
+<td>BALKAN-BULGARIAN AIRLINES</td>
+</tr>
+<tr>
+<td><code>3042</code></td>
+<td>FINNAIR</td>
+</tr>
+<tr>
+<td><code>3043</code></td>
+<td>AER LINGUS</td>
+</tr>
+<tr>
+<td><code>3044</code></td>
+<td>AIR LANKA</td>
+</tr>
+<tr>
+<td><code>3045</code></td>
+<td>NIGERIA AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3046</code></td>
+<td>CRUZEIRO DO SUL (BRAZIJ)</td>
+</tr>
+<tr>
+<td><code>3047</code></td>
+<td>THY (TURKEY)</td>
+</tr>
+<tr>
+<td><code>3048</code></td>
+<td>ROYAL AIR MAROC</td>
+</tr>
+<tr>
+<td><code>3049</code></td>
+<td>TUNIS AIR</td>
+</tr>
+<tr>
+<td><code>3050</code></td>
+<td>ICELANDAIR</td>
+</tr>
+<tr>
+<td><code>3051</code></td>
+<td>AUSTRIAN AIRLINES</td>
+</tr>
+<tr>
+<td><code>3052</code></td>
+<td>LANCHILE</td>
+</tr>
+<tr>
+<td><code>3053</code></td>
+<td>AVIACO (SPAIN)</td>
+</tr>
+<tr>
+<td><code>3054</code></td>
+<td>LADECO (CHILE)</td>
+</tr>
+<tr>
+<td><code>3055</code></td>
+<td>LAB (BOLIVIA)</td>
+</tr>
+<tr>
+<td><code>3056</code></td>
+<td>QUEBECAIRE</td>
+</tr>
+<tr>
+<td><code>3057</code></td>
+<td>EASTWEST AIRLINES (AUSTRALIA)</td>
+</tr>
+<tr>
+<td><code>3058</code></td>
+<td>DELTA</td>
+</tr>
+<tr>
+<td><code>3059</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3060</code></td>
+<td>NORTHWEST</td>
+</tr>
+<tr>
+<td><code>3061</code></td>
+<td>CONTINENTAL</td>
+</tr>
+<tr>
+<td><code>3062</code></td>
+<td>WESTERN</td>
+</tr>
+<tr>
+<td><code>3063</code></td>
+<td>US AIR</td>
+</tr>
+<tr>
+<td><code>3064</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3065</code></td>
+<td>AIRINTER</td>
+</tr>
+<tr>
+<td><code>3066</code></td>
+<td>SOUTHWEST</td>
+</tr>
+<tr>
+<td><code>3067</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3068</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3069</code></td>
+<td>SUN COUNTRY AIRLINES</td>
+</tr>
+<tr>
+<td><code>3070</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3071</code></td>
+<td>AIR BRITISH COLUBIA</td>
+</tr>
+<tr>
+<td><code>3072</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3073</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3074</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3075</code></td>
+<td>SINGAPORE AIRLINES</td>
+</tr>
+<tr>
+<td><code>3076</code></td>
+<td>AEROMEXICO</td>
+</tr>
+<tr>
+<td><code>3077</code></td>
+<td>THAI AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3078</code></td>
+<td>CHINA AIRLINES</td>
+</tr>
+<tr>
+<td><code>3079</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3080</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3081</code></td>
+<td>NORDAIR</td>
+</tr>
+<tr>
+<td><code>3082</code></td>
+<td>KOREAN AIRLINES</td>
+</tr>
+<tr>
+<td><code>3083</code></td>
+<td>AIR AFRIGUE</td>
+</tr>
+<tr>
+<td><code>3084</code></td>
+<td>EVA AIRLINES</td>
+</tr>
+<tr>
+<td><code>3085</code></td>
+<td>MIDWEST EXPRESS AIRLINES, INC.</td>
+</tr>
+<tr>
+<td><code>3086</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3087</code></td>
+<td>METRO AIRLINES</td>
+</tr>
+<tr>
+<td><code>3088</code></td>
+<td>CROATIA AIRLINES</td>
+</tr>
+<tr>
+<td><code>3089</code></td>
+<td>TRANSAERO</td>
+</tr>
+<tr>
+<td><code>3090</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3091</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3092</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3093</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3094</code></td>
+<td>ZAMBIA AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3095</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3096</code></td>
+<td>AIR ZIMBABWE</td>
+</tr>
+<tr>
+<td><code>3097</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3098</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3099</code></td>
+<td>CATHAY PACIFIC</td>
+</tr>
+<tr>
+<td><code>3100</code></td>
+<td>MALAYSIAN AIRLINE SYSTEM</td>
+</tr>
+<tr>
+<td><code>3101</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3102</code></td>
+<td>IBERIA</td>
+</tr>
+<tr>
+<td><code>3103</code></td>
+<td>GARUDA (INDONESIA)</td>
+</tr>
+<tr>
+<td><code>3104</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3105</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3106</code></td>
+<td>BRAATHENS S.A.F.E. (NORWAY)</td>
+</tr>
+<tr>
+<td><code>3107</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3108</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3109</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3110</code></td>
+<td>WINGS AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3111</code></td>
+<td>BRITISH MIDLAND</td>
+</tr>
+<tr>
+<td><code>3112</code></td>
+<td>WINDWARD ISLAND</td>
+</tr>
+<tr>
+<td><code>3113</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3114</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3115</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3116</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3117</code></td>
+<td>VIASA</td>
+</tr>
+<tr>
+<td><code>3118</code></td>
+<td>VALLEY AIRLINES</td>
+</tr>
+<tr>
+<td><code>3119</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3120</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3121</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3122</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3123</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3124</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3125</code></td>
+<td>TAN</td>
+</tr>
+<tr>
+<td><code>3126</code></td>
+<td>TALAIR</td>
+</tr>
+<tr>
+<td><code>3127</code></td>
+<td>TACA INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3128</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3129</code></td>
+<td>SURINAM AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3130</code></td>
+<td>SUN WORLD INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3131</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3132</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3133</code></td>
+<td>SUNBELT AIRLINES</td>
+</tr>
+<tr>
+<td><code>3134</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3135</code></td>
+<td>SUDAN AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3136</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3137</code></td>
+<td>SINGLETON</td>
+</tr>
+<tr>
+<td><code>3138</code></td>
+<td>SIMMONS AIRLINES</td>
+</tr>
+<tr>
+<td><code>3139</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3140</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3141</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3142</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3143</code></td>
+<td>SCENIC AIRLINES</td>
+</tr>
+<tr>
+<td><code>3144</code></td>
+<td>VIRGIN ATLANTIC</td>
+</tr>
+<tr>
+<td><code>3145</code></td>
+<td>SAN JUAN AIRLINES</td>
+</tr>
+<tr>
+<td><code>3146</code></td>
+<td>LUXAIR</td>
+</tr>
+<tr>
+<td><code>3147</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3148</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3149</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3150</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3151</code></td>
+<td>AIR ZAIRE</td>
+</tr>
+<tr>
+<td><code>3152</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3153</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3154</code></td>
+<td>PRINCEVILLE</td>
+</tr>
+<tr>
+<td><code>3155</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3156</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3157</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3158</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3159</code></td>
+<td>PBA</td>
+</tr>
+<tr>
+<td><code>3160</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3161</code></td>
+<td>ALL NIPPON AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3162</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3163</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3164</code></td>
+<td>NORONTAIR</td>
+</tr>
+<tr>
+<td><code>3165</code></td>
+<td>NEW YORK HELICOPTER</td>
+</tr>
+<tr>
+<td><code>3166</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3167</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3168</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3169</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3170</code></td>
+<td>NOUNT COOK</td>
+</tr>
+<tr>
+<td><code>3171</code></td>
+<td>CANADIAN AIRLINES INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3172</code></td>
+<td>NATIONAIR</td>
+</tr>
+<tr>
+<td><code>3173</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3174</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3175</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3176</code></td>
+<td>METROFLIGHT AIRLINES</td>
+</tr>
+<tr>
+<td><code>3177</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3178</code></td>
+<td>MESA AIR</td>
+</tr>
+<tr>
+<td><code>3179</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3180</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3181</code></td>
+<td>MALEV</td>
+</tr>
+<tr>
+<td><code>3182</code></td>
+<td>LOT (POLAND)</td>
+</tr>
+<tr>
+<td><code>3183</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3184</code></td>
+<td>LIAT</td>
+</tr>
+<tr>
+<td><code>3185</code></td>
+<td>LAV (VENEZUELA)</td>
+</tr>
+<tr>
+<td><code>3186</code></td>
+<td>LAP (PARAGUAY)</td>
+</tr>
+<tr>
+<td><code>3187</code></td>
+<td>LACSA (COSTA RICA)</td>
+</tr>
+<tr>
+<td><code>3188</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3189</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3190</code></td>
+<td>JUGOSLAV AIR</td>
+</tr>
+<tr>
+<td><code>3191</code></td>
+<td>ISLAND AIRLINES</td>
+</tr>
+<tr>
+<td><code>3192</code></td>
+<td>IRAN AIR</td>
+</tr>
+<tr>
+<td><code>3193</code></td>
+<td>INDIAN AIRLINES</td>
+</tr>
+<tr>
+<td><code>3194</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3195</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3196</code></td>
+<td>HAWAIIAN AIR</td>
+</tr>
+<tr>
+<td><code>3197</code></td>
+<td>HAVASU AIRLINES</td>
+</tr>
+<tr>
+<td><code>3198</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3199</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3200</code></td>
+<td>FUYANA AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3201</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3202</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3203</code></td>
+<td>GOLDEN PACIFIC AIR</td>
+</tr>
+<tr>
+<td><code>3204</code></td>
+<td>FREEDOM AIR</td>
+</tr>
+<tr>
+<td><code>3205</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3206</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3207</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3208</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3209</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3210</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3211</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3212</code></td>
+<td>DOMINICANA</td>
+</tr>
+<tr>
+<td><code>3213</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3214</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3215</code></td>
+<td>DAN AIR SERVICES</td>
+</tr>
+<tr>
+<td><code>3216</code></td>
+<td>CUMBERLAND AIRLINES</td>
+</tr>
+<tr>
+<td><code>3217</code></td>
+<td>CSA</td>
+</tr>
+<tr>
+<td><code>3218</code></td>
+<td>CROWN AIR</td>
+</tr>
+<tr>
+<td><code>3219</code></td>
+<td>COPA</td>
+</tr>
+<tr>
+<td><code>3220</code></td>
+<td>COMPANIA FAUCETT</td>
+</tr>
+<tr>
+<td><code>3221</code></td>
+<td>TRANSPORTES AEROS MILITARES ECCUATORANOS</td>
+</tr>
+<tr>
+<td><code>3222</code></td>
+<td>COMMAND AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3223</code></td>
+<td>COMAIR</td>
+</tr>
+<tr>
+<td><code>3224</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3225</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3226</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3227</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3228</code></td>
+<td>CAYMAN AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3229</code></td>
+<td>SAETA SOCIAEDAD ECUATORIANOS DE TRANSPORTES AEREOS</td>
+</tr>
+<tr>
+<td><code>3230</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3231</code></td>
+<td>SASHA SERVICIO AERO DE HONDURAS</td>
+</tr>
+<tr>
+<td><code>3232</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3233</code></td>
+<td>CAPITOL AIR</td>
+</tr>
+<tr>
+<td><code>3234</code></td>
+<td>BWIA</td>
+</tr>
+<tr>
+<td><code>3235</code></td>
+<td>BROKWAY AIR</td>
+</tr>
+<tr>
+<td><code>3236</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3237</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3238</code></td>
+<td>BEMIDJI AIRLINES</td>
+</tr>
+<tr>
+<td><code>3239</code></td>
+<td>BAR HARBOR AIRLINES</td>
+</tr>
+<tr>
+<td><code>3240</code></td>
+<td>BAHAMASAIR</td>
+</tr>
+<tr>
+<td><code>3241</code></td>
+<td>AVIATECA (GUATEMALA)</td>
+</tr>
+<tr>
+<td><code>3242</code></td>
+<td>AVENSA</td>
+</tr>
+<tr>
+<td><code>3243</code></td>
+<td>AUSTRIAN AIR SERVICE</td>
+</tr>
+<tr>
+<td><code>3244</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3245</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3246</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3247</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3248</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3249</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3250</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3251</code></td>
+<td>ALOHA AIRLINES</td>
+</tr>
+<tr>
+<td><code>3252</code></td>
+<td>ALM</td>
+</tr>
+<tr>
+<td><code>3253</code></td>
+<td>AMERICA WEST</td>
+</tr>
+<tr>
+<td><code>3254</code></td>
+<td>TRUMP AIRLINE</td>
+</tr>
+<tr>
+<td><code>3255</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3256</code></td>
+<td>ALASKA AIRLINES</td>
+</tr>
+<tr>
+<td><code>3257</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3258</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3259</code></td>
+<td>AMERICAN TRANS AIR</td>
+</tr>
+<tr>
+<td><code>3260</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3261</code></td>
+<td>AIR CHINA</td>
+</tr>
+<tr>
+<td><code>3262</code></td>
+<td>RENO AIR, INC.</td>
+</tr>
+<tr>
+<td><code>3263</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3264</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3265</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3266</code></td>
+<td>AIR SEYCHELLES</td>
+</tr>
+<tr>
+<td><code>3267</code></td>
+<td>AIR PANAMA</td>
+</tr>
+<tr>
+<td><code>3268</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3269</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3270</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3271</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3272</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3273</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3274</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3275</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3276</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3277</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3278</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3279</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3280</code></td>
+<td>AIR JAMAICA</td>
+</tr>
+<tr>
+<td><code>3281</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3282</code></td>
+<td>AIR DJIBOUTI</td>
+</tr>
+<tr>
+<td><code>3283</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3284</code></td>
+<td>AERO VIRGIN ISLANDS</td>
+</tr>
+<tr>
+<td><code>3285</code></td>
+<td>AERO PERU</td>
+</tr>
+<tr>
+<td><code>3286</code></td>
+<td>AEROLINEAS NICARAGUENSIS</td>
+</tr>
+<tr>
+<td><code>3287</code></td>
+<td>AERO COACH AVAIATION</td>
+</tr>
+<tr>
+<td><code>3288</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3289</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3290</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3291</code></td>
+<td>ARIANA AFGHAN</td>
+</tr>
+<tr>
+<td><code>3292</code></td>
+<td>CYPRUS AIRWAYS</td>
+</tr>
+<tr>
+<td><code>3293</code></td>
+<td>ECUATORIANA</td>
+</tr>
+<tr>
+<td><code>3294</code></td>
+<td>ETHIOPIAN AIRLINES</td>
+</tr>
+<tr>
+<td><code>3295</code></td>
+<td>KENYA AIRLINES</td>
+</tr>
+<tr>
+<td><code>3296</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3297</code></td>
+<td>Airlines</td>
+</tr>
+<tr>
+<td><code>3298</code></td>
+<td>AIR MAURITIUS</td>
+</tr>
+<tr>
+<td><code>3299</code></td>
+<td>WIDERO’S FLYVESELSKAP</td>
+</tr>
+</tbody>
+</table></div><h3 id="car-rental-3300-to-3499">Car rental (3300 to 3499)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3351</code></td>
+<td>AFFILIATED AUTO RENTAL</td>
+</tr>
+<tr>
+<td><code>3352</code></td>
+<td>AMERICAN INTL RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3353</code></td>
+<td>BROOKS RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3354</code></td>
+<td>ACTION AUTO RENTAL</td>
+</tr>
+<tr>
+<td><code>3355</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3356</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3357</code></td>
+<td>HERTZ RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3358</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3359</code></td>
+<td>PAYLESS CAR RENTAL</td>
+</tr>
+<tr>
+<td><code>3360</code></td>
+<td>SNAPPY CAR RENTAL</td>
+</tr>
+<tr>
+<td><code>3361</code></td>
+<td>AIRWAYS RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3362</code></td>
+<td>ALTRA AUTO RENTAL</td>
+</tr>
+<tr>
+<td><code>3363</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3364</code></td>
+<td>AGENCY RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3365</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3366</code></td>
+<td>BUDGET RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3367</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3368</code></td>
+<td>HOLIDAY RENT-A-WRECK</td>
+</tr>
+<tr>
+<td><code>3369</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3370</code></td>
+<td>RENT-A-WRECK</td>
+</tr>
+<tr>
+<td><code>3371</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3372</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3373</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3374</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3375</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3376</code></td>
+<td>AJAX RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3377</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3378</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3379</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3380</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3381</code></td>
+<td>EUROP CAR</td>
+</tr>
+<tr>
+<td><code>3382</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3383</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3384</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3385</code></td>
+<td>TROPICAL RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3386</code></td>
+<td>SHOWCASE RENTAL CARS</td>
+</tr>
+<tr>
+<td><code>3387</code></td>
+<td>ALAMO RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3388</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3389</code></td>
+<td>AVIS RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3390</code></td>
+<td>DOLLAR RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3391</code></td>
+<td>EUROPE BY CAR</td>
+</tr>
+<tr>
+<td><code>3392</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3393</code></td>
+<td>NATIONAL CAR RENTAL</td>
+</tr>
+<tr>
+<td><code>3394</code></td>
+<td>KEMWELL GROUP RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3395</code></td>
+<td>THRIFTY RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3396</code></td>
+<td>TILDEN TENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3397</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3398</code></td>
+<td>ECONO-CAR RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3399</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3400</code></td>
+<td>AUTO HOST COST CAR RENTALS</td>
+</tr>
+<tr>
+<td><code>3401</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3402</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3403</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3404</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3405</code></td>
+<td>ENTERPRISE RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3406</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3407</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3408</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3409</code></td>
+<td>GENERAL RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3410</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3411</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3412</code></td>
+<td>A-1 RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3413</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3414</code></td>
+<td>GODFREY NATL RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3415</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3416</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3417</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3418</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3419</code></td>
+<td>ALPHA RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3420</code></td>
+<td>ANSA INTL RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3421</code></td>
+<td>ALLSTAE RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3422</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3423</code></td>
+<td>AVCAR RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3424</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3425</code></td>
+<td>AUTOMATE RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3426</code></td>
+<td>Car Rental</td>
+</tr>
+<tr>
+<td><code>3427</code></td>
+<td>AVON RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3428</code></td>
+<td>CAREY RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3429</code></td>
+<td>INSURANCE RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3430</code></td>
+<td>MAJOR RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3431</code></td>
+<td>REPLACEMENT RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3432</code></td>
+<td>RESERVE RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3433</code></td>
+<td>UGLY DUCKLING RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3434</code></td>
+<td>USA RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3435</code></td>
+<td>VALUE RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3436</code></td>
+<td>AUTOHANSA RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3437</code></td>
+<td>CITE RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3438</code></td>
+<td>INTERENT RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3439</code></td>
+<td>MILLEVILLE RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3440</code></td>
+<td>VIA ROUTE RENT-A-CAR</td>
+</tr>
+<tr>
+<td><code>3441</code></td>
+<td>Car Rental</td>
+</tr>
+</tbody>
+</table></div><h3 id="lodging-3500-to-3999">Lodging (3500 to 3999)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3501</code></td>
+<td>HOLIDAY INNS, HOLIDAY INN EXPRESS</td>
+</tr>
+<tr>
+<td><code>3502</code></td>
+<td>BEST WESTERN HOTELS</td>
+</tr>
+<tr>
+<td><code>3503</code></td>
+<td>SHERATON HOTELS</td>
+</tr>
+<tr>
+<td><code>3504</code></td>
+<td>HILTON HOTELS</td>
+</tr>
+<tr>
+<td><code>3505</code></td>
+<td>FORTE HOTELS</td>
+</tr>
+<tr>
+<td><code>3506</code></td>
+<td>GOLDEN TULIP HOTELS</td>
+</tr>
+<tr>
+<td><code>3507</code></td>
+<td>FRIENDSHIP INNS</td>
+</tr>
+<tr>
+<td><code>3508</code></td>
+<td>QUALITY INNS, QUALITY SUITES</td>
+</tr>
+<tr>
+<td><code>3509</code></td>
+<td>MARRIOTT HOTELS</td>
+</tr>
+<tr>
+<td><code>3510</code></td>
+<td>DAYS INN, DAYSTOP</td>
+</tr>
+<tr>
+<td><code>3511</code></td>
+<td>ARABELLA HOTELS</td>
+</tr>
+<tr>
+<td><code>3512</code></td>
+<td>INTER-CONTINENTAL HOTELS</td>
+</tr>
+<tr>
+<td><code>3513</code></td>
+<td>WESTIN HOTELS</td>
+</tr>
+<tr>
+<td><code>3514</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3515</code></td>
+<td>RODEWAY INNS</td>
+</tr>
+<tr>
+<td><code>3516</code></td>
+<td>LA QUINTA MOTOR INNS</td>
+</tr>
+<tr>
+<td><code>3517</code></td>
+<td>AMERICANA HOTELS</td>
+</tr>
+<tr>
+<td><code>3518</code></td>
+<td>SOL HOTELS</td>
+</tr>
+<tr>
+<td><code>3519</code></td>
+<td>PULLMAN INTERNATIONAL HOTELS</td>
+</tr>
+<tr>
+<td><code>3520</code></td>
+<td>MERIDIEN HOTELS</td>
+</tr>
+<tr>
+<td><code>3521</code></td>
+<td>CREST HOTELS (see FORTE HOTELS)</td>
+</tr>
+<tr>
+<td><code>3522</code></td>
+<td>TOKYO HOTEL</td>
+</tr>
+<tr>
+<td><code>3523</code></td>
+<td>PENNSULA HOTEL</td>
+</tr>
+<tr>
+<td><code>3524</code></td>
+<td>WELCOMGROUP HOTELS</td>
+</tr>
+<tr>
+<td><code>3525</code></td>
+<td>DUNFEY HOTELS</td>
+</tr>
+<tr>
+<td><code>3526</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3527</code></td>
+<td>DOWNTOWNER-PASSPORT HOTEL</td>
+</tr>
+<tr>
+<td><code>3528</code></td>
+<td>RED LION HOTELS, RED LION INNS</td>
+</tr>
+<tr>
+<td><code>3529</code></td>
+<td>CP HOTELS</td>
+</tr>
+<tr>
+<td><code>3530</code></td>
+<td>RENAISSANCE HOTELS, STOUFFER HOTELS</td>
+</tr>
+<tr>
+<td><code>3531</code></td>
+<td>ASTIR HOTELS</td>
+</tr>
+<tr>
+<td><code>3532</code></td>
+<td>SUN ROUTE HOTELS</td>
+</tr>
+<tr>
+<td><code>3533</code></td>
+<td>HOTEL IBIS</td>
+</tr>
+<tr>
+<td><code>3534</code></td>
+<td>SOUTHERN PACIFIC HOTELS</td>
+</tr>
+<tr>
+<td><code>3535</code></td>
+<td>HILTON INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3536</code></td>
+<td>AMFAC HOTELS</td>
+</tr>
+<tr>
+<td><code>3537</code></td>
+<td>ANA HOTEL</td>
+</tr>
+<tr>
+<td><code>3538</code></td>
+<td>CONCORDE HOTELS</td>
+</tr>
+<tr>
+<td><code>3539</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3540</code></td>
+<td>IBEROTEL HOTELS</td>
+</tr>
+<tr>
+<td><code>3541</code></td>
+<td>HOTEL OKURA</td>
+</tr>
+<tr>
+<td><code>3542</code></td>
+<td>ROYAL HOTELS</td>
+</tr>
+<tr>
+<td><code>3543</code></td>
+<td>FOUR SEASONS HOTELS</td>
+</tr>
+<tr>
+<td><code>3544</code></td>
+<td>CIGA HOTELS</td>
+</tr>
+<tr>
+<td><code>3545</code></td>
+<td>SHANGRI-LA INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3546</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3547</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3548</code></td>
+<td>HOTELES MELIA</td>
+</tr>
+<tr>
+<td><code>3549</code></td>
+<td>AUBERGE DES GOVERNEURS</td>
+</tr>
+<tr>
+<td><code>3550</code></td>
+<td>REGAL 8 INNS</td>
+</tr>
+<tr>
+<td><code>3551</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3552</code></td>
+<td>COAST HOTELS</td>
+</tr>
+<tr>
+<td><code>3553</code></td>
+<td>PARK INNS INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3554</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3555</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3556</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3557</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3558</code></td>
+<td>JOLLY HOTELS</td>
+</tr>
+<tr>
+<td><code>3559</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3560</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3561</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3562</code></td>
+<td>COMFORT INNS</td>
+</tr>
+<tr>
+<td><code>3563</code></td>
+<td>JOURNEY’S END MOTLS</td>
+</tr>
+<tr>
+<td><code>3564</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3565</code></td>
+<td>RELAX INNS</td>
+</tr>
+<tr>
+<td><code>3566</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3567</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3568</code></td>
+<td>LADBROKE HOTELS</td>
+</tr>
+<tr>
+<td><code>3569</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3570</code></td>
+<td>FORUM HOTELS</td>
+</tr>
+<tr>
+<td><code>3571</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3572</code></td>
+<td>MIYAKO HOTELS</td>
+</tr>
+<tr>
+<td><code>3573</code></td>
+<td>SANDMAN HOTELS</td>
+</tr>
+<tr>
+<td><code>3574</code></td>
+<td>VENTURE INNS</td>
+</tr>
+<tr>
+<td><code>3575</code></td>
+<td>VAGABOND HOTELS</td>
+</tr>
+<tr>
+<td><code>3576</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3577</code></td>
+<td>MANDARIN ORIENTAL HOTEL</td>
+</tr>
+<tr>
+<td><code>3578</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3579</code></td>
+<td>HOTEL MERCURE</td>
+</tr>
+<tr>
+<td><code>3580</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3581</code></td>
+<td>DELTA HOTEL</td>
+</tr>
+<tr>
+<td><code>3582</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3583</code></td>
+<td>SAS HOTELS</td>
+</tr>
+<tr>
+<td><code>3584</code></td>
+<td>PRINCESS HOTELS INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3585</code></td>
+<td>HUNGAR HOTELS</td>
+</tr>
+<tr>
+<td><code>3586</code></td>
+<td>SOKOS HOTELS</td>
+</tr>
+<tr>
+<td><code>3587</code></td>
+<td>DORAL HOTELS</td>
+</tr>
+<tr>
+<td><code>3588</code></td>
+<td>HELMSLEY HOTELS</td>
+</tr>
+<tr>
+<td><code>3589</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3590</code></td>
+<td>FAIRMONT HOTELS</td>
+</tr>
+<tr>
+<td><code>3591</code></td>
+<td>SONESTA HOTELS</td>
+</tr>
+<tr>
+<td><code>3592</code></td>
+<td>OMNI HOTELS</td>
+</tr>
+<tr>
+<td><code>3593</code></td>
+<td>CUNARD HOTELS</td>
+</tr>
+<tr>
+<td><code>3594</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3595</code></td>
+<td>HOSPITALITY INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3596</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3597</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3598</code></td>
+<td>REGENT INTERNATIONAL HOTELS</td>
+</tr>
+<tr>
+<td><code>3599</code></td>
+<td>PANNONIA HOTELS</td>
+</tr>
+<tr>
+<td><code>3600</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3601</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3602</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3603</code></td>
+<td>NOAH’S HOTELS</td>
+</tr>
+<tr>
+<td><code>3604</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3605</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3606</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3607</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3608</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3609</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3610</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3611</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3612</code></td>
+<td>MOVENPICK HOTELS</td>
+</tr>
+<tr>
+<td><code>3613</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3614</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3615</code></td>
+<td>TRAVELODGE</td>
+</tr>
+<tr>
+<td><code>3616</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3617</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3618</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3619</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3620</code></td>
+<td>TELFORD INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3621</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3622</code></td>
+<td>MERLIN HOTELS</td>
+</tr>
+<tr>
+<td><code>3623</code></td>
+<td>DORINT HOTELS</td>
+</tr>
+<tr>
+<td><code>3624</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3625</code></td>
+<td>HOTLE UNIVERSALE</td>
+</tr>
+<tr>
+<td><code>3626</code></td>
+<td>PRINCE HOTELS</td>
+</tr>
+<tr>
+<td><code>3627</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3628</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3629</code></td>
+<td>DAN HOTELS</td>
+</tr>
+<tr>
+<td><code>3630</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3631</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3632</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3633</code></td>
+<td>RANK HOTELS</td>
+</tr>
+<tr>
+<td><code>3634</code></td>
+<td>SWISSOTEL</td>
+</tr>
+<tr>
+<td><code>3635</code></td>
+<td>RESO HOTELS</td>
+</tr>
+<tr>
+<td><code>3636</code></td>
+<td>SAROVA HOTELS</td>
+</tr>
+<tr>
+<td><code>3637</code></td>
+<td>RAMADA INNS, RAMADA LIMITED</td>
+</tr>
+<tr>
+<td><code>3638</code></td>
+<td>HO JO INN, HOWARD JOHNSON</td>
+</tr>
+<tr>
+<td><code>3639</code></td>
+<td>MOUNT CHARLOTTE THISTLE</td>
+</tr>
+<tr>
+<td><code>3640</code></td>
+<td>HYATT HOTEL</td>
+</tr>
+<tr>
+<td><code>3641</code></td>
+<td>SOFITEL HOTELS</td>
+</tr>
+<tr>
+<td><code>3642</code></td>
+<td>NOVOTEL HOTELS</td>
+</tr>
+<tr>
+<td><code>3643</code></td>
+<td>STEIGENBERGER HOTELS</td>
+</tr>
+<tr>
+<td><code>3644</code></td>
+<td>ECONO LODGES</td>
+</tr>
+<tr>
+<td><code>3645</code></td>
+<td>QUEENS MOAT HOUSES</td>
+</tr>
+<tr>
+<td><code>3646</code></td>
+<td>SWALLOW HOTELS</td>
+</tr>
+<tr>
+<td><code>3647</code></td>
+<td>HUSA HOTELS</td>
+</tr>
+<tr>
+<td><code>3648</code></td>
+<td>DE VERE HOTELS</td>
+</tr>
+<tr>
+<td><code>3649</code></td>
+<td>RADISSON HOTELS</td>
+</tr>
+<tr>
+<td><code>3650</code></td>
+<td>RED ROOK INNS</td>
+</tr>
+<tr>
+<td><code>3651</code></td>
+<td>IMPERIAL LONDON HOTEL</td>
+</tr>
+<tr>
+<td><code>3652</code></td>
+<td>EMBASSY HOTELS</td>
+</tr>
+<tr>
+<td><code>3653</code></td>
+<td>PENTA HOTELS</td>
+</tr>
+<tr>
+<td><code>3654</code></td>
+<td>LOEWS HOTELS</td>
+</tr>
+<tr>
+<td><code>3655</code></td>
+<td>SCANDIC HOTELS</td>
+</tr>
+<tr>
+<td><code>3656</code></td>
+<td>SARA HOTELS</td>
+</tr>
+<tr>
+<td><code>3657</code></td>
+<td>OBEROI HOTELS</td>
+</tr>
+<tr>
+<td><code>3658</code></td>
+<td>OTANI HOTELS</td>
+</tr>
+<tr>
+<td><code>3659</code></td>
+<td>TAJ HOTELS INTERNATIONAL</td>
+</tr>
+<tr>
+<td><code>3660</code></td>
+<td>KNIGHTS INNS</td>
+</tr>
+<tr>
+<td><code>3661</code></td>
+<td>METROPOLE HOTELS</td>
+</tr>
+<tr>
+<td><code>3662</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3663</code></td>
+<td>HOTELES EL PRESIDENTS</td>
+</tr>
+<tr>
+<td><code>3664</code></td>
+<td>FLAG INN</td>
+</tr>
+<tr>
+<td><code>3665</code></td>
+<td>HAMPTON INNS</td>
+</tr>
+<tr>
+<td><code>3666</code></td>
+<td>STAKIS HOTELS</td>
+</tr>
+<tr>
+<td><code>3667</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3668</code></td>
+<td>MARITIM HOTELS</td>
+</tr>
+<tr>
+<td><code>3669</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3670</code></td>
+<td>ARCARD HOTELS</td>
+</tr>
+<tr>
+<td><code>3671</code></td>
+<td>ARCTIA HOTELS</td>
+</tr>
+<tr>
+<td><code>3672</code></td>
+<td>CAMPANIEL HOTELS</td>
+</tr>
+<tr>
+<td><code>3673</code></td>
+<td>IBUSZ HOTELS</td>
+</tr>
+<tr>
+<td><code>3674</code></td>
+<td>RANTASIPI HOTELS</td>
+</tr>
+<tr>
+<td><code>3675</code></td>
+<td>INTERHOTEL CEDOK</td>
+</tr>
+<tr>
+<td><code>3676</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3677</code></td>
+<td>CLIMAT DE FRANCE HOTELS</td>
+</tr>
+<tr>
+<td><code>3678</code></td>
+<td>CUMULUS HOTELS</td>
+</tr>
+<tr>
+<td><code>3679</code></td>
+<td>DANUBIUS HOTEL</td>
+</tr>
+<tr>
+<td><code>3680</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3681</code></td>
+<td>ADAMS MARK HOTELS</td>
+</tr>
+<tr>
+<td><code>3682</code></td>
+<td>ALLSTAR INNS</td>
+</tr>
+<tr>
+<td><code>3683</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3684</code></td>
+<td>BUDGET HOST INNS</td>
+</tr>
+<tr>
+<td><code>3685</code></td>
+<td>BUDGETEL HOTELS</td>
+</tr>
+<tr>
+<td><code>3686</code></td>
+<td>SUISSE CHALETS</td>
+</tr>
+<tr>
+<td><code>3687</code></td>
+<td>CLARION HOTELS</td>
+</tr>
+<tr>
+<td><code>3688</code></td>
+<td>COMPRI HOTELS</td>
+</tr>
+<tr>
+<td><code>3689</code></td>
+<td>CONSORT HOTELS</td>
+</tr>
+<tr>
+<td><code>3690</code></td>
+<td>COURTYARD BY MARRIOTT</td>
+</tr>
+<tr>
+<td><code>3691</code></td>
+<td>DILLION INNS</td>
+</tr>
+<tr>
+<td><code>3692</code></td>
+<td>DOUBLETREE HOTELS</td>
+</tr>
+<tr>
+<td><code>3693</code></td>
+<td>DRURY INNS</td>
+</tr>
+<tr>
+<td><code>3694</code></td>
+<td>ECONOMY INNS OF AMERICA</td>
+</tr>
+<tr>
+<td><code>3695</code></td>
+<td>EMBASSY SUITES</td>
+</tr>
+<tr>
+<td><code>3696</code></td>
+<td>EXEL INNS</td>
+</tr>
+<tr>
+<td><code>3697</code></td>
+<td>FARFIELD HOTELS</td>
+</tr>
+<tr>
+<td><code>3698</code></td>
+<td>HARLEY HOTELS</td>
+</tr>
+<tr>
+<td><code>3699</code></td>
+<td>MIDWAY MOTOR LODGE</td>
+</tr>
+<tr>
+<td><code>3700</code></td>
+<td>MOTEL 6</td>
+</tr>
+<tr>
+<td><code>3701</code></td>
+<td>GUEST QUARTERS (Formally PICKETT SUITE HOTELS)</td>
+</tr>
+<tr>
+<td><code>3702</code></td>
+<td>THE REGISTRY HOTELS</td>
+</tr>
+<tr>
+<td><code>3703</code></td>
+<td>RESIDENCE INNS</td>
+</tr>
+<tr>
+<td><code>3704</code></td>
+<td>ROYCE HOTELS</td>
+</tr>
+<tr>
+<td><code>3705</code></td>
+<td>SANDMAN INNS</td>
+</tr>
+<tr>
+<td><code>3706</code></td>
+<td>SHILO INNS</td>
+</tr>
+<tr>
+<td><code>3707</code></td>
+<td>SHONEY’S INNS</td>
+</tr>
+<tr>
+<td><code>3708</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3709</code></td>
+<td>SUPER8 MOTELS</td>
+</tr>
+<tr>
+<td><code>3710</code></td>
+<td>THE RITZ CARLTON HOTELS</td>
+</tr>
+<tr>
+<td><code>3711</code></td>
+<td>FLAG INNS (AUSRALIA)</td>
+</tr>
+<tr>
+<td><code>3712</code></td>
+<td>GOLDEN CHAIN HOTEL</td>
+</tr>
+<tr>
+<td><code>3713</code></td>
+<td>QUALITY PACIFIC HOTEL</td>
+</tr>
+<tr>
+<td><code>3714</code></td>
+<td>FOUR SEASONS HOTEL (AUSTRALIA)</td>
+</tr>
+<tr>
+<td><code>3715</code></td>
+<td>FARIFIELD INN</td>
+</tr>
+<tr>
+<td><code>3716</code></td>
+<td>CARLTON HOTELS</td>
+</tr>
+<tr>
+<td><code>3717</code></td>
+<td>CITY LODGE HOTELS</td>
+</tr>
+<tr>
+<td><code>3718</code></td>
+<td>KAROS HOTELS</td>
+</tr>
+<tr>
+<td><code>3719</code></td>
+<td>PROTEA HOTELS</td>
+</tr>
+<tr>
+<td><code>3720</code></td>
+<td>SOUTHERN SUN HOTELS</td>
+</tr>
+<tr>
+<td><code>3721</code></td>
+<td>HILTON CONRAD</td>
+</tr>
+<tr>
+<td><code>3722</code></td>
+<td>WYNDHAM HOTEL AND RESORTS</td>
+</tr>
+<tr>
+<td><code>3723</code></td>
+<td>RICA HOTELS</td>
+</tr>
+<tr>
+<td><code>3724</code></td>
+<td>INER NOR HOTELS</td>
+</tr>
+<tr>
+<td><code>3725</code></td>
+<td>SEAINES PLANATION</td>
+</tr>
+<tr>
+<td><code>3726</code></td>
+<td>RIO SUITES</td>
+</tr>
+<tr>
+<td><code>3727</code></td>
+<td>BROADMOOR HOTEL</td>
+</tr>
+<tr>
+<td><code>3728</code></td>
+<td>BALLY’S HOTEL AND CASINO</td>
+</tr>
+<tr>
+<td><code>3729</code></td>
+<td>JOHN ASCUAGA’S NUGGET</td>
+</tr>
+<tr>
+<td><code>3730</code></td>
+<td>MGM GRAND HOTEL</td>
+</tr>
+<tr>
+<td><code>3731</code></td>
+<td>HARRAH’S HOTELS AND CASINOS</td>
+</tr>
+<tr>
+<td><code>3732</code></td>
+<td>OPRYLAND HOTEL</td>
+</tr>
+<tr>
+<td><code>3733</code></td>
+<td>BOCA RATON RESORT</td>
+</tr>
+<tr>
+<td><code>3734</code></td>
+<td>HARVEY/BRISTOL HOTELS</td>
+</tr>
+<tr>
+<td><code>3735</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3736</code></td>
+<td>COLORADO BELLE/EDGEWATER RESORT</td>
+</tr>
+<tr>
+<td><code>3737</code></td>
+<td>RIVIERA HOTEL AND CASINO</td>
+</tr>
+<tr>
+<td><code>3738</code></td>
+<td>TROPICANA RESORT AND CASINO</td>
+</tr>
+<tr>
+<td><code>3739</code></td>
+<td>WOODSIDE HOTELS AND RESORTS</td>
+</tr>
+<tr>
+<td><code>3740</code></td>
+<td>TOWNPLACE SUITES</td>
+</tr>
+<tr>
+<td><code>3741</code></td>
+<td>MILLENIUM BROADWAY HOTEL</td>
+</tr>
+<tr>
+<td><code>3742</code></td>
+<td>CLUB MED</td>
+</tr>
+<tr>
+<td><code>3743</code></td>
+<td>BILTMORE HOTEL AND SUITES</td>
+</tr>
+<tr>
+<td><code>3744</code></td>
+<td>CAREFREE RESORTS</td>
+</tr>
+<tr>
+<td><code>3745</code></td>
+<td>ST. REGIS HOTEL</td>
+</tr>
+<tr>
+<td><code>3746</code></td>
+<td>THE ELIOT HOTEL</td>
+</tr>
+<tr>
+<td><code>3747</code></td>
+<td>CLUBCORP/CLUB RESORTS</td>
+</tr>
+<tr>
+<td><code>3748</code></td>
+<td>WELESLEY INNS</td>
+</tr>
+<tr>
+<td><code>3749</code></td>
+<td>THE BEVERLY HILLS HOTEL</td>
+</tr>
+<tr>
+<td><code>3750</code></td>
+<td>CROWNE PLAZA HOTELS</td>
+</tr>
+<tr>
+<td><code>3751</code></td>
+<td>HOMEWOOD SUITES</td>
+</tr>
+<tr>
+<td><code>3752</code></td>
+<td>PEABODY HOTELS</td>
+</tr>
+<tr>
+<td><code>3753</code></td>
+<td>GREENBRIAH RESORTS</td>
+</tr>
+<tr>
+<td><code>3754</code></td>
+<td>AMELIA ISLAND PLANATION</td>
+</tr>
+<tr>
+<td><code>3755</code></td>
+<td>THE HOMESTEAD</td>
+</tr>
+<tr>
+<td><code>3756</code></td>
+<td>SOUTH SEAS RESORTS</td>
+</tr>
+<tr>
+<td><code>3757</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3758</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3759</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3760</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3761</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3762</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3763</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3764</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3765</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3766</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3767</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3768</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3769</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3770</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3771</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3772</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3773</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3774</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3775</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3776</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3777</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3778</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3779</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3780</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3781</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3782</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3783</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3784</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3785</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3786</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3787</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3788</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3789</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3790</code></td>
+<td>Hotels/Motels/Inns/Resorts</td>
+</tr>
+<tr>
+<td><code>3816</code></td>
+<td>Home2Suites</td>
+</tr>
+<tr>
+<td><code>3835</code></td>
+<td>* MASTERS ECONOMY INNS</td>
+</tr>
+</tbody>
+</table></div><h3 id="transportation-4000-to-4799">Transportation (4000 to 4799)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>4011</code></td>
+<td>Railroads</td>
+</tr>
+<tr>
+<td><code>4111</code></td>
+<td>Local/Suburban Commuter Passenger Transportation – Railroads, Feries, Local Water Transportation.</td>
+</tr>
+<tr>
+<td><code>4112</code></td>
+<td>Passenger Railways</td>
+</tr>
+<tr>
+<td><code>4119</code></td>
+<td>Ambulance Services</td>
+</tr>
+<tr>
+<td><code>4121</code></td>
+<td>Taxicabs and Limousines</td>
+</tr>
+<tr>
+<td><code>4131</code></td>
+<td>Bus Lines, Including Charters, Tour Buses</td>
+</tr>
+<tr>
+<td><code>4214</code></td>
+<td>Motor Freight Carriers, Moving and Storage Companies, Trucking – Local/Long Distance, Delivery Services – Local</td>
+</tr>
+<tr>
+<td><code>4215</code></td>
+<td>Courier Services – Air or Ground, Freight forwarders</td>
+</tr>
+<tr>
+<td><code>4225</code></td>
+<td>Public warehousing, Storage</td>
+</tr>
+<tr>
+<td><code>4411</code></td>
+<td>Cruise and Steamship Lines</td>
+</tr>
+<tr>
+<td><code>4457</code></td>
+<td>Boat Rentals and Leases</td>
+</tr>
+<tr>
+<td><code>4468</code></td>
+<td>Marinas, Marine Service, and Supplies</td>
+</tr>
+<tr>
+<td><code>4511</code></td>
+<td>Airlines, Air Carriers ( not listed elsewhere)</td>
+</tr>
+<tr>
+<td><code>4582</code></td>
+<td>Airports, Airport Terminals, Flying Fields</td>
+</tr>
+<tr>
+<td><code>4722</code></td>
+<td>Travel Agencies and Tour Operations</td>
+</tr>
+<tr>
+<td><code>4723</code></td>
+<td>Package Tour Operators (For use in Germany only)</td>
+</tr>
+<tr>
+<td><code>4784</code></td>
+<td>Toll and Bridge Fees</td>
+</tr>
+<tr>
+<td><code>4789</code></td>
+<td>Transportation Services, Not elsewhere classified)</td>
+</tr>
+</tbody>
+</table></div><h3 id="utilities-4800-to-4999">Utilities (4800 to 4999)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>4812</code></td>
+<td>Telecommunications Equipment including telephone sales</td>
+</tr>
+<tr>
+<td><code>4814</code></td>
+<td>Fax services, Telecommunication Services</td>
+</tr>
+<tr>
+<td><code>4815</code></td>
+<td>VisaPhone</td>
+</tr>
+<tr>
+<td><code>4816</code></td>
+<td>Computer Network Services</td>
+</tr>
+<tr>
+<td><code>4821</code></td>
+<td>Telegraph services</td>
+</tr>
+<tr>
+<td><code>4829</code></td>
+<td>Money Orders – Wire Transfer</td>
+</tr>
+<tr>
+<td><code>4899</code></td>
+<td>Cable and other pay television (previously Cable Services)</td>
+</tr>
+<tr>
+<td><code>4900</code></td>
+<td>Electric, Gas, Sanitary and Water Utilities</td>
+</tr>
+</tbody>
+</table></div><h3 id="retail-outlets-5000-to-5599">Retail outlets (5000 to 5599)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>5013</code></td>
+<td>Motor vehicle supplies and new parts</td>
+</tr>
+<tr>
+<td><code>5021</code></td>
+<td>Office and Commercial Furniture</td>
+</tr>
+<tr>
+<td><code>5039</code></td>
+<td>Construction Materials, Not Elsewhere Classified</td>
+</tr>
+<tr>
+<td><code>5044</code></td>
+<td>Office, Photographic, Photocopy, and Microfilm Equipment</td>
+</tr>
+<tr>
+<td><code>5045</code></td>
+<td>Computers, Computer Peripheral Equipment, Software</td>
+</tr>
+<tr>
+<td><code>5046</code></td>
+<td>Commercial Equipment, Not Elsewhere Classified</td>
+</tr>
+<tr>
+<td><code>5047</code></td>
+<td>Medical, Dental Ophthalmic, Hospital Equipment and Supplies</td>
+</tr>
+<tr>
+<td><code>5051</code></td>
+<td>Metal Service Centers and Offices</td>
+</tr>
+<tr>
+<td><code>5065</code></td>
+<td>Electrical Parts and Equipment</td>
+</tr>
+<tr>
+<td><code>5072</code></td>
+<td>Hardware Equipment and Supplies</td>
+</tr>
+<tr>
+<td><code>5074</code></td>
+<td>Plumbing and Heating Equipment and Supplies</td>
+</tr>
+<tr>
+<td><code>5085</code></td>
+<td>Industrial Supplies, Not Elsewhere Classified</td>
+</tr>
+<tr>
+<td><code>5094</code></td>
+<td>Precious Stones and Metals, Watches and Jewelry</td>
+</tr>
+<tr>
+<td><code>5099</code></td>
+<td>Durable Goods, Not Elsewhere Classified</td>
+</tr>
+<tr>
+<td><code>5111</code></td>
+<td>Stationery, Office Supplies, Printing, and Writing Paper</td>
+</tr>
+<tr>
+<td><code>5122</code></td>
+<td>Drugs, Drug Proprietors, and Druggist’s Sundries</td>
+</tr>
+<tr>
+<td><code>5131</code></td>
+<td>Piece Goods, Notions, and Other Dry Goods</td>
+</tr>
+<tr>
+<td><code>5137</code></td>
+<td>Men’s Women’s and Children’s Uniforms and Commercial Clothing</td>
+</tr>
+<tr>
+<td><code>5139</code></td>
+<td>Commercial Footwear</td>
+</tr>
+<tr>
+<td><code>5169</code></td>
+<td>Chemicals and Allied Products, Not Elsewhere Classified</td>
+</tr>
+<tr>
+<td><code>5172</code></td>
+<td>Petroleum and Petroleum Products</td>
+</tr>
+<tr>
+<td><code>5192</code></td>
+<td>Books, Periodicals, and Newspapers</td>
+</tr>
+<tr>
+<td><code>5193</code></td>
+<td>Florists’ Supplies, Nursery Stock and Flowers</td>
+</tr>
+<tr>
+<td><code>5198</code></td>
+<td>Paints, Varnishes, and Supplies</td>
+</tr>
+<tr>
+<td><code>5199</code></td>
+<td>Non-durable Goods, Not Elsewhere Classified</td>
+</tr>
+<tr>
+<td><code>5200</code></td>
+<td>Home Supply Warehouse Stores</td>
+</tr>
+<tr>
+<td><code>5211</code></td>
+<td>Lumber and Building Materials Stores</td>
+</tr>
+<tr>
+<td><code>5231</code></td>
+<td>Glass, Paint, and Wallpaper Stores</td>
+</tr>
+<tr>
+<td><code>5251</code></td>
+<td>Hardware Stores</td>
+</tr>
+<tr>
+<td><code>5261</code></td>
+<td>Nurseries – Lawn and Garden Supply Store</td>
+</tr>
+<tr>
+<td><code>5271</code></td>
+<td>Mobile Home Dealers</td>
+</tr>
+<tr>
+<td><code>5300</code></td>
+<td>Wholesale Clubs</td>
+</tr>
+<tr>
+<td><code>5309</code></td>
+<td>Duty Free Store</td>
+</tr>
+<tr>
+<td><code>5310</code></td>
+<td>Discount Stores</td>
+</tr>
+<tr>
+<td><code>5311</code></td>
+<td>Department Stores</td>
+</tr>
+<tr>
+<td><code>5331</code></td>
+<td>Variety Stores</td>
+</tr>
+<tr>
+<td><code>5399</code></td>
+<td>Misc. General Merchandise</td>
+</tr>
+<tr>
+<td><code>5411</code></td>
+<td>Grocery Stores, Supermarkets</td>
+</tr>
+<tr>
+<td><code>5422</code></td>
+<td>Meat Provisioners – Freezer and Locker</td>
+</tr>
+<tr>
+<td><code>5441</code></td>
+<td>Candy, Nut, and Confectionery Stores</td>
+</tr>
+<tr>
+<td><code>5451</code></td>
+<td>Dairy Products Stores</td>
+</tr>
+<tr>
+<td><code>5462</code></td>
+<td>Bakeries</td>
+</tr>
+<tr>
+<td><code>5499</code></td>
+<td>Misc. Food Stores – Convenience Stores and Specialty Markets</td>
+</tr>
+<tr>
+<td><code>5511</code></td>
+<td>Car and Truck Dealers (New and Used) Sales, Service, Repairs, Parts, and Leasing</td>
+</tr>
+<tr>
+<td><code>5521</code></td>
+<td>Automobile and Truck Dealers (Used Only)</td>
+</tr>
+<tr>
+<td><code>5531</code></td>
+<td>Automobile Supply Stores</td>
+</tr>
+<tr>
+<td><code>5532</code></td>
+<td>Automotive Tire Stores</td>
+</tr>
+<tr>
+<td><code>5533</code></td>
+<td>Automotive Parts, Accessories Stores</td>
+</tr>
+<tr>
+<td><code>5541</code></td>
+<td>Service Stations ( with or without ancillary services)</td>
+</tr>
+<tr>
+<td><code>5542</code></td>
+<td>Automated Fuel Dispensers</td>
+</tr>
+<tr>
+<td><code>5551</code></td>
+<td>Boat Dealers</td>
+</tr>
+<tr>
+<td><code>5561</code></td>
+<td>Recreational and Utility Trailers, Camp Dealers</td>
+</tr>
+<tr>
+<td><code>5571</code></td>
+<td>Motorcycle Dealers</td>
+</tr>
+<tr>
+<td><code>5592</code></td>
+<td>Motor Home Dealers</td>
+</tr>
+<tr>
+<td><code>5598</code></td>
+<td>Snowmobile Dealers</td>
+</tr>
+<tr>
+<td><code>5599</code></td>
+<td>Miscellaneous Auto Dealers</td>
+</tr>
+</tbody>
+</table></div><h3 id="clothing-stores-5600-to-5699">Clothing stores (5600 to 5699)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>5611</code></td>
+<td>Men’s and Boy’s Clothing and Accessories Stores</td>
+</tr>
+<tr>
+<td><code>5621</code></td>
+<td>Women’s Ready-to-Wear Stores</td>
+</tr>
+<tr>
+<td><code>5631</code></td>
+<td>Women’s Accessory and Specialty Shops</td>
+</tr>
+<tr>
+<td><code>5641</code></td>
+<td>Children’s and Infant’s Wear Stores</td>
+</tr>
+<tr>
+<td><code>5651</code></td>
+<td>Family Clothing Stores</td>
+</tr>
+<tr>
+<td><code>5655</code></td>
+<td>Sports Apparel, Riding Apparel Stores</td>
+</tr>
+<tr>
+<td><code>5661</code></td>
+<td>Shoe Stores</td>
+</tr>
+<tr>
+<td><code>5681</code></td>
+<td>Furriers and Fur Shops</td>
+</tr>
+<tr>
+<td><code>5691</code></td>
+<td>Men’s and Women’s Clothing Stores</td>
+</tr>
+<tr>
+<td><code>5697</code></td>
+<td>Tailors, Seamstress, Mending, and Alterations</td>
+</tr>
+<tr>
+<td><code>5698</code></td>
+<td>Wig and Toupee Stores</td>
+</tr>
+<tr>
+<td><code>5699</code></td>
+<td>Miscellaneous Apparel and Accessory Shops</td>
+</tr>
+</tbody>
+</table></div><h3 id="miscellaneous-stores-and-personal-services-5700-to-7299">Miscellaneous stores and personal services (5700 to 7299)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>5712</code></td>
+<td>Furniture, Home Furnishings, and Equipment Stores, ExceptAppliances</td>
+</tr>
+<tr>
+<td><code>5713</code></td>
+<td>Floor Covering Stores</td>
+</tr>
+<tr>
+<td><code>5714</code></td>
+<td>Drapery, Window Covering and Upholstery Stores</td>
+</tr>
+<tr>
+<td><code>5718</code></td>
+<td>Fireplace, Fireplace Screens, and Accessories Stores</td>
+</tr>
+<tr>
+<td><code>5719</code></td>
+<td>Miscellaneous Home Furnishing Specialty Stores</td>
+</tr>
+<tr>
+<td><code>5722</code></td>
+<td>Household Appliance Stores</td>
+</tr>
+<tr>
+<td><code>5732</code></td>
+<td>Electronic Sales</td>
+</tr>
+<tr>
+<td><code>5733</code></td>
+<td>Music Stores, Musical Instruments, Piano Sheet Music</td>
+</tr>
+<tr>
+<td><code>5734</code></td>
+<td>Computer Software Stores</td>
+</tr>
+<tr>
+<td><code>5735</code></td>
+<td>Record Shops</td>
+</tr>
+<tr>
+<td><code>5811</code></td>
+<td>Caterers</td>
+</tr>
+<tr>
+<td><code>5812</code></td>
+<td>Eating places and Restaurants</td>
+</tr>
+<tr>
+<td><code>5813</code></td>
+<td>Drinking Places (Alcoholic Beverages), Bars, Taverns, Cocktail lounges, Nightclubs and Discotheques</td>
+</tr>
+<tr>
+<td><code>5814</code></td>
+<td>Fast Food Restaurants</td>
+</tr>
+<tr>
+<td><code>5815</code></td>
+<td>Digital Goods: Media, Books, Movies, Music</td>
+</tr>
+<tr>
+<td><code>5816</code></td>
+<td>Digital Goods: Games</td>
+</tr>
+<tr>
+<td><code>5817</code></td>
+<td>Digital Goods: Applications (Excludes Games)</td>
+</tr>
+<tr>
+<td><code>5818</code></td>
+<td>Digital Goods: Large Digital Goods Merchant</td>
+</tr>
+<tr>
+<td><code>5832</code></td>
+<td>Antique Shops – Sales, Repairs, and Restoration Services</td>
+</tr>
+<tr>
+<td><code>5912</code></td>
+<td>Drug Stores and Pharmacies</td>
+</tr>
+<tr>
+<td><code>5921</code></td>
+<td>Package Stores – Beer, Wine, and Liquor</td>
+</tr>
+<tr>
+<td><code>5931</code></td>
+<td>Used Merchandise and Secondhand Stores</td>
+</tr>
+<tr>
+<td><code>5932</code></td>
+<td>Antique Shops</td>
+</tr>
+<tr>
+<td><code>5933</code></td>
+<td>Pawn Shops and Salvage Yards</td>
+</tr>
+<tr>
+<td><code>5935</code></td>
+<td>Wrecking and Salvage Yards</td>
+</tr>
+<tr>
+<td><code>5937</code></td>
+<td>Antique Reproductions</td>
+</tr>
+<tr>
+<td><code>5940</code></td>
+<td>Bicycle Shops – Sales and Service</td>
+</tr>
+<tr>
+<td><code>5941</code></td>
+<td>Sporting Goods Stores</td>
+</tr>
+<tr>
+<td><code>5942</code></td>
+<td>Book Stores</td>
+</tr>
+<tr>
+<td><code>5943</code></td>
+<td>Stationery Stores, Office and School Supply Stores</td>
+</tr>
+<tr>
+<td><code>5944</code></td>
+<td>Watch, Clock, Jewelry, and Silverware Stores</td>
+</tr>
+<tr>
+<td><code>5945</code></td>
+<td>Hobby, Toy, and Game Shops</td>
+</tr>
+<tr>
+<td><code>5946</code></td>
+<td>Camera and Photographic Supply Stores</td>
+</tr>
+<tr>
+<td><code>5947</code></td>
+<td>Card Shops, Gift, Novelty, and Souvenir Shops</td>
+</tr>
+<tr>
+<td><code>5948</code></td>
+<td>Leather Goods Stores</td>
+</tr>
+<tr>
+<td><code>5949</code></td>
+<td>Sewing, Needle, Fabric, and Price Goods Stores</td>
+</tr>
+<tr>
+<td><code>5950</code></td>
+<td>Glassware/Crystal Stores</td>
+</tr>
+<tr>
+<td><code>5960</code></td>
+<td>Direct Marketing- Insurance Service</td>
+</tr>
+<tr>
+<td><code>5961</code></td>
+<td>Mail Order Houses Including Catalog Order Stores, Book/Record Clubs (No longer permitted for U.S. original presentments)</td>
+</tr>
+<tr>
+<td><code>5962</code></td>
+<td>Direct Marketing – Travel Related Arrangements Services</td>
+</tr>
+<tr>
+<td><code>5963</code></td>
+<td>Door-to-Door Sales</td>
+</tr>
+<tr>
+<td><code>5964</code></td>
+<td>Direct Marketing – Catalog Merchant</td>
+</tr>
+<tr>
+<td><code>5965</code></td>
+<td>Direct Marketing – Catalog and Catalog and Retail Merchant</td>
+</tr>
+<tr>
+<td><code>5966</code></td>
+<td>Direct Marketing- Outbound Telemarketing Merchant</td>
+</tr>
+<tr>
+<td><code>5967</code></td>
+<td>Direct Marketing – Inbound Teleservices Merchant</td>
+</tr>
+<tr>
+<td><code>5968</code></td>
+<td>Direct Marketing – Continuity/Subscription Merchant</td>
+</tr>
+<tr>
+<td><code>5969</code></td>
+<td>Direct Marketing – Not Elsewhere Classified</td>
+</tr>
+<tr>
+<td><code>5970</code></td>
+<td>Artist’s Supply and Craft Shops</td>
+</tr>
+<tr>
+<td><code>5971</code></td>
+<td>Art Dealers and Galleries</td>
+</tr>
+<tr>
+<td><code>5972</code></td>
+<td>Stamp and Coin Stores – Philatelic and Numismatic Supplies</td>
+</tr>
+<tr>
+<td><code>5973</code></td>
+<td>Religious Goods Stores</td>
+</tr>
+<tr>
+<td><code>5975</code></td>
+<td>Hearing Aids – Sales, Service, and Supply Stores</td>
+</tr>
+<tr>
+<td><code>5976</code></td>
+<td>Orthopedic Goods Prosthetic Devices</td>
+</tr>
+<tr>
+<td><code>5977</code></td>
+<td>Cosmetic Stores</td>
+</tr>
+<tr>
+<td><code>5978</code></td>
+<td>Typewriter Stores – Sales, Rental, Service</td>
+</tr>
+<tr>
+<td><code>5983</code></td>
+<td>Fuel – Fuel Oil, Wood, Coal, Liquefied Petroleum</td>
+</tr>
+<tr>
+<td><code>5992</code></td>
+<td>Florists</td>
+</tr>
+<tr>
+<td><code>5993</code></td>
+<td>Cigar Stores and Stands</td>
+</tr>
+<tr>
+<td><code>5994</code></td>
+<td>News Dealers and Newsstands</td>
+</tr>
+<tr>
+<td><code>5995</code></td>
+<td>Pet Shops, Pet Foods, and Supplies Stores</td>
+</tr>
+<tr>
+<td><code>5996</code></td>
+<td>Swimming Pools – Sales, Service, and Supplies</td>
+</tr>
+<tr>
+<td><code>5997</code></td>
+<td>Electric Razor Stores – Sales and Service</td>
+</tr>
+<tr>
+<td><code>5998</code></td>
+<td>Tent and Awning Shops</td>
+</tr>
+<tr>
+<td><code>5999</code></td>
+<td>Miscellaneous and Specialty Retail Stores</td>
+</tr>
+<tr>
+<td><code>6010</code></td>
+<td>Financial Institutions – Manual Cash Disbursements</td>
+</tr>
+<tr>
+<td><code>6011</code></td>
+<td>Financial Institutions – Manual Cash Disbursements</td>
+</tr>
+<tr>
+<td><code>6012</code></td>
+<td>Financial Institutions – Merchandise and Services</td>
+</tr>
+<tr>
+<td><code>6051</code></td>
+<td>Non-Financial Institutions – Foreign Currency, Money Orders (not wire transfer) and Travelers Cheques</td>
+</tr>
+<tr>
+<td><code>6211</code></td>
+<td>Security Brokers/Dealers</td>
+</tr>
+<tr>
+<td><code>6300</code></td>
+<td>Insurance Sales, Underwriting, and Premiums</td>
+</tr>
+<tr>
+<td><code>6381</code></td>
+<td>Insurance Premiums, (no longer valid for first presentment work)</td>
+</tr>
+<tr>
+<td><code>6399</code></td>
+<td>Insurance, Not Elsewhere Classified ( no longer valid forfirst presentment work)</td>
+</tr>
+<tr>
+<td><code>6513</code></td>
+<td>Real Estate Agents and Managers - Rentals</td>
+</tr>
+<tr>
+<td><code>7011</code></td>
+<td>Lodging – Hotels, Motels, Resorts, Central Reservation Services (not elsewhere classified)</td>
+</tr>
+<tr>
+<td><code>7012</code></td>
+<td>Timeshares</td>
+</tr>
+<tr>
+<td><code>7032</code></td>
+<td>Sporting and Recreational Camps</td>
+</tr>
+<tr>
+<td><code>7033</code></td>
+<td>Trailer Parks and Camp Grounds</td>
+</tr>
+<tr>
+<td><code>7210</code></td>
+<td>Laundry, Cleaning, and Garment Services</td>
+</tr>
+<tr>
+<td><code>7211</code></td>
+<td>Laundry – Family and Commercial</td>
+</tr>
+<tr>
+<td><code>7216</code></td>
+<td>Dry Cleaners</td>
+</tr>
+<tr>
+<td><code>7217</code></td>
+<td>Carpet and Upholstery Cleaning</td>
+</tr>
+<tr>
+<td><code>7221</code></td>
+<td>Photographic Studios</td>
+</tr>
+<tr>
+<td><code>7230</code></td>
+<td>Barber and Beauty Shops</td>
+</tr>
+<tr>
+<td><code>7251</code></td>
+<td>Shop Repair Shops and Shoe Shine Parlors, and Hat Cleaning Shops</td>
+</tr>
+<tr>
+<td><code>7261</code></td>
+<td>Funeral Service and Crematories</td>
+</tr>
+<tr>
+<td><code>7273</code></td>
+<td>Dating and Escort Services</td>
+</tr>
+<tr>
+<td><code>7276</code></td>
+<td>Tax Preparation Service</td>
+</tr>
+<tr>
+<td><code>7277</code></td>
+<td>Counseling Service – Debt, Marriage, Personal</td>
+</tr>
+<tr>
+<td><code>7278</code></td>
+<td>Buying/Shopping Services, Clubs</td>
+</tr>
+<tr>
+<td><code>7296</code></td>
+<td>Clothing Rental – Costumes, Formal Wear, Uniforms</td>
+</tr>
+<tr>
+<td><code>7297</code></td>
+<td>Massage Parlors</td>
+</tr>
+<tr>
+<td><code>7298</code></td>
+<td>Health and Beauty Shops</td>
+</tr>
+<tr>
+<td><code>7299</code></td>
+<td>Miscellaneous Personal Services ( not elsewhere classifies)</td>
+</tr>
+</tbody>
+</table></div><h3 id="business-repair-entertainment-and-recreation-services-7300-to-7999">Business, repair, entertainment and recreation services (7300 to 7999)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>7311</code></td>
+<td>Advertising Services</td>
+</tr>
+<tr>
+<td><code>7321</code></td>
+<td>Consumer Credit Reporting Agencies</td>
+</tr>
+<tr>
+<td><code>7332</code></td>
+<td>Blueprinting and Photocopying Services</td>
+</tr>
+<tr>
+<td><code>7333</code></td>
+<td>Commercial Photography, Art and Graphics</td>
+</tr>
+<tr>
+<td><code>7338</code></td>
+<td>Quick Copy, Reproduction and Blueprinting Services</td>
+</tr>
+<tr>
+<td><code>7339</code></td>
+<td>Stenographic and Secretarial Support Services</td>
+</tr>
+<tr>
+<td><code>7342</code></td>
+<td>Exterminating and Disinfecting Services</td>
+</tr>
+<tr>
+<td><code>7349</code></td>
+<td>Cleaning and Maintenance, Janitorial Services</td>
+</tr>
+<tr>
+<td><code>7361</code></td>
+<td>Employment Agencies, Temporary Help Services</td>
+</tr>
+<tr>
+<td><code>7372</code></td>
+<td>Computer Programming, Integrated Systems Design and Data Processing Services</td>
+</tr>
+<tr>
+<td><code>7375</code></td>
+<td>Information Retrieval Services</td>
+</tr>
+<tr>
+<td><code>7379</code></td>
+<td>Computer Maintenance and Repair Services, Not Elsewhere Classified</td>
+</tr>
+<tr>
+<td><code>7392</code></td>
+<td>Management, Consulting, and Public Relations Services</td>
+</tr>
+<tr>
+<td><code>7393</code></td>
+<td>Protective and Security Services – Including Armored Carsand Guard Dogs</td>
+</tr>
+<tr>
+<td><code>7394</code></td>
+<td>Equipment Rental and Leasing Services, Tool Rental, Furniture Rental, and Appliance Rental</td>
+</tr>
+<tr>
+<td><code>7395</code></td>
+<td>Photofinishing Laboratories, Photo Developing</td>
+</tr>
+<tr>
+<td><code>7399</code></td>
+<td>Business Services, Not Elsewhere Classified</td>
+</tr>
+<tr>
+<td><code>7511</code></td>
+<td>Truck Stop</td>
+</tr>
+<tr>
+<td><code>7512</code></td>
+<td>Car Rental Companies ( Not Listed Below)</td>
+</tr>
+<tr>
+<td><code>7513</code></td>
+<td>Truck and Utility Trailer Rentals</td>
+</tr>
+<tr>
+<td><code>7519</code></td>
+<td>Motor Home and Recreational Vehicle Rentals</td>
+</tr>
+<tr>
+<td><code>7523</code></td>
+<td>Automobile Parking Lots and Garages</td>
+</tr>
+<tr>
+<td><code>7531</code></td>
+<td>Automotive Body Repair Shops</td>
+</tr>
+<tr>
+<td><code>7534</code></td>
+<td>Tire Re-treading and Repair Shops</td>
+</tr>
+<tr>
+<td><code>7535</code></td>
+<td>Paint Shops – Automotive</td>
+</tr>
+<tr>
+<td><code>7538</code></td>
+<td>Automotive Service Shops</td>
+</tr>
+<tr>
+<td><code>7542</code></td>
+<td>Car Washes</td>
+</tr>
+<tr>
+<td><code>7549</code></td>
+<td>Towing Services</td>
+</tr>
+<tr>
+<td><code>7622</code></td>
+<td>Radio Repair Shops</td>
+</tr>
+<tr>
+<td><code>7623</code></td>
+<td>Air Conditioning and Refrigeration Repair Shops</td>
+</tr>
+<tr>
+<td><code>7629</code></td>
+<td>Electrical And Small Appliance Repair Shops</td>
+</tr>
+<tr>
+<td><code>7631</code></td>
+<td>Watch, Clock, and Jewelry Repair</td>
+</tr>
+<tr>
+<td><code>7641</code></td>
+<td>Furniture, Furniture Repair, and Furniture Refinishing</td>
+</tr>
+<tr>
+<td><code>7692</code></td>
+<td>Welding Repair</td>
+</tr>
+<tr>
+<td><code>7699</code></td>
+<td>Repair Shops and Related Services –Miscellaneous</td>
+</tr>
+<tr>
+<td><code>7800</code></td>
+<td>Government-Owned Lotteries</td>
+</tr>
+<tr>
+<td><code>7801</code></td>
+<td>Government-Licensed On-Line Casinos (On-Line Gambling)</td>
+</tr>
+<tr>
+<td><code>7802</code></td>
+<td>Government-Licensed Horse/Dog Racing</td>
+</tr>
+<tr>
+<td><code>7829</code></td>
+<td>Motion Pictures and Video Tape Production and Distribution</td>
+</tr>
+<tr>
+<td><code>7832</code></td>
+<td>Motion Picture Theaters</td>
+</tr>
+<tr>
+<td><code>7841</code></td>
+<td>Video Tape Rental Stores</td>
+</tr>
+<tr>
+<td><code>7911</code></td>
+<td>Dance Halls, Studios and Schools</td>
+</tr>
+<tr>
+<td><code>7922</code></td>
+<td>Theatrical Producers (Except Motion Pictures), Ticket Agencies</td>
+</tr>
+<tr>
+<td><code>7929</code></td>
+<td>Bands, Orchestras, and Miscellaneous Entertainers (Not Elsewhere Classified)</td>
+</tr>
+<tr>
+<td><code>7932</code></td>
+<td>Billiard and Pool Establishments</td>
+</tr>
+<tr>
+<td><code>7933</code></td>
+<td>Bowling Alleys</td>
+</tr>
+<tr>
+<td><code>7941</code></td>
+<td>Commercial Sports, Athletic Fields, Professional Sport Clubs, and Sport Promoters</td>
+</tr>
+<tr>
+<td><code>7991</code></td>
+<td>Tourist Attractions and Exhibits</td>
+</tr>
+<tr>
+<td><code>7992</code></td>
+<td>Golf Courses – Public</td>
+</tr>
+<tr>
+<td><code>7993</code></td>
+<td>Video Amusement Game Supplies</td>
+</tr>
+<tr>
+<td><code>7994</code></td>
+<td>Video Game Arcades/Establishments</td>
+</tr>
+<tr>
+<td><code>7995</code></td>
+<td>Betting (including Lottery Tickets, Casino Gaming Chips, Off-track Betting and Wagers at Race Tracks)</td>
+</tr>
+<tr>
+<td><code>7996</code></td>
+<td>Amusement Parks, Carnivals, Circuses, Fortune Tellers</td>
+</tr>
+<tr>
+<td><code>7997</code></td>
+<td>Membership Clubs (Sports, Recreation, Athletic), Country Clubs, and Private Golf Courses</td>
+</tr>
+<tr>
+<td><code>7998</code></td>
+<td>Aquariums, Sea-aquariums, Dolphinariums</td>
+</tr>
+<tr>
+<td><code>7999</code></td>
+<td>Recreation Services (Not Elsewhere Classified)</td>
+</tr>
+</tbody>
+</table></div><h3 id="professional-services-and-membership-organisations-8000-to-8999">Professional services and membership organisations (8000 to 8999)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>8011</code></td>
+<td>Doctors and Physicians (Not Elsewhere Classified)</td>
+</tr>
+<tr>
+<td><code>8021</code></td>
+<td>Dentists and Orthodontists</td>
+</tr>
+<tr>
+<td><code>8031</code></td>
+<td>Osteopaths</td>
+</tr>
+<tr>
+<td><code>8041</code></td>
+<td>Chiropractors</td>
+</tr>
+<tr>
+<td><code>8042</code></td>
+<td>Optometrists and Ophthalmologists</td>
+</tr>
+<tr>
+<td><code>8043</code></td>
+<td>Opticians, Opticians Goods and Eyeglasses</td>
+</tr>
+<tr>
+<td><code>8044</code></td>
+<td>Opticians, Optical Goods, and Eyeglasses (no longer validfor first presentments)</td>
+</tr>
+<tr>
+<td><code>8049</code></td>
+<td>Podiatrists and Chiropodists</td>
+</tr>
+<tr>
+<td><code>8050</code></td>
+<td>Nursing and Personal Care Facilities</td>
+</tr>
+<tr>
+<td><code>8062</code></td>
+<td>Hospitals</td>
+</tr>
+<tr>
+<td><code>8071</code></td>
+<td>Medical and Dental Laboratories</td>
+</tr>
+<tr>
+<td><code>8099</code></td>
+<td>Medical Services and Health Practitioners (Not Elsewhere Classified)</td>
+</tr>
+<tr>
+<td><code>8111</code></td>
+<td>Legal Services and Attorneys</td>
+</tr>
+<tr>
+<td><code>8211</code></td>
+<td>Elementary and Secondary Schools</td>
+</tr>
+<tr>
+<td><code>8220</code></td>
+<td>Colleges, Junior Colleges, Universities, and ProfessionalSchools</td>
+</tr>
+<tr>
+<td><code>8241</code></td>
+<td>Correspondence Schools</td>
+</tr>
+<tr>
+<td><code>8244</code></td>
+<td>Business and Secretarial Schools</td>
+</tr>
+<tr>
+<td><code>8249</code></td>
+<td>Vocational Schools and Trade Schools</td>
+</tr>
+<tr>
+<td><code>8299</code></td>
+<td>Schools and Educational Services ( Not Elsewhere Classified)</td>
+</tr>
+<tr>
+<td><code>8351</code></td>
+<td>Child Care Services</td>
+</tr>
+<tr>
+<td><code>8398</code></td>
+<td>Charitable and Social Service Organizations</td>
+</tr>
+<tr>
+<td><code>8641</code></td>
+<td>Civic, Fraternal, and Social Associations</td>
+</tr>
+<tr>
+<td><code>8651</code></td>
+<td>Political Organizations</td>
+</tr>
+<tr>
+<td><code>8661</code></td>
+<td>Religious Organizations</td>
+</tr>
+<tr>
+<td><code>8675</code></td>
+<td>Automobile Associations</td>
+</tr>
+<tr>
+<td><code>8699</code></td>
+<td>Membership Organizations ( Not Elsewhere Classified)</td>
+</tr>
+<tr>
+<td><code>8734</code></td>
+<td>Testing Laboratories ( non-medical)</td>
+</tr>
+<tr>
+<td><code>8911</code></td>
+<td>Architectural – Engineering and Surveying Services</td>
+</tr>
+<tr>
+<td><code>8931</code></td>
+<td>Accounting, Auditing, and Bookkeeping Services</td>
+</tr>
+<tr>
+<td><code>8999</code></td>
+<td>Professional Services ( Not Elsewhere Defined)</td>
+</tr>
+</tbody>
+</table></div><h3 id="government-services-9000-to-9999">Government services (9000 to 9999)</h3>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>MCC</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>9211</code></td>
+<td>Court Costs, including Alimony and Child Support</td>
+</tr>
+<tr>
+<td><code>9222</code></td>
+<td>Fines</td>
+</tr>
+<tr>
+<td><code>9223</code></td>
+<td>Bail and Bond Payments</td>
+</tr>
+<tr>
+<td><code>9311</code></td>
+<td>Tax Payments</td>
+</tr>
+<tr>
+<td><code>9399</code></td>
+<td>Government Services ( Not Elsewhere Classified)</td>
+</tr>
+<tr>
+<td><code>9402</code></td>
+<td>Postal Services – Government Only</td>
+</tr>
+<tr>
+<td><code>9405</code></td>
+<td>Intra – Government Transactions</td>
+</tr>
+<tr>
+<td><code>9700</code></td>
+<td>Automated Referral Service ( For Visa Only)</td>
+</tr>
+<tr>
+<td><code>9701</code></td>
+<td>Visa Credential Service ( For Visa Only)</td>
+</tr>
+<tr>
+<td><code>9702</code></td>
+<td>GCAS Emergency Services ( For Visa Only)</td>
+</tr>
+<tr>
+<td><code>9950</code></td>
+<td>Intra – Company Purchases ( For Visa Only)</td>
+</tr>
+</tbody>
+</table></div><h2 id="why-the-mcc-matters-in-a-transaction">Why the MCC matters in a transaction</h2>
+<ul>
+<li><strong>Issuer rules.</strong> Issuers decline or step up by MCC: <code>7995</code> betting, <code>6051</code> quasi-cash, <code>5967</code> inbound telemarketing and <code>7273</code> dating services are the usual restricted set. Testing an issuer host means sending the same purchase under several MCCs.</li>
+<li><strong>Interchange and fees.</strong> The scheme fee for a <code>5411</code> supermarket, a <code>5542</code> fuel pump and a <code>4814</code> telecom payment are all different; a wrong MCC on a merchant costs real money.</li>
+<li><strong>Cash versus purchase.</strong> <code>6010</code>, <code>6011</code> and <code>6051</code> are cash or quasi-cash; an issuer treats them as cash advances with their own limits, which is why ATM traffic carries <code>6011</code> even when the processing code already says withdrawal.</li>
+<li><strong>Automated fuel.</strong> <code>5542</code> transactions are pre-authorised for an estimated amount and completed later; the host logic for them is the common source of partial-reversal bugs.</li>
+<li><strong>Digital goods.</strong> <code>5815</code> to <code>5818</code> exist so card-not-present digital sales can be risk-scored separately from physical goods.</li>
+</ul>
+<h2 id="how-to-use-this-with-the-tools">How to use this with the tools</h2>
+<ul>
+<li><strong>Put the MCC in a test message:</strong> data element 18 in the <a href="/simulator/host">host simulator</a> template; the <a href="/blogs/iso8583-data-elements-complete-list">ISO 8583 data element list</a> shows the field beside DE 42 (merchant ID) and DE 43 (merchant name and location).</li>
+<li><strong>Write a rule on it:</strong> the host simulator's transaction rules can match on DE 18, so one host profile can approve <code>5411</code> and decline <code>7995</code> with response code <code>57</code> (transaction not permitted to cardholder), the way an issuer with category blocking does.</li>
+<li><strong>Terminal side:</strong> the <a href="/simulator/pos">POS simulator</a> sends the MCC configured on the terminal profile with every transaction.</li>
+</ul>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="where-is-the-mcc-in-an-iso-8583-message">Where is the MCC in an ISO 8583 message?</h3>
+<p>Data element 18, "merchant type", four numeric digits. Visa calls it the merchant category code, Mastercard the card acceptor business code (CAB). In clearing messages it appears again in the merchant data elements.</p>
+<h3 id="who-assigns-a-merchant-s-mcc">Who assigns a merchant's MCC?</h3>
+<p>The acquirer, when it boards the merchant, from the scheme's list; the schemes audit it because interchange depends on it. A merchant with several lines of business gets the code for its primary business, or separate merchant IDs with separate codes.</p>
+<h3 id="what-mcc-is-an-atm-withdrawal">What MCC is an ATM withdrawal?</h3>
+<p><code>6011</code>, automated cash disbursement. Over-the-counter cash at a bank is <code>6010</code>; buying foreign currency, money orders or casino chips is <code>6051</code> (quasi-cash), which many issuers treat like a cash advance.</p>
+<h3 id="why-are-airlines-car-rental-firms-and-hotels-listed-one-per-company">Why are airlines, car rental firms and hotels listed one per company?</h3>
+<p>Historically each large travel merchant received its own code in the <code>3000</code> to <code>3999</code> block so issuers could identify the brand before merchant names were reliable. New airlines still receive a code in <code>3000</code> to <code>3299</code>; smaller ones use the generic <code>4511</code>, <code>7512</code> and <code>7011</code>.</p>
+<h3 id="can-a-card-be-restricted-by-mcc">Can a card be restricted by MCC?</h3>
+<p>Yes. Corporate and fleet cards are commonly limited to fuel (<code>5541</code>, <code>5542</code>), travel and lodging ranges; prepaid and youth cards block <code>7995</code> gambling and <code>5921</code> liquor. The decline comes back as response code <code>57</code> or <code>62</code> depending on the issuer.</p>
+<p>Related: <a href="/blogs/iso8583-data-elements-complete-list">ISO 8583 data elements, complete list</a>, <a href="/blogs/iso8583-response-codes-reference">response codes</a>, <a href="/blogs/iso8583-processing-codes-guide">processing codes</a>, <a href="/blogs/iso4217-currency-codes-iso8583">currency codes</a>.</p>
+</div><!----><!----><!----><div class="bp-author-box"><span aria-hidden="true" class="bp-avatar">SK</span><div class="bp-author-text"><span class="bp-author-k">Written by</span><a rel="author" class="bp-author-name" href="/authors/sourabh-kaushik" jsaction="click:;">Sourabh Kaushik</a><p class="bp-author-line">Payments engineer and maintainer of ISO8583Studio. Background: a card-scheme launch in Angola, POS acceptance in Nigeria, and payShield and EMV certification work.</p><a class="bp-author-more" href="/authors/sourabh-kaushik" jsaction="click:;">About the author<ui-icon name="arrow-right" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a></div></div><div class="bp-tags"><span class="bp-tag">MCC</span><span class="bp-tag">merchant category code</span><span class="bp-tag">ISO 18245</span><span class="bp-tag">field 18</span><span class="bp-tag">reference</span><!----></div><div data-sect="post_series" class="bp-series"><a class="bp-step bp-step--prev" href="/blogs/iso8583-message-parser-tutorial" jsaction="click:;"><span class="bp-step-label"><ui-icon name="arrow-left" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-left"/></svg></ui-icon>Previous</span><span class="bp-step-title">How to Parse ISO 8583 Messages with ISO8583Studio: A Step-by-Step Tutorial</span></a><!----><!----><a class="bp-step bp-step--next" href="/blogs/iso8583-data-elements-complete-list" jsaction="click:;"><span class="bp-step-label">Next<ui-icon name="arrow-right" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></span><span class="bp-step-title">ISO 8583 Data Elements: Complete List of Fields 1 to 128</span></a><!----></div><!----></article><aside class="bp-aside"><nav aria-label="On this page" class="bp-toc"><span class="bp-toc-label">On this page</span><a class="bp-toc-link" href="/blogs/merchant-category-codes-mcc-list#merchant-category-codes-by-range" jsaction="click:;">Merchant category codes by range</a><a class="bp-toc-link" href="/blogs/merchant-category-codes-mcc-list#why-the-mcc-matters-in-a-transaction" jsaction="click:;">Why the MCC matters in a transaction</a><a class="bp-toc-link" href="/blogs/merchant-category-codes-mcc-list#how-to-use-this-with-the-tools" jsaction="click:;">How to use this with the tools</a><a class="bp-toc-link" href="/blogs/merchant-category-codes-mcc-list#frequently-asked-questions" jsaction="click:;">Frequently asked questions</a><!----></nav><a routerlink="/blogs" class="bp-all" href="/blogs#iso8583-fundamentals" jsaction="click:;"><ui-icon name="arrow-left" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-left"/></svg></ui-icon>All ISO8583 Fundamentals guides </a></aside><!----></div><app-related-posts ngh="12"><section data-sect="post_related" uireveal class="bp-related"><div class="bp-related-head ds-hold"><h2><ui-words text="Related Articles" style="display: contents;" ngh="9"><!----><span class="ds-word" style="--d: 0;">Related</span> <span class="ds-word" style="--d: 90;">Articles</span><!--ngetn--><!----><!----></ui-words></h2><span aria-hidden="true" class="bp-related-rule"></span></div><div class="bp-related-grid"><div class="bp-mini-slot ds-item" style="--d: 160;"><a class="related-card bp-mini" href="/blogs/iso4217-currency-codes-iso8583" jsaction="click:;"><app-blog-cover class="blog-cover" ngh="10"><span aria-hidden="true" class="blog-cover-fallback"><ui-icon class="ui-icon" style="--icon-size: 30px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#binary"/></svg></ui-icon></span><!----><!----></app-blog-cover><span class="bp-mini-body"><span class="ui-card-eyebrow">ISO8583 Fundamentals</span><span class="bp-mini-meta">Dec 14, 2026 · 7 min read</span><span class="ui-card-title">ISO 4217 Currency Codes: Complete List for ISO 8583</span></span></a></div><div class="bp-mini-slot ds-item" style="--d: 230;"><a class="related-card bp-mini" href="/blogs/iso8583-response-codes-reference" jsaction="click:;"><app-blog-cover class="blog-cover" ngh="11"><!----><img width="640" height="360" decoding="async" src="/media/blog/iso8583-response-codes-reference.webp" alt="ISO 8583 Response Codes (Field 39): Common Values, Meaning, and Decline Triage" loading="lazy" jsaction="error:;"><!----></app-blog-cover><span class="bp-mini-body"><span class="ui-card-eyebrow">ISO8583 Fundamentals</span><span class="bp-mini-meta">Mar 15, 2025 · 6 min read</span><span class="ui-card-title">ISO 8583 Response Codes (Field 39): Common Values, Meaning, and Decline Triage</span></span></a></div><div class="bp-mini-slot ds-item" style="--d: 300;"><a class="related-card bp-mini" href="/blogs/iso8583-processing-codes-guide" jsaction="click:;"><app-blog-cover class="blog-cover" ngh="11"><!----><img width="640" height="360" decoding="async" src="/media/blog/iso8583-processing-codes-guide.webp" alt="ISO 8583 Processing Codes (Field 3): Transaction Types, Account Types, and Safe Parsing" loading="lazy" jsaction="error:;"><!----></app-blog-cover><span class="bp-mini-body"><span class="ui-card-eyebrow">ISO8583 Fundamentals</span><span class="bp-mini-meta">Mar 10, 2025 · 5 min read</span><span class="ui-card-title">ISO 8583 Processing Codes (Field 3): Transaction Types, Account Types, and Safe Parsing</span></span></a></div><!----></div></section><!----></app-related-posts><ui-cta-panel class="bp-cta" style="display: block;" ngh="2"><section data-sect="final_cta" class="cta cta-panel"><div aria-hidden="true" class="cta-planet cta-planet--left"></div><div aria-hidden="true" class="cta-planet cta-planet--right"></div><div class="cta-panel-in"><div uireveal class="bp-cta-in"><div class="ds-hold"><ui-badge tone="teal" icon="download-simple" ngh="7"><span class="badge badge--teal"><!----><ui-icon class="ui-icon" style="--icon-size: 11px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#download-simple"/></svg></ui-icon><!---->Free and open source</span></ui-badge></div><h2><ui-words text="Try ISO8583Studio Today" style="display: contents;" ngh="13"><!----><span class="ds-word" style="--d: 0;">Try</span> <span class="ds-word" style="--d: 90;">ISO8583Studio</span> <span class="ds-word" style="--d: 180;">Today</span><!--ngetn--><!----><!----></ui-words></h2><p class="ds-hold" style="--d: 320;">Run the calculators and decoders in your browser, or download the desktop application for the simulators.</p><div class="cta-actions ds-hold" style="--d: 440;"><a routerlink="/tools/app" class="btn btn--primary btn--lg btn--glow" href="/tools/app" jsaction="click:;">Run in browser<ui-icon name="arrow-right" class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="btn btn--outline btn--lg" href="/download">Download<ui-icon name="download-simple" class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#download-simple"/></svg></ui-icon></a></div></div></div></section></ui-cta-panel></div><!----><!----></app-blog-post><!----></main><app-footer ngh="15"><footer><div class="f-in"><div class="f-grid"><div class="f-brand"><a routerlink="/" class="brand" href="/" jsaction="click:;"><ui-logo-mark mode="still" ngh="3"><!----><!----><!----><svg viewBox="0 0 48 48" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="logo-glyph" width="24" height="24"><path stroke="var(--blue)" d="M35 14 H20 A6 6 0 0 0 20 26 H28"/><path stroke="var(--teal-hi)" d="M28 26 A6 6 0 0 1 28 38 H13"/></svg><!----></ui-logo-mark>ISO8583Studio</a><p>Professional ISO 8583 payment transaction processing, simulation and testing. Built with Kotlin Multiplatform &amp; Compose Desktop.</p><a class="btn btn--secondary btn--sm" href="/download"><ui-icon name="download-simple" class="ui-icon" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#download-simple"/></svg></ui-icon>Download </a><div class="f-social"><a rel="noopener" class="icon-btn icon-btn--filled icon-btn--round" href="https://github.com/users/hpkaushik121/projects/1" title="Roadmap"><ui-icon class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#map-trifold"/></svg></ui-icon><span class="visually-hidden">Roadmap</span></a><a rel="noopener" class="icon-btn icon-btn--filled icon-btn--round" href="https://www.linkedin.com/company/iso8583-studio" title="LinkedIn"><ui-icon class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#linkedin-logo"/></svg></ui-icon><span class="visually-hidden">LinkedIn</span></a><a rel="noopener" class="icon-btn icon-btn--filled icon-btn--round" href="https://github.com/hpkaushik121" title="GitHub"><ui-icon class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#github-logo"/></svg></ui-icon><span class="visually-hidden">GitHub</span></a><a rel="noopener" class="icon-btn icon-btn--filled icon-btn--round" href="https://medium.com/@iso8583.studio" title="Medium"><ui-icon class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#medium-logo"/></svg></ui-icon><span class="visually-hidden">Medium</span></a><!----></div></div><div class="f-col"><b>Simulators</b><a href="/simulator/host" jsaction="click:;">Host Simulator</a><a href="/simulator/hsm" jsaction="click:;">HSM Simulator</a><a href="/simulator/hsm-command-console" jsaction="click:;">HSM Command Console</a><a href="/simulator/pos" jsaction="click:;">POS Simulator</a><a href="/simulator/apdu" jsaction="click:;">APDU Simulator</a><a href="/simulator/payment-switch" jsaction="click:;">Switch Simulator</a><a href="/simulator/issuer" jsaction="click:;">Issuer System</a><a href="/simulator/atm" jsaction="click:;">ATM Simulator</a><a href="/simulator/ecr" jsaction="click:;">ECR Simulator</a><!----></div><div class="f-col"><b>Tools</b><a href="/simulator" jsaction="click:;">Payment Simulators</a><a href="/tools/emv-tools" jsaction="click:;">EMV &amp; Card Tools</a><a href="/tools/cipher-tools" jsaction="click:;">Cryptographic Tools</a><a href="/tools/key-tools" jsaction="click:;">Key Management</a><a href="/tools/pin-tools" jsaction="click:;">PIN Block &amp; Payment Utilities</a><a href="/tools/utility-tools" jsaction="click:;">Data Converters</a><a href="/tools/card-validation" jsaction="click:;">Card Validation</a><a href="/tools/dukpt-tools" jsaction="click:;">DUKPT Tools</a><a href="/tools/mac-tools" jsaction="click:;">MAC Tools</a><a href="/tools/app" jsaction="click:;">Run in browser</a><!----></div><div class="f-col"><b>Solutions</b><a href="/emv-certification" jsaction="click:;">EMV Certification</a><a href="/cloud-simulators" jsaction="click:;">Cloud Simulators</a><a href="/middleware" jsaction="click:;">Payment Middleware</a><a href="/kernel" jsaction="click:;">Kernel Development</a><!----></div><div class="f-col"><b>Resources</b><a href="/docs" jsaction="click:;">Documentation</a><a href="/docs/installation" jsaction="click:;">Installation</a><a href="/docs/versions" jsaction="click:;">Versions</a><a href="/docs/contributing" jsaction="click:;">Contribute</a><a href="/reference/emv-tags" jsaction="click:;">EMV Tag Reference</a><a href="/reference/payshield-commands" jsaction="click:;">payShield Commands</a><a href="/end-to-end" jsaction="click:;">End to End</a><a href="/labs" jsaction="click:;">Practice Labs</a><a href="/compare" jsaction="click:;">Compare</a><a href="/about" jsaction="click:;">About</a><a href="/contact" jsaction="click:;">Contact</a><a href="/blogs" jsaction="click:;">Blog</a><a href="/pro" jsaction="click:;">ISO8583Studio Pro</a><!----></div><!----></div><div class="f-btm"><span>© 2026 AiCortex Solutions · ISO8583Studio · Built with ❤ for the payments community</span><span class="f-col f-legal"><b class="visually-hidden">Legal</b><a href="/privacy-policy" jsaction="click:;">Privacy Policy</a><a href="/terms-and-conditions" jsaction="click:;">Terms &amp; Conditions</a><!----></span></div></div></footer></app-footer><app-cookie-banner ngh="16"><!----></app-cookie-banner><app-pro-download-modal ngh="17"><!----></app-pro-download-modal></app-root>
+<link rel="modulepreload" href="chunk-DzscigDP.js"><link rel="modulepreload" href="chunk-D8RyONyv.js"><link rel="modulepreload" href="chunk-D-U5mpHg.js"><link rel="modulepreload" href="chunk-CSn1ZbOS.js"><link rel="modulepreload" href="chunk-DvBizv-o.js"><link rel="modulepreload" href="chunk-Bsf6AkWZ.js"><link rel="modulepreload" href="chunk-CtIwOdBE.js"><script src="main-HLJFG7NG.js" type="module"></script>
+
+<script id="ng-state" type="application/json">{"__nghData__":[{"t":{"0":"t0"},"c":{"0":[]}},{"t":{"0":"t1","1":"t2","2":"t3","3":"t4"},"c":{"0":[{"i":"t1","r":1}],"1":[],"2":[],"3":[]}},{},{"t":{"0":"t1","1":"t2","2":"t3","3":"t4"},"c":{"0":[],"1":[],"2":[],"3":[{"i":"t4","r":1}]}},{"t":{"8":"t8"},"c":{"8":[{"i":"t8","r":11,"t":{"3":"t9"},"c":{"3":[{"i":"t9","r":1,"t":{"1":"t10"},"c":{"1":[{"i":"t10","r":1}]},"x":9}]}},{"i":"t8","r":12,"t":{"3":"t9"},"c":{"3":[{"i":"t9","r":1,"t":{"1":"t10"},"c":{"1":[{"i":"t10","r":1}]},"x":10}]}},{"i":"t8","r":6,"t":{"3":"t9"},"c":{"3":[{"i":"t9","r":1,"t":{"1":"t10"},"c":{"1":[{"i":"t10","r":1}]},"x":4}]}},{"i":"t8","r":15,"t":{"3":"t9"},"c":{"3":[{"i":"t9","r":1,"t":{"1":"t10"},"c":{"1":[]},"x":13}]}},{"i":"t8","r":4,"t":{"3":"t9"},"c":{"3":[{"i":"t9","r":1,"t":{"1":"t10"},"c":{"1":[]},"x":2}]}}]}},{"t":{"7":"t5"},"c":{"7":[{"i":"t5","r":1,"t":{"7":"t6"},"c":{"7":[{"i":"t6","r":1,"t":{"6":"t7"},"c":{"6":[{"i":"t7","r":1}]},"x":9}]}},{"i":"t5","r":1,"t":{"7":"t6"},"c":{"7":[{"i":"t6","r":1,"t":{"6":"t7"},"c":{"6":[{"i":"t7","r":1}]},"x":9},{"i":"t6","r":1,"t":{"6":"t7"},"c":{"6":[]}}]}},{"i":"t5","r":1,"t":{"7":"t6"},"c":{"7":[{"i":"t6","r":1,"t":{"6":"t7"},"c":{"6":[]},"x":4}]}}]}},{"t":{"2":"t70"},"c":{"2":[{"i":"t70","r":4,"t":{"0":"t71","1":"t72"},"c":{"0":[{"i":"t71","r":2}],"1":[]},"x":2},{"i":"t70","r":3,"t":{"0":"t71","1":"t72"},"c":{"0":[],"1":[{"i":"t72","r":1}]}}]}},{"t":{"1":"t74","2":"t75"},"c":{"1":[],"2":[{"i":"t75","r":1}]}},{"t":{"1":"t12"},"c":{"1":[{"i":"t12","r":18,"t":{"0":"t13","2":"t14"},"c":{"0":[],"2":[{"i":"t14","r":2,"x":8}]}}]}},{"t":{"1":"t12"},"c":{"1":[{"i":"t12","r":6,"t":{"0":"t13","2":"t14"},"c":{"0":[],"2":[{"i":"t14","r":2,"x":2}]}}]}},{"t":{"0":"t634","1":"t635"},"c":{"0":[{"i":"t634","r":1}],"1":[]}},{"t":{"0":"t634","1":"t635"},"c":{"0":[],"1":[{"i":"t635","r":1}]}},{"t":{"0":"t662"},"c":{"0":[{"i":"t662","r":1,"t":{"7":"t663"},"c":{"7":[{"i":"t663","r":1,"x":3}]}}]}},{"t":{"1":"t12"},"c":{"1":[{"i":"t12","r":8,"t":{"0":"t13","2":"t14"},"c":{"0":[],"2":[{"i":"t14","r":2,"x":3}]}}]}},{"t":{"0":"t648"},"c":{"0":[{"i":"t648","r":4,"n":{"14":"13f2n3","65":"64f2n2f","68":"67f2n3"},"t":{"24":"t649","37":"t650","38":"t651","43":"t652","60":"t655","61":"t656","62":"t660","80":"t653"},"c":{"24":[],"37":[],"38":[{"i":"t651","r":1}],"43":[],"44":[{"i":"t653","r":1,"t":{"0":"t654"},"c":{"0":[]}}],"60":[{"i":"t655","r":1,"x":5}],"61":[{"i":"t656","r":1,"t":{"1":"t657","2":"t658","3":"t659"},"c":{"1":[{"i":"t657","r":1}],"2":[],"3":[{"i":"t659","r":1}]}}],"62":[{"i":"t660","r":1,"t":{"5":"t661"},"c":{"5":[{"i":"t661","r":1,"x":4}]}}],"80":[]}}]}},{"t":{"14":"t64","16":"t65","24":"t67"},"c":{"14":[{"i":"t64","r":1,"x":4}],"16":[{"i":"t65","r":1,"t":{"4":"t66"},"c":{"4":[{"i":"t66","r":1,"x":9}]}},{"i":"t65","r":1,"t":{"4":"t66"},"c":{"4":[{"i":"t66","r":1,"x":10}]}},{"i":"t65","r":1,"t":{"4":"t66"},"c":{"4":[{"i":"t66","r":1,"x":4}]}},{"i":"t65","r":1,"t":{"4":"t66"},"c":{"4":[{"i":"t66","r":1,"x":13}]}}],"24":[{"i":"t67","r":1,"x":2}]}},{"t":{"0":"t68"},"c":{"0":[]}},{"t":{"0":"t69"},"c":{"0":[]}},{"c":{"5":[{"i":"c1070521803","r":1}]}}]}</script></body></html>

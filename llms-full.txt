@@ -1,0 +1,917 @@
+# ISO8583Studio
+
+> Free, open-source (AGPL v3) workbench for payment engineers: five shipping
+> simulators (ISO 8583 host, Thales payShield 10K HSM, HSM command console,
+> Android POS terminal, EMV card/APDU), four in development (switch, issuer,
+> ATM, ECR) and 70+ tools for EMV cryptograms, PIN blocks, DUKPT, TR-31 and
+> Thales key blocks, MACs, CVV and data conversion. Runs on Windows and macOS,
+> builds from source on Linux, and 63 of the tools also run free in the browser
+> at https://iso8583.studio/tools/app with nothing sent to a server. Maintained
+> by Sourabh Kaushik, published by AiCortex Solutions.
+
+Simulate an authorization host, an HSM, a POS terminal, a card and a switch on
+one laptop, then send a 0200 and script the 0210 response with no bank
+connection, lab booking or physical HSM. Every page below is prerendered HTML
+with JSON-LD; the per-tool pages carry a how-to and an FAQ.
+
+- Download: https://iso8583.studio/download (every simulator and tool listed by name)
+- Source: https://github.com/hpkaushik121/Iso8583studio
+- Contact: admin@iso8583.studio
+
+## Simulators
+
+- [ISO 8583 Simulators: Card, POS, Host and HSM](https://iso8583.studio/simulator): Free simulators for the whole transaction: card (APDU), Android POS, ISO 8583 host and Thales payShield HSM. Switch, issuer, ATM and ECR in development.
+- [EMV Card & APDU Simulator, PC/SC & STM32](https://iso8583.studio/simulator/apdu): EMV card and APDU simulator: run a card profile in-process, drive a real card over PC/SC or emulate one on STM32, trace every APDU and export an L3 report.
+- [ATM Simulator for ISO 8583 Host Testing](https://iso8583.studio/simulator/atm): ATM simulator (in development): drive cash withdrawal, balance and PIN change transactions to an ISO 8583 host with NDC and DDC device flows.
+- [ECR Simulator for POS Terminal Integration](https://iso8583.studio/simulator/ecr): ECR simulator (in development): an electronic cash register driving a payment terminal with sale, void and refund messages over RS232 or TCP.
+- [ISO 8583 Simulator: Free Host for POS & ATM](https://iso8583.studio/simulator/host): ISO 8583 host simulator: play acquirer or issuer for POS and ATM traffic over TCP/IP, REST or RS232, beside the payShield HSM, POS and APDU simulators.
+- [payShield 10K Simulator, Free & Open Source](https://iso8583.studio/simulator/hsm): Free Thales payShield 10K HSM simulator: 44 host commands for keys, PIN, MAC, RSA and DUKPT. Runs beside the ISO 8583 host, POS and APDU simulators.
+- [HSM Command Console: payShield, Futurex, Luna](https://iso8583.studio/simulator/hsm-command-console): HSM command console for Thales payShield, Futurex, SafeNet Luna, Utimaco and nCipher: send host commands, chain scenarios and run load tests over TCP/IP or TLS.
+- [Issuer Simulator: ISO 8583 Authorization Host](https://iso8583.studio/simulator/issuer): Issuer simulator (in development): an authorization host that verifies PINs and ARQCs, applies limits and returns ISO 8583 0210 approvals or declines.
+- [Payment Switch Simulator: ISO 8583 Routing](https://iso8583.studio/simulator/payment-switch): Payment switch simulator (in development): BIN routing, protocol translation and stand-in processing for ISO 8583 traffic between acquirers and issuers.
+- [Android POS Simulator: PAX, Sunmi, Verifone](https://iso8583.studio/simulator/pos): Android POS terminal simulator: boot PAX, Ingenico, Sunmi, Verifone, Kozen or Newland profiles in an emulator and run your payment app against an ISO 8583 host.
+
+## Tool guides
+
+- [CVV, CVV2, iCVV & CVC3 Calculator Tools](https://iso8583.studio/tools/card-validation): Card security code calculators: CVV, CVV2 and iCVV from PAN, expiry and service code under CVK A/B, Mastercard dynamic CVC3 and American Express CSC.
+- [AES, DES/3DES, RSA & FPE Calculators](https://iso8583.studio/tools/cipher-tools): Payment cryptography calculators: AES, DES and 3DES with KCV, RSA, ECDSA, SHA and MD5 hashes, Thales RSA and FF1/FF3-1 format-preserving encryption.
+- [DUKPT Calculator: BDK, KSN, IPEK (TDES & AES)](https://iso8583.studio/tools/dukpt-tools): DUKPT calculator: derive IPEK from BDK, transaction PIN, MAC and data keys from the KSN, for TDES DUKPT (ANSI X9.24-1) and AES DUKPT (X9.24-3).
+- [EMV Tools: ARQC, ARPC, SDA/DDA Calculators](https://iso8583.studio/tools/emv-tools): EMV tools: ARQC, ARPC, TC and AAC cryptogram calculators for EMV 4.1/4.2, Visa VSDC and Mastercard M/Chip, SDA and DDA verification, CAP tokens, TLV and ATR parsers.
+- [Key Management Tools: TR-31 & Thales Key Blocks](https://iso8583.studio/tools/key-tools): Key management tools: TR-31 and Thales key blocks, Thales, Atalla and SafeNet key calculators, DES key parity and KCV, key shares for key ceremonies, X.509 certificates.
+- [MAC Calculator: ISO 9797-1, X9.19, HMAC, CMAC](https://iso8583.studio/tools/mac-tools): MAC calculators for payment messages: ISO/IEC 9797-1 algorithms 1 and 3, ANSI X9.9 and X9.19 retail MAC, TDES CBC-MAC, HMAC, CMAC and AS2805.
+- [PIN Block Calculator: ISO 9564 Formats 0–4](https://iso8583.studio/tools/pin-tools): PIN block calculator for ISO 9564 formats 0–4 and AES format 4, TPK-to-ZPK translation, DUKPT PIN, PVV and IBM 3624 offsets, plus ISO 8583 bitmap and MAC utilities.
+- [Hex, BCD, EBCDIC, Base64 & Track 2 Converters](https://iso8583.studio/tools/utility-tools): Data converters for host work: hex, ASCII and EBCDIC, BCD packing, Base64 and Base94, Luhn and other check digits, and the Track 2 / EMV tag 57 codec.
+
+## Tools in the browser
+
+- [Online EMV & ISO8583 Payment Tools, Free](https://iso8583.studio/tools/app): Free online payment tools: ISO 8583 bitmap, EMV TLV parser, ARQC, PIN block, DUKPT, TR-31, CVV, MAC and DES/AES calculators. All run in your browser.
+- [AES Calculator: AES encryption online, free](https://iso8583.studio/tools/app/aes-calculator): Encrypt and decrypt with AES-128, AES-192 and AES-256 in ECB, CBC and other modes, with hex in and hex out and the key check value. Free, in your browser.
+  1. Paste a 16-, 24- or 32-byte key in hex; its key check value appears at once.
+  2. Pick the mode (ECB, CBC and others) and, for chained modes, the IV.
+  3. Paste the data in hex and run Encrypt or Decrypt; the result is shown in hex with the padding you chose.
+  - Q: How is an AES key check value computed?
+    A: By encrypting a block of zeros with the key and keeping the first bytes of the result (three bytes in most payment contexts, six for TR-31 KBPKs). The tool shows it next to the key so you can match it against a key letter or HSM printout.
+  - Q: Which AES modes does the calculator support?
+    A: ECB and CBC, the two modes payment work mostly needs, plus the other block modes the desktop app offers. Keys and data are hex in, hex out; nothing is sent to a server.
+- [AIP Decoder: application interchange profile decoder online, free](https://iso8583.studio/tools/app/aip-decoder): Decode the Application Interchange Profile (EMV tag 82): which authentication methods the card supports (SDA, DDA, CDA), whether. Free, in your browser.
+  1. Paste the four hex digits of the AIP from the GET PROCESSING OPTIONS response.
+  2. Click Decode.
+  3. Read the card’s capabilities bit by bit.
+  - Q: What does AIP 3900 mean?
+    A: Byte 1 is 39, binary 0011 1001: DDA supported (b6), cardholder verification supported (b5), terminal risk management to be performed (b4) and CDA supported (b1). SDA (b7), issuer authentication (b3) and on-device cardholder verification (b2) are not set. Byte 2 is 00, so the contactless EMV mode bit is not set either.
+  - Q: Where does the AIP come from?
+    A: The card returns it in the GET PROCESSING OPTIONS response (tag 82 inside template 77 or the first two bytes of template 80), together with the AFL that lists the records to read.
+- [ANSI X9.9 & X9.19: ANSI X9.9 MAC calculator online, free](https://iso8583.studio/tools/app/ansi-x9-9-x9-19-mac): ANSI X9.9 single-DES and X9.19 retail MACs for financial messages, including ISO 8583 field 64 and 128 MACs. Free, in your browser.
+  1. Pick X9.9 (single DES) or X9.19 (retail, double-length key).
+  2. Paste the key and the message; for an ISO 8583 MAC, the message is the bytes from the MTI through the last field before the MAC.
+  3. Read the 8-byte MAC and the 4-byte truncated form hosts usually carry.
+  - Q: Which MAC does ISO 8583 field 64 carry?
+    A: Whichever the interface specification names, most often ANSI X9.19 (retail MAC) over the message bytes with a double-length MAC key, truncated to 4 or 8 bytes. X9.9 with single DES appears on older links.
+  - Q: Is ANSI X9.19 the same as ISO 9797-1 algorithm 3?
+    A: Yes, with padding method 1. Both compute single-DES CBC over the message and finish the last block with triple DES under the second key half.
+- [APDU Response Query: APDU status word lookup online, free](https://iso8583.studio/tools/app/apdu-response-query): Explain any APDU status word, from 9000 to the 6A and 6D families, with what the card is telling you. Free, in your browser.
+  1. Enter the two status bytes (SW1 SW2) from the card’s response, for example 6A82.
+  2. Read the ISO 7816-4 meaning and the EMV-specific interpretation where one exists.
+  3. For 63Cx responses the remaining retry counter is decoded from the low nibble.
+  - Q: What does APDU status 6A82 mean?
+    A: File or application not found. In EMV it is the usual answer to a SELECT for an AID the card does not carry, so a terminal moves to the next candidate in its list.
+  - Q: What does 9000 mean?
+    A: Success with no further qualification. A 61xx tells a T=0 terminal that xx more bytes wait for a GET RESPONSE; 6Cxx asks it to repeat the command with Le = xx.
+- [AS2805.4.1 MAC Calculator: AS2805 MAC calculator online, free](https://iso8583.studio/tools/app/as2805-4-1-mac): MAC generation and verification per AS2805.4.1, the Australian interchange standard used by eftpos networks. Free, in your browser.
+  1. Paste the MAC key (the session MAC key, KMACs or KMACr) in hex.
+  2. Paste the message bytes to protect, as the AS2805 interchange message lays them out.
+  3. Read the MAC, or paste a received MAC to verify it.
+  - Q: What is AS2805.4.1?
+    A: Part 4.1 of the Australian Standard for electronic funds transfer, defining message authentication for interchange between acquirers, issuers and the eftpos network, with session MAC keys derived from the KEK set.
+  - Q: How does it relate to ISO 9797?
+    A: AS2805.4.1 specifies a CBC-based MAC in the ISO 9797-1 family with its own key hierarchy and padding conventions. The desktop AS2805 Calculator also generates the terminal key sets and one-way functions the standard needs.
+- [ASN.1 Decoder: DER decoder online, free](https://iso8583.studio/tools/app/asn1-decoder): Dump any DER or PEM structure as a tree, the way openssl asn1parse does: offsets, tag names, lengths and values, with object. Free, in your browser.
+  1. Paste PEM (with its -----BEGIN line) or the DER in hex.
+  2. Click Decode.
+  3. Read the tree: one line per element with offset, depth, length, tag and a preview of the value.
+  - Q: What is DER?
+    A: The distinguished encoding rules for ASN.1: a canonical tag-length-value encoding used by X.509 certificates, PKCS keys, CSRs and signatures. BER-TLV in EMV is the same TLV idea with different rules.
+  - Q: Can it decode an EMV CA public key file?
+    A: If the file is DER, yes; the public key modulus appears as an INTEGER or inside a BIT STRING. EMV certificates on cards are not ASN.1 (they are raw RSA-recovered structures), so use the SDA and DDA tools for those.
+- [ATR Parser: answer to reset decoder online, free](https://iso8583.studio/tools/app/atr-parser): Decode a smart card answer to reset: protocol, interface bytes, historical bytes and the check byte, as ISO 7816-3 defines them. Free, in your browser.
+  1. Paste the ATR in hex, as the reader or PC/SC reported it.
+  2. Read the decoded TS and T0 bytes, the TA/TB/TC/TD interface bytes and the protocols they announce.
+  3. Check the historical bytes and the TCK check byte, and whether the ATR is valid for T=0 or T=1.
+  - Q: What does the ATR tell me about a card?
+    A: The convention (direct or inverse), the supported protocols (T=0, T=1), timing parameters such as Fi, Di and the guard time, and the historical bytes the issuer chose. It does not identify the payment application; use SELECT and the FCI for that.
+  - Q: Why is the check byte missing?
+    A: TCK is only present when a protocol other than T=0 is offered. A pure T=0 ATR legitimately has none, and the parser says so.
+- [Base64 Encoder: Base64 decode online, free](https://iso8583.studio/tools/app/base64): Encode and decode Base64 from ASCII or hex, with hex and text views of the result. Free, in your browser.
+  1. Choose whether your input is text or hex bytes.
+  2. Paste it and read the Base64; or paste Base64 to decode.
+  3. Read the decoded bytes as hex and, where printable, as text.
+  - Q: Why would I convert hex to Base64 in payment work?
+    A: JSON and REST payment APIs carry binary fields (keys, cryptograms, EMV data) as Base64, while host traces and HSM output are hex. The converter moves between the two without a round trip through text encodings.
+  - Q: Does it support URL-safe Base64?
+    A: Yes, the variant that replaces + and / with - and _ is decoded as well, with or without padding.
+- [Base94 Encoder: Base94 decode online, free](https://iso8583.studio/tools/app/base94): Encode bytes as printable ASCII with Base94 and decode them back, reversibly. Free, in your browser.
+  1. Paste the bytes in hex.
+  2. Read the Base94 string, which uses all 94 printable ASCII characters.
+  3. Paste a Base94 string to recover the bytes.
+  - Q: What is Base94 used for?
+    A: Packing binary data into the densest possible printable-ASCII string, for fields that must be printable but are tight on length, such as some terminal configuration and key-loading formats.
+  - Q: Is Base94 a standard?
+    A: There is no RFC; it is a convention using all printable ASCII characters from space or ! through ~. The tool documents the alphabet it uses so the other side can match it.
+- [BCD Converter: binary coded decimal calculator online, free](https://iso8583.studio/tools/app/bcd-converter): Packed and unpacked BCD in both directions, with the padding conventions ISO 8583 fields use. Free, in your browser.
+  1. Paste a decimal string (a PAN, an amount) to pack it, or hex bytes to unpack them.
+  2. Pick left or right padding for odd-length values, as your ISO 8583 dialect specifies.
+  3. Read the result in hex or decimal.
+  - Q: What is packed BCD in ISO 8583?
+    A: Two decimal digits per byte, so a 12-digit amount takes six bytes. Binary ISO 8583 dialects pack numeric fields and often the bitmap length prefixes this way; an odd-length PAN is padded with a nibble on the left or right by the dialect’s rule.
+  - Q: Why is my PAN one digit off after unpacking?
+    A: A padding nibble. A 19-digit PAN packs into ten bytes with one filler nibble; if you unpack with the wrong side, the filler lands at the other end. Switch the padding option.
+- [ISO 8583 Bitmap Calculator & Decoder Online](https://iso8583.studio/tools/app/bitmap-calculator): Decode an ISO 8583 primary or secondary bitmap into the fields present, or tick fields to build the hex bitmap. Free, in your browser.
+  1. Paste a 16-hex primary bitmap, or 32 hex digits when a secondary bitmap follows.
+  2. Read the list of data elements present; bit 1 set means the secondary bitmap is there.
+  3. Going the other way, tick the fields your message carries and copy the hex bitmap.
+  - Q: How does an ISO 8583 bitmap work?
+    A: Each of the 64 bits of the primary bitmap marks whether data element 1 to 64 is present; bit 1 announces a secondary bitmap for fields 65 to 128. The bitmap is sent as 8 binary bytes or 16 hex characters, depending on the dialect.
+  - Q: Why does my bitmap start with 7 or F?
+    A: The first hex digit holds bits 1 to 4. An F or any value 8 or above means bit 1 is set, so a secondary bitmap follows and the message has fields above 64. A 7 means fields 2, 3 and 4 are present and there is no secondary bitmap.
+- [Bitwise Calculator: hex XOR calculator online, free](https://iso8583.studio/tools/app/bitwise-calculator): AND, OR, XOR, NOT, shift and rotate on hex strings of any length, with the result in hex and binary. Free, in your browser.
+  1. Type operand A in hex and pick the operation.
+  2. For AND, OR and XOR type operand B; for shifts and rotates type the bit count.
+  3. Click Calculate: the result is shown in hex and binary with the number of set bits.
+  - Q: How do I XOR two hex strings?
+    A: Pick XOR, paste both operands and click Calculate. A shorter operand is zero-extended on the left so the widths match; this is how a key variant (key XOR variant constant) and a PIN block (PIN field XOR PAN field) are built.
+  - Q: What happens to bits shifted off the end?
+    A: They are dropped and zeros come in from the other side; the width stays the same. Use rotate to wrap them round instead.
+- [CAP Token: CAP token calculator online, free](https://iso8583.studio/tools/app/cap-token): Compute Chip Authentication Program tokens, the one-time codes a card reader shows for identify, respond and sign modes. Free, in your browser.
+  1. Enter the card keys (IMK or UDK, PAN and PSN) and the ATC the reader will use.
+  2. Pick the mode: identify, respond with a challenge, or sign with an amount and currency.
+  3. Run it: the application cryptogram, the IPB-masked bits and the decimal token the reader would display are shown.
+  - Q: What is a CAP token?
+    A: A one-time password computed by an EMV card for online banking two-factor authentication. The reader runs a transaction, takes the ARQC, masks it with the issuer proprietary bitmap (IPB) and shows the result as a decimal code.
+  - Q: Why does my token differ from the reader’s?
+    A: The ATC must match the reader’s transaction counter exactly, and the IPB decides which bits of the cryptogram and ATC appear in the code. Both are issuer settings; check them before the keys.
+- [CAVV / AAV Decoder: CAVV decoder online, free](https://iso8583.studio/tools/app/cavv-aav-decoder): Decode a 3-D Secure authentication value, the Visa CAVV or the Mastercard SPA AAV: 20 bytes carried base64 in the authorization. Free, in your browser.
+  1. Paste the 28-character base64 value (or 40 hex digits) from the authentication response or the authorization message.
+  2. Leave the format on detect, or pick Visa CAVV or Mastercard AAV.
+  3. Click Decode.
+  - Q: What is a CAVV?
+    A: The Cardholder Authentication Verification Value: 20 bytes Visa’s ACS computes after 3-D Secure authentication, carrying the result code, a key indicator, a CVV-algorithm output over the PAN and the authentication tracking number. The issuer verifies it with its CAVV keys.
+  - Q: What is an AAV?
+    A: Mastercard’s Accountholder Authentication Value (SPA AAV), carried in the UCAF: a control byte, the merchant name hash, ACS and key identifiers, a sequence number and a truncated HMAC the issuer verifies.
+  - Q: Can the tool generate a CAVV or AAV?
+    A: No: generation needs the issuer’s keys inside an ACS. The decoder shows the structure, and the Visa layout shown is the version 7 structure as publicly documented, so compare bytes 6 onward with the Visa guide for other versions.
+- [Character Encoder: EBCDIC to ASCII converter online, free](https://iso8583.studio/tools/app/character-encoder): Convert between ASCII, EBCDIC, hex, binary, UTF-16 and Latin-1, for the encodings host interfaces still use. Free, in your browser.
+  1. Pick the source encoding (ASCII, EBCDIC, hex, binary, UTF-16, Latin-1) and paste the data.
+  2. Pick the target encoding.
+  3. Read the converted value; hex output doubles as a byte dump of the input.
+  - Q: Why do payment hosts still use EBCDIC?
+    A: Mainframe-hosted switches and some scheme interfaces encode ISO 8583 text fields in EBCDIC (code page 037 or 500). A field that reads as garbage in an ASCII trace usually decodes cleanly once treated as EBCDIC.
+  - Q: Can I get a hex dump of a string?
+    A: Yes. Convert ASCII (or EBCDIC) to hex and the output is the byte sequence, which is what you paste into ISO 8583 fields, MAC calculators and HSM commands.
+- [Check Digit: Luhn check digit calculator online, free](https://iso8583.studio/tools/app/check-digit): Generate and validate check digits with Luhn, mod 11, mod 97, Verhoeff and Damm, including PAN and IBAN checks. Free, in your browser.
+  1. Pick the algorithm: Luhn (mod 10) for PANs, mod 97 for IBANs, mod 11, Verhoeff or Damm.
+  2. Paste a number without its check digit to generate one, or with it to validate.
+  3. Read the computed digit and whether the full number passes.
+  - Q: How does the Luhn check digit on a card number work?
+    A: From the right, every second digit is doubled (and reduced by nine if above nine), all digits are summed, and the check digit is what makes the total a multiple of ten. Every PAN ends in a Luhn check digit, so a mistyped card number is caught before authorisation.
+  - Q: Does the tool validate IBANs?
+    A: Yes, with the mod 97 check: the IBAN is rearranged, letters become numbers, and the remainder modulo 97 must be 1.
+- [CMAC MAC Calculator: CMAC calculator online, free](https://iso8583.studio/tools/app/cmac): AES and TDES CMAC per NIST SP 800-38B, with the derived subkeys shown. Free, in your browser.
+  1. Pick AES or TDES and paste the key in hex.
+  2. Paste the message in hex; the subkeys K1 and K2 are derived and shown.
+  3. Read the CMAC and the truncated form if your protocol shortens it.
+  - Q: What is CMAC?
+    A: A CBC-MAC variant from NIST SP 800-38B (also called OMAC1) that fixes the length-extension weakness of plain CBC-MAC by finishing with one of two derived subkeys. It is the MAC inside TR-31 version B and D key blocks and AES DUKPT.
+  - Q: Why does it show K1 and K2?
+    A: The subkeys are derived from the key by encrypting a zero block and shifting; seeing them lets you compare with an HSM trace or a test vector step by step.
+- [CVM List Decoder: EMV tag 8E decoder online, free](https://iso8583.studio/tools/app/cvm-list-decoder): Decode the card’s CVM list (tag 8E: amounts X and Y, then the ordered rules of method and condition) and the terminal’s CVM results. Free, in your browser.
+  1. Pick 8E for the CVM list or 9F34 for the CVM results.
+  2. Paste the hex value from a READ RECORD response or field 55.
+  3. Click Decode: each rule shows its method, its fallback behaviour and its condition.
+  - Q: What does CVM results 420302 mean?
+    A: Method 02 (enciphered PIN verified online) with bit 7 set (apply the next rule if this fails), condition 03 (if terminal supports the CVM), result 02 (successful). Online PIN was entered and the issuer accepted it.
+  - Q: How does a terminal choose from the CVM list?
+    A: It walks the rules in order, skipping any whose condition is not met or whose method it cannot perform, and applies the first that fits. Amounts X and Y in the list are the thresholds the conditions 06 to 09 refer to.
+- [CVV Calculator Online: CVV, CVV2, iCVV](https://iso8583.studio/tools/app/cvv-calculator): Free CVV calculator for issuer testing: generate or verify CVV, CVV2/CVC2 and iCVV from PAN, expiry, service code and a CVK pair. Runs in your browser.
+  1. Paste the card verification key pair (CVK A and CVK B) in hex.
+  2. Enter the PAN, the expiry (YYMM) and the service code: the track value for CVV, 000 for CVV2, 999 for iCVV.
+  3. Run Generate to read the three-digit code, or enter a code to verify it.
+  - Q: How is a CVV calculated?
+    A: The PAN, expiry date and service code are concatenated and padded to two 8-byte blocks, encrypted with the CVK pair (DES with CVK A, XOR, DES with CVK A again, then decrypt with CVK B and encrypt with CVK A), and the decimal digits of the result give the three-digit value.
+  - Q: What is the difference between CVV, CVV2 and iCVV?
+    A: Same algorithm, different service code: the magnetic stripe CVV uses the card’s real service code, CVV2 printed on the card uses 000, and the chip’s iCVV uses 999, so a copied stripe cannot be replayed as chip data.
+  - Q: Does this tool compute CVC2 or dCVV too?
+    A: CVC2 is Mastercard’s name for the same CVV2 computation and works here. Mastercard dynamic CVC3 has its own tool on this site; Visa dCVV is not implemented.
+- [DDA Verification: DDA verification tool online, free](https://iso8583.studio/tools/app/dda-verification): Recover issuer and ICC public keys and verify the signed dynamic application data an INTERNAL AUTHENTICATE returns, for DDA and CDA. Free, in your browser.
+  1. Select the CA public key and paste the issuer certificate, remainder and exponent to recover the issuer key.
+  2. Paste the ICC public key certificate (9F46), remainder (9F48) and exponent (9F47) to recover the ICC key.
+  3. Paste the INTERNAL AUTHENTICATE response and the DDOL data; the tool checks the signed dynamic application data and shows the ICC dynamic number.
+  - Q: What is the difference between DDA and CDA?
+    A: Both use the ICC private key. DDA signs the terminal’s unpredictable number in a separate INTERNAL AUTHENTICATE; CDA signs the application cryptogram inside the GENERATE AC response, so one signature proves both the card and the cryptogram.
+  - Q: Why does my DDA verification fail?
+    A: Usually a DDOL mismatch: the signed data must be the DDOL fields exactly as the terminal built them, most often just the unpredictable number (9F37). Check the key chain too: a wrong CA key index fails at the first step.
+- [DEA Keys: DES key parity online, free](https://iso8583.studio/tools/app/dea-keys): Generate DEA keys, fix odd parity, flag weak keys and compute key check values. Free, in your browser.
+  1. Generate a random single-, double- or triple-length key, or paste one in hex.
+  2. Click Adjust parity to set odd parity on every byte, as DES keys require.
+  3. Read the KCV and the weak-key warning, if the key is one of the known weak or semi-weak keys.
+  - Q: Why do DES keys need odd parity?
+    A: Each DES key byte uses seven bits for the key and one parity bit, set so every byte has an odd number of one bits. HSMs reject keys with wrong parity, so component forms always show parity-adjusted values.
+  - Q: What is a weak DES key?
+    A: One of the four keys whose encryption equals its own decryption, or one of the six semi-weak pairs (twelve keys), where one key of a pair decrypts what the other encrypts. They are never used in practice; the tool flags them so a generated key is never one.
+- [DES Calculator: 3DES calculator online, free](https://iso8583.studio/tools/app/des-calculator): DES and triple DES with single, double and triple length keys in ECB and CBC, plus the KCV, the way payment HSMs and test labs use. Free, in your browser.
+  1. Paste the key in hex: 8 bytes for single DES, 16 for double-length 3DES, 24 for triple-length.
+  2. Pick ECB or CBC (and an IV for CBC) and the padding rule your host uses.
+  3. Paste the data and run Encrypt or Decrypt; the KCV of the key is shown alongside.
+  - Q: What is a double-length 3DES key?
+    A: A 16-byte key K1‖K2 used as encrypt-decrypt-encrypt with K1, K2, K1. It is the standard key length for payment ZMKs, ZPKs, TPKs and BDKs. A triple-length key adds an independent K3.
+  - Q: How do I compute a DES key check value?
+    A: Encrypt eight zero bytes under the key and keep the leading three bytes (six hex digits). The calculator does it as you type, so you can compare with the KCV on a key component form.
+- [AES DUKPT Calculator Online (X9.24-3)](https://iso8583.studio/tools/app/dukpt-aes): Free AES DUKPT calculator: derive the initial key from BDK and KSN, then the PIN, MAC and data working keys. Nothing you enter leaves your browser.
+  1. Paste the AES BDK (128, 192 or 256 bits) and the 12-byte KSN.
+  2. Read the initial key and the intermediate derivation keys the counter leads to.
+  3. Pick the working key type (PIN, MAC generation or verification, data encryption) and read it.
+  - Q: How is AES DUKPT different from TDES DUKPT?
+    A: X9.24-3 (2017) replaces the XOR variants with a key derivation function (AES-CMAC based) that produces separate working keys per usage, supports AES BDKs of all sizes and uses a 12-byte KSN with a 32-bit counter.
+  - Q: Can I migrate TDES DUKPT terminals to AES?
+    A: The algorithms differ, so terminals need new firmware and a new initial key injection. The tool lets you reproduce the AES derivation to check a vendor’s implementation during that migration.
+- [DUKPT ISO 9797: DUKPT calculator online, free](https://iso8583.studio/tools/app/dukpt-iso-9797): ANSI X9.24-1 DUKPT with TDES: IPEK from the BDK, the transaction key from the KSN, and the PIN, MAC and data variants. Free, in your browser.
+  1. Paste the base derivation key (BDK) and the key serial number (KSN) from the terminal.
+  2. Read the IPEK and the current transaction key the KSN counter leads to.
+  3. Pick the variant you need: PIN encryption, MAC request or response, data request or response.
+  - Q: How does DUKPT derive a key from the KSN?
+    A: The IPEK is derived from the BDK and the KSN with its counter cleared. Each set bit of the 21-bit transaction counter then applies one non-reversible derivation step, so the terminal reaches its current key without ever holding the BDK.
+  - Q: What is the difference between the PIN, MAC and data keys?
+    A: They are variants of the same transaction key: fixed masks XORed into it so a key used for PIN blocks can never decrypt data. The data keys are additionally encrypted under themselves.
+- [ECDSA Calculator: elliptic curve signature tool online, free](https://iso8583.studio/tools/app/ecdsa-calculator): Elliptic curve key generation, signing and verification on the common NIST and SEC curves. Free, in your browser.
+  1. Pick a curve, for example P-256 (secp256r1) or secp256k1, and generate a key pair or paste yours.
+  2. Paste the message or its hash in hex and sign it with the private key.
+  3. Verify a signature by pasting the public key, the data and the r‖s signature.
+  - Q: Which curves does the ECDSA calculator support?
+    A: The NIST prime curves P-256, P-384 and P-521 and the SEC curve secp256k1, the ones that appear in EMV next-generation specifications and in TLS certificates.
+  - Q: Why does the same message give a different signature each time?
+    A: ECDSA uses a random nonce per signature, so two valid signatures of one message differ. Both verify. Deterministic variants (RFC 6979) remove the randomness.
+- [ARQC Calculator Online: EMV ARQC, ARPC, TC](https://iso8583.studio/tools/app/emv-4-1-crypto): Free ARQC calculator: derive the UDK and session key, generate or verify ARQC, TC and AAC, and build the ARPC per EMV 4.1 Book 2. Runs in your browser.
+  1. Enter the issuer master key (IMK), PAN and PAN sequence number; the tool derives the UDK.
+  2. Paste the ATC and the transaction data (tag 9F02 onward, as the CDOL1 lists it) and the card’s cryptogram.
+  3. Run Generate or Verify: the session key, the expected ARQC and the ARPC for your response code are shown.
+  - Q: Which EMV cryptogram version does this calculator use?
+    A: EMV 4.1 Book 2 with CVN 10: session keys from the UDK and ATC, then a MAC over the CDOL data to produce the ARQC, TC or AAC. For the common session key method use the EMV 4.2 tool, and for Visa or Mastercard specifics the VSDC and M/Chip tools.
+  - Q: Can I verify an ARQC from a real transaction?
+    A: Yes. Enter the same IMK, PAN, PSN, ATC and the exact data the terminal sent, and the tool recomputes the ARQC so you can compare it with the one in field 55. Nothing you enter leaves the page: the calculator is the desktop app’s own Kotlin code compiled to WebAssembly and runs in your browser.
+- [EMV 4.2 Crypto: EMV 4.2 cryptogram calculator online, free](https://iso8583.studio/tools/app/emv-4-2-crypto): The EMV 4.2 common session key method end to end: UDK derivation, session keys from the ATC, ARQC generation and verification, and. Free, in your browser.
+  1. Enter the IMK, PAN and PSN to derive the UDK, or paste a UDK you already have.
+  2. Enter the ATC; the tool derives the common session key per EMV 4.2 Annex A1.
+  3. Paste the CDOL data and cryptogram to verify, then pick ARPC method 1 or 2 to build the issuer response.
+  - Q: What is the difference between EMV 4.1 and EMV 4.2 session keys?
+    A: EMV 4.2 defines the common session key derivation (Annex A1), used by CVN 17 and 18, where the session key comes from the UDK and ATC with fixed padding. EMV 4.1 CVN 10 uses the older per-scheme derivation. Use the tool that matches the CVN in tag 9F10.
+  - Q: Does it support ARPC method 2?
+    A: Yes. Method 1 is the classic 8-byte ARPC from the ARQC and the ARC; method 2 is the 4-byte ARPC with CSU and proprietary data. Both are generated from the same session key.
+- [EMV TLV Parser Online: Decode Field 55](https://iso8583.studio/tools/app/emv-data-parser): Free EMV TLV parser: paste BER-TLV from field 55, a GPO or READ RECORD response and get every tag, length and value named. Runs in your browser.
+  1. Paste the hex, from an APDU response, a terminal log or ISO 8583 field 55 (DE 55).
+  2. Read the tag tree: constructed tags expand, each primitive tag shows its name, length and value.
+  3. Open the decoded bit fields: TVR (95), TSI (9B), AIP (82), the CVR inside issuer application data (9F10) and the IAD itself.
+  - Q: What is BER-TLV in EMV?
+    A: The tag-length-value encoding EMV uses for card data: a one- or two-byte tag, a length, then the value. Constructed tags such as 70, 77 and E1 contain further TLVs. The parser follows ISO 8825 length rules, so multi-byte lengths and nested templates decode correctly.
+  - Q: Can it decode the TVR and other bit fields?
+    A: Yes. Terminal verification results, transaction status information, the application interchange profile and the card verification results inside Visa and Mastercard issuer application data are decoded bit by bit with their meanings.
+  - Q: Does it handle ISO 8583 field 55?
+    A: Paste the field value and it parses as TLV. If your dump includes the length prefix the host adds, drop those bytes first.
+- [EMV Tag Decoder: TVR, TSI, AIP, CVM, TTQ](https://iso8583.studio/tools/app/emv-tag-decoder): Decode EMV bit-field tags online: TVR (95), TSI (9B), AIP (82), terminal capabilities (9F33), CVM list and results, TTQ and CTQ, with every bit named.
+  1. Pick the tag from the list; a sample value for it is filled in.
+  2. Paste the hex value from the terminal log, the card response or ISO 8583 field 55.
+  3. Click Decode: the set bits are listed first, then every bit with its meaning.
+  - Q: Which EMV tags are bit fields?
+    A: TVR (95), TSI (9B), AIP (82), terminal capabilities (9F33), additional terminal capabilities (9F40), application usage control (9F07), the Visa contactless TTQ (9F66) and CTQ (9F6C), plus the coded CVM list (8E) and CVM results (9F34). Each bit of each byte has a fixed meaning in EMV Book 3 Annex C and Book 4 Annex A.
+  - Q: What does TVR 8000048000 mean?
+    A: Byte 1 bit 8: offline data authentication was not performed; byte 3 bit 3: online PIN entered; byte 4 bit 8: transaction exceeds floor limit. A typical online-PIN transaction that went online for the amount.
+  - Q: Does the EMV Data Parser already do this?
+    A: It decodes these tags inside a TLV string. This tool takes one tag value on its own, which is what you have when a log prints just the TVR or a host rejects a 9F33.
+- [EMV Tag Dictionary: EMV tag list online, free](https://iso8583.studio/tools/app/emv-tag-dictionary): Look up any EMV tag by number or name, with its format, length, source and meaning. Free, in your browser.
+  1. Type a tag number (9F02, 5A, 95) or a name (amount authorised, PAN, TVR) into the search.
+  2. Read the format, length, source (card, terminal or issuer) and template the tag lives in.
+  3. Filter by kernel to see the proprietary tags a scheme adds on top of EMV Book 3.
+  - Q: What is EMV tag 9F02?
+    A: Amount, Authorised: the transaction amount in numeric (n12) format the terminal sends to the card in the GENERATE AC data. It is one of the CDOL1 fields that goes into the ARQC.
+  - Q: Where do EMV tags come from?
+    A: EMV Book 3 Annex A defines the common data elements; Visa, Mastercard and the other kernels add proprietary tags in the 9F5x to 9F7x and DFxx ranges. The dictionary labels each with its source.
+- [FPE Calculator: format preserving encryption calculator online, free](https://iso8583.studio/tools/app/fpe-calculator): FF1 and FF3-1 format-preserving encryption from NIST SP 800-38G, for PANs and other digit strings that must keep their shape. Free, in your browser.
+  1. Pick FF1 or FF3-1 and paste the AES key in hex.
+  2. Enter the tweak (hex) and the radix; 10 for decimal digits such as a PAN.
+  3. Paste the plaintext digits and run Encrypt; the ciphertext has the same length and alphabet.
+  - Q: What is format-preserving encryption used for in payments?
+    A: Encrypting a PAN into another 16-digit number so legacy databases and message formats keep working while the real PAN is protected. FF1 and FF3-1 are the NIST-approved modes; FF3 was withdrawn after an attack and FF3-1 fixes it.
+  - Q: Why does the tweak matter?
+    A: The tweak binds the ciphertext to a context, so the same PAN encrypts differently per tweak. FF3-1 requires a 56-bit tweak; FF1 allows a variable-length one.
+- [Hash Calculator: SHA-256 online, free](https://iso8583.studio/tools/app/hash-calculator): MD4, MD5, SHA-1, SHA-2, CRC32 and MDC-2 digests of ASCII or hex input. Free, in your browser.
+  1. Choose whether the input is ASCII text or hex bytes.
+  2. Pick the algorithm: MD4, MD5, SHA-1, SHA-224/256/384/512, CRC32 or MDC-2.
+  3. Paste the data; the digest is shown in hex as you type.
+  - Q: Why hash hex bytes rather than text?
+    A: EMV and HSM work hashes raw bytes: the SHA-1 over static application data, for example, is over the record bytes, not their hex spelling. Switching the input mode to hex hashes the bytes the hex represents.
+  - Q: Is MD5 still used in payments?
+    A: Rarely, and never for security. It survives in some legacy integrity checks and file manifests, which is why the calculator still offers it next to SHA-2.
+- [HMAC MAC Calculator: HMAC calculator online, free](https://iso8583.studio/tools/app/hmac): HMAC with MD5, SHA-1 and SHA-2 over ASCII or hex data, keys in hex. Free, in your browser.
+  1. Pick the hash: MD5, SHA-1, SHA-256, SHA-384 or SHA-512.
+  2. Paste the key in hex and choose whether the message is ASCII or hex.
+  3. Paste the message and read the HMAC in hex.
+  - Q: Where is HMAC used in payments?
+    A: REST and ISO 20022 style APIs sign requests with HMAC-SHA256, tokenisation services use it for token binding, and some terminal management protocols use HMAC-SHA1 for firmware and parameter integrity.
+  - Q: Does the key have to be hex?
+    A: The tool takes the key as hex so binary keys work. For a text key, convert it with the Character Encoder first (ASCII to hex) and paste the result.
+- [ISO/IEC 9797-1: ISO 9797-1 MAC calculator online, free](https://iso8583.studio/tools/app/iso-9797-1-mac): Message authentication codes per ISO/IEC 9797-1: algorithms 1 and 3 with padding methods 1 and 2. Free, in your browser.
+  1. Pick the algorithm (1 for plain CBC-MAC, 3 for the retail MAC) and the padding method (1 or 2).
+  2. Paste the key in hex: single length for algorithm 1, double length for algorithm 3.
+  3. Paste the message and set the truncation; the MAC is shown in hex.
+  - Q: What is ISO 9797-1 algorithm 3?
+    A: The retail MAC: single-DES CBC over all blocks but the last, then a triple-DES operation on the final block with the second key half. It is the MAC EMV uses for secure messaging and many hosts use for ISO 8583 field 64 and 128.
+  - Q: Padding method 1 or 2?
+    A: Method 1 pads with zeros; method 2 appends a single 0x80 byte then zeros, so messages that differ only in trailing zeros get different MACs. Your host specification names which one.
+- [Julian Date Converter: YDDD date converter online, free](https://iso8583.studio/tools/app/julian-date): Convert between calendar dates and the ordinal (Julian) dates YDDD, YYDDD and YYYYDDD that clearing files and host logs use, and. Free, in your browser.
+  1. Pick the direction: calendar to Julian, or Julian to calendar.
+  2. Type the date (YYYY-MM-DD) or the ordinal value (6348, 26348 or 2026348).
+  3. Click Convert: every form of the date is listed.
+  - Q: What is a Julian date in payments?
+    A: Not the astronomical Julian day but the ordinal date: the day of the year, 001 to 366, with one or two digits of the year in front (YDDD, YYDDD). Visa and Mastercard clearing files, settlement reports and many host logs use it because it is short and sorts.
+  - Q: How does the converter know the century for YDDD?
+    A: From today: 6348 is read as the day 348 of the year in this decade ending in 6. The result shows the full year so you can check.
+- [Keyshare Generator: key component generator online, free](https://iso8583.studio/tools/app/keyshare-generator): Split a key into XOR components for a key ceremony, or combine components back into the key, each with its KCV. Free, in your browser.
+  1. Paste the key to split, or generate a fresh one, and choose two or three components.
+  2. Read each component with its own KCV, ready for separate custodians and envelopes.
+  3. To combine, paste the components; the tool XORs them and shows the resulting key and KCV.
+  - Q: How do key components work?
+    A: A key is split into components whose XOR is the key. Each custodian holds one component and only sees the full key’s KCV, never the key, so no single person knows a ZMK or a BDK.
+  - Q: Can I verify components from a key letter?
+    A: Yes. Paste each component and compare its KCV with the one printed on the form; the combined KCV must match the KCV the receiving HSM reports after import.
+- [MasterCard Crypto: M/Chip cryptogram calculator online, free](https://iso8583.studio/tools/app/mastercard-crypto): M/Chip cryptography: issuer master key and UDK derivation, M/Chip session keys, application cryptograms and ARPC for Mastercard. Free, in your browser.
+  1. Enter the Mastercard IMK (or the IMK AC), PAN and PSN to derive the card’s UDK.
+  2. Enter the ATC and, for M/Chip 4, the unpredictable number used in the session key.
+  3. Paste the transaction data and cryptogram to verify the ARQC, and generate the ARPC for your response.
+  - Q: Which Mastercard kernels does the calculator cover?
+    A: M/Chip 4 and M/Chip Advance (M/Chip Select) cryptogram derivation, including the EMV 2000 session key tab the desktop app offers. Pick the version that matches the issuer application data in tag 9F10.
+  - Q: Can it decode the CVR in Mastercard issuer application data?
+    A: The desktop EMV Data Parser decodes Mastercard and Visa CVRs; this calculator focuses on key derivation and cryptograms. The two are a click apart in the browser app.
+- [MasterCard CVC: CVC3 calculator online, free](https://iso8583.studio/tools/app/mastercard-cvc3): Mastercard dynamic CVC3 for contactless magstripe mode: IVCVC3 and CVC3 from the track data, ATC and unpredictable number. Free, in your browser.
+  1. Enter the IMK, PAN and PSN; the card key is derived.
+  2. Paste the track 1 or track 2 data the card presents; the IVCVC3 is computed over it.
+  3. Enter the ATC and the terminal’s unpredictable number to produce the dynamic CVC3, or paste one to verify.
+  - Q: What is a dynamic CVC3?
+    A: The per-transaction card verification code a Mastercard contactless card produces in magstripe mode: a MAC over the IVCVC3, the unpredictable number and the ATC under a key derived from the card’s IMK, written into the track discretionary data.
+  - Q: What is IVCVC3?
+    A: The initial vector for CVC3: a MAC over the static track data under the card key, computed once at personalisation. The dynamic CVC3 is then computed from it, the UN and the ATC on every tap.
+- [Mastercard IPM DE 22 Decoder: IPM DE22 decoder online, free](https://iso8583.studio/tools/app/mastercard-de22-decoder): Decode the Mastercard IPM clearing point-of-service data element (DE 22): ten subfields over twelve positions covering terminal. Free, in your browser.
+  1. Paste the twelve-character DE 22 value from the IPM record.
+  2. Click Decode.
+  3. Read each subfield with its published meaning.
+  - Q: What is Mastercard IPM DE 22?
+    A: The point-of-service data element in Integrated Product Messages (clearing): it describes the terminal and the transaction so interchange and compliance can be assessed. It is not the same layout as the authorization DE 61.
+  - Q: What does an unknown value mean?
+    A: The decoder reports a value the published table does not list rather than guessing; check the IPM Clearing Formats manual for your release.
+- [Mastercard DE 61 Decoder: CIS DE 61 point of service data online, free](https://iso8583.studio/tools/app/mastercard-de61-decoder): Decode the Mastercard Customer Interface Specification point-of-service data element (DE 61): 26 positions covering attendance. Free, in your browser.
+  1. Paste the 26-character DE 61 value from the authorization request.
+  2. Click Decode.
+  3. Read each subfield; subfield 7 says whether the request is normal, preauthorized or final.
+  - Q: What does DE 61 subfield 7 mean?
+    A: The POS transaction status: 0 a normal request, 4 a preauthorized request, 6 a final authorization, 8 an account status inquiry. It decides the authorization rules and the life cycle in subfield 12.
+  - Q: What is the CAT level in subfield 10?
+    A: The cardholder-activated terminal level: 1 automated dispensing machine with PIN, 2 self-service terminal, 3 limited-amount terminal, 4 in-flight commerce, 6 electronic commerce, 7 transponder, 9 mobile POS. Zero means not a CAT.
+- [MDC Hash Calculator: MDC-2 hash calculator online, free](https://iso8583.studio/tools/app/mdc-hash): MDC-2 and MDC-4 modification detection codes, the DES-based hashes from ISO/IEC 10118-2. Free, in your browser.
+  1. Pick MDC-2 or MDC-4.
+  2. Paste the data in hex; it is padded to a multiple of eight bytes.
+  3. Read the 16-byte hash, built from DES operations with the fixed MDC initial values.
+  - Q: What is an MDC-2 hash?
+    A: A 128-bit hash built from DES block operations, defined in ISO/IEC 10118-2, used in IBM CCA systems and some legacy key-management schemes to fingerprint keys and data without a dedicated hash function.
+  - Q: Is MDC-2 secure?
+    A: It is considered weak by modern standards and survives only in legacy integrity checks. The calculator exists so those systems can be tested and their values reproduced.
+- [PIN Block(AES) Calculator: ISO 9564 format 4 PIN block online, free](https://iso8583.studio/tools/app/pin-block-aes): ISO 9564 format 4 PIN blocks: the AES construction with its PAN binding, encoded and decoded under an AES PIN key. Free, in your browser.
+  1. Enter the PIN and the PAN; the tool builds the 16-byte PIN field and the PAN field.
+  2. Paste the AES PIN encryption key (PEK) in hex.
+  3. Run Encode to produce the format 4 block, or paste a block and the key to decode it.
+  - Q: How does ISO 9564 format 4 differ from format 0?
+    A: Format 4 is AES-based and 16 bytes long: the PIN field is encrypted, XORed with a PAN field and encrypted again, so the PAN is bound inside the cipher rather than by a plain XOR. PCI PIN requires it for new AES deployments.
+  - Q: Why does the PAN field start with the PAN length?
+    A: Format 4 encodes the PAN length minus 12 in the first nibble so PANs from 12 to 19 digits fit the same 16-byte field. The tool builds it for you from the PAN.
+- [PIN Block Calculator: ISO 9564 Format 0-4](https://iso8583.studio/tools/app/pin-block-calculator): Free PIN block calculator: build or decode clear ISO 9564 format 0, 1, 2, 3 and 4 PIN blocks from PIN and PAN, plus ANSI, IBM and Visa layouts. In-browser.
+  1. Pick the format: ISO-0 (ANSI X9.8), ISO-1, ISO-2, ISO-3 or ISO-4.
+  2. Enter the PIN and, for the PAN-bound formats, the PAN; the clear PIN block is built.
+  3. To go the other way, open the Decode tab, paste a clear PIN block and the PAN, and read the PIN.
+  - Q: What is an ISO 9564 format 0 PIN block?
+    A: The most common PIN block, also called ANSI X9.8 or VISA-1: a PIN field (length, PIN, F padding) XORed with the rightmost twelve PAN digits excluding the check digit, then encrypted under the PIN key. Format 1 uses random padding and no PAN; format 3 is format 0 with random padding.
+  - Q: Can I recover a PIN from an encrypted PIN block?
+    A: Only with the PIN key it was encrypted under. This tool works on clear PIN blocks: decrypt the block first (the DES Calculator does single blocks under a test key), then paste the clear block and the PAN here and the tool strips the formatting. Use test keys only; a live ZPK never belongs in a browser.
+  - Q: Where is the PIN block translation tool?
+    A: In the desktop app under PIN Block Translation (AS2805), which re-encrypts a block from a terminal key to a zone key and can change its format on the way. This page covers building and decoding blocks.
+- [ISO 9564 Format 0 PIN Block Calculator](https://iso8583.studio/tools/app/pin-block-calculator/iso-0): Build or decode an ISO 9564 format 0 (ISO-0, ANSI X9.8) PIN block from PIN and PAN, with every nibble explained. Online, client-side, free.
+- [ISO 9564 Format 1 PIN Block Calculator](https://iso8583.studio/tools/app/pin-block-calculator/iso-1): Build or decode an ISO 9564 format 1 (ISO-1) PIN block: control digit, PIN length, PIN and fill, with no PAN involved. Online, client-side, free.
+- [ISO 9564 Format 3 PIN Block Calculator](https://iso8583.studio/tools/app/pin-block-calculator/iso-3): Build or decode an ISO 9564 format 3 (ISO-3) PIN block: like format 0 but with random fill from A to F, XORed with the PAN. Online, client-side, free.
+- [ISO 9564 Format 4 PIN Block Calculator](https://iso8583.studio/tools/app/pin-block-calculator/iso-4): Build or decode the clear ISO 9564 format 4 (ISO-4) PIN block and PAN block, the 16-byte fields AES PIN encryption uses. Online, client-side, free.
+- [PIN Offset (IBM 3624): IBM 3624 PIN offset calculator online, free](https://iso8583.studio/tools/app/pin-offset-ibm-3624): Generate PIN offsets and recover natural PINs with the IBM 3624 method, PVK and decimalisation table included. Free, in your browser.
+  1. Enter the PVK, the validation data (usually PAN digits) and the decimalisation table.
+  2. Run Natural PIN to see the PIN the card would have with a zero offset.
+  3. Enter the customer-chosen PIN to compute the offset, or an offset to recover the PIN.
+  - Q: What is an IBM 3624 PIN offset?
+    A: The difference, digit by digit modulo 10, between the customer’s chosen PIN and the natural PIN derived by encrypting account data under the PVK and decimalising the result. Issuers store the offset, not the PIN.
+  - Q: What is the decimalisation table for?
+    A: It maps each hex digit of the encrypted validation data to a decimal digit. The default 0123456789012345 is common; a different table changes every natural PIN, so it must match the issuer’s.
+- [PIN PVV Calculator: PVV calculator online, free](https://iso8583.studio/tools/app/pin-pvv): Compute and verify Visa PIN verification values from PIN, PAN, PVKI and the PVK pair. Free, in your browser.
+  1. Paste the PVK pair (PVK A and PVK B) in hex and pick the PVKI (0–6).
+  2. Enter the PAN and the PIN; the tool builds the transformed security parameter and encrypts it.
+  3. Read the four-digit PVV, or enter a PVV to verify a PIN against it.
+  - Q: How is a Visa PVV calculated?
+    A: The eleven rightmost PAN digits (excluding the check digit), the PVKI and the first four PIN digits form a 16-digit block, encrypted under the PVK pair with 3DES. The first four decimal digits of the result, decimalised if needed, are the PVV.
+  - Q: Can I find the PIN for a given PVV?
+    A: The tool verifies a PIN against a PVV. Because the PVV is four digits, several PINs collide with it; a brute-force search is possible with the PVK but is an attack, not a test, and this page does not do it.
+- [POS Data Decoder: POS entry mode decoder online, free](https://iso8583.studio/tools/app/pos-data-decoder): Decode point-of-sale data position by position: the ISO 8583 POS entry mode (DE 22), the Mastercard IPM point-of-service data. Free, in your browser.
+  1. Pick the field: ISO 8583 DE 22, Mastercard IPM DE 22 or Mastercard CIS DE 61.
+  2. Paste the value from the authorization or clearing message.
+  3. Click Decode: every position is named with its meaning.
+  - Q: What does DE 22 051 mean?
+    A: PAN entry mode 05 (integrated circuit card, contact chip) and PIN entry capability 1 (the terminal can accept PINs). The common value for a chip-and-PIN purchase.
+  - Q: Which value says magnetic stripe fallback?
+    A: PAN entry mode 80 in most scheme dialects, used when the chip failed and the terminal read the stripe. Issuers treat it with more suspicion than a plain 02 stripe read.
+  - Q: What is in Mastercard DE 61?
+    A: Terminal attendance and location, cardholder and card presence, card capture capability, transaction status (normal, preauthorized, final authorization), security, CAT level, input capability, the preauthorization life cycle, country and postal code.
+- [Retail MAC Calculator: ISO 9797-1 algorithm 3 online, free](https://iso8583.studio/tools/app/retail-mac): The retail MAC, ISO/IEC 9797-1 algorithm 3: single DES CBC over the message with a final triple DES block. Free, in your browser.
+  1. Paste a double-length key (K1‖K2) in hex.
+  2. Paste the message and pick padding method 1 or 2.
+  3. Read the 8-byte MAC and its 4-byte truncation.
+  - Q: Why is it called the retail MAC?
+    A: It was specified for retail banking messages, where single-DES speed mattered but a single-DES MAC was too weak. The final triple-DES step gives double-length-key strength at almost single-DES cost.
+  - Q: Is this the EMV secure messaging MAC?
+    A: Yes: EMV issuer scripts use ISO 9797-1 algorithm 3 with padding method 2 under the session MAC key. The desktop app’s Secure Messaging tool wraps the whole script; this page computes the MAC itself.
+- [RSA Calculator: RSA encrypt decrypt online, free](https://iso8583.studio/tools/app/rsa-calculator): Generate RSA key pairs, encrypt, decrypt, sign and verify with raw modulus and exponent values or PKCS#1 and OAEP padding. Free, in your browser.
+  1. Generate a key pair of the size you need, or paste a modulus and exponent in hex.
+  2. Pick the operation: encrypt, decrypt, sign or verify, raw or with PKCS#1 v1.5 or OAEP padding.
+  3. Paste the data in hex and run it; the result and its length are shown.
+  - Q: Can I do raw RSA without padding?
+    A: Yes. EMV certificate recovery is raw RSA on the certificate, so the tool exposes modular exponentiation with the modulus and exponent you give it, as well as padded modes for everyday use.
+  - Q: What key sizes are supported?
+    A: Any size the key pair generator offers, from the 1024-bit keys still seen in EMV issuer certificates to 2048 and 4096 bits.
+- [RSA DER Keys: RSA DER key decoder online, free](https://iso8583.studio/tools/app/rsa-der-keys): Decode and convert RSA keys between PKCS#1, PKCS#8 and SubjectPublicKeyInfo DER, exposing modulus, exponent and primes. Free, in your browser.
+  1. Paste an RSA key in PEM, or its DER in hex: PKCS#1, PKCS#8 or SubjectPublicKeyInfo.
+  2. Read the modulus, public exponent and, for private keys, the primes and CRT values.
+  3. Export the same key in another container, for example a bare modulus and exponent as an HSM wants them.
+  - Q: What is the difference between PKCS#1 and PKCS#8?
+    A: PKCS#1 is the RSA-specific structure (RSAPublicKey, RSAPrivateKey). PKCS#8 and SubjectPublicKeyInfo wrap a key of any algorithm with an algorithm identifier. Tools disagree on which they emit, so this converter moves between them.
+  - Q: Why does my modulus start with 00?
+    A: DER encodes integers as signed, so a modulus whose top bit is set gets a leading zero byte. Strip it when an HSM or EMV field wants the raw modulus; the tool shows both forms.
+- [SDA Verification: SDA verification tool online, free](https://iso8583.studio/tools/app/sda-verification): Recover the issuer public key from its certificate and verify the signed static application data, the full EMV static data. Free, in your browser.
+  1. Select the CA public key by RID and index, or paste its modulus and exponent.
+  2. Paste the issuer public key certificate (tag 90), remainder (92) and exponent (9F32) from the card.
+  3. Paste the signed static application data (tag 93) and the static data to authenticate; the tool recovers the issuer key and checks the hash.
+  - Q: What does SDA verification actually check?
+    A: Two signatures: the CA key recovers the issuer public key from the issuer certificate, then the issuer key recovers the hash of the signed static application data, which must match the SHA-1 of the records the AFL marks as static.
+  - Q: Where do I get the CA public keys?
+    A: From the scheme test key sets or the EMVCo published keys, selected by RID and key index (tag 8F). The desktop app ships the published test keys.
+- [SSL Certificate: SSL certificate decoder online, free](https://iso8583.studio/tools/app/ssl-certificate): Decode X.509 certificates and CSRs from PEM or DER: subject, issuer, validity, key, extensions and fingerprints. Free, in your browser.
+  1. Paste a certificate or CSR in PEM, or its DER in hex.
+  2. Read subject, issuer, validity dates, serial, signature algorithm and the public key.
+  3. Check the extensions (SAN, key usage, basic constraints) and the SHA-1 and SHA-256 fingerprints.
+  - Q: Can I check a terminal-to-host TLS certificate here?
+    A: Yes. Paste the server certificate the host presents and read its subject alternative names, validity window and key size, the fields that most often break a terminal’s TLS handshake.
+  - Q: Does it decode the ASN.1 structure?
+    A: It decodes the certificate’s X.509 fields and extensions from the ASN.1 DER. For other DER objects use the RSA DER Keys tool, which decodes PKCS#1 and PKCS#8 structures.
+- [TDES-CBC MAC Calculator: 3DES CBC-MAC online, free](https://iso8583.studio/tools/app/tdes-cbc-mac): Full triple DES CBC-MAC over a message, with the padding and truncation options you need for EMV and host work. Free, in your browser.
+  1. Paste a double- or triple-length TDES key in hex.
+  2. Paste the message and pick the padding (none, zeros or 0x80 then zeros).
+  3. Set the truncation length and read the MAC.
+  - Q: How is TDES CBC-MAC different from the retail MAC?
+    A: A TDES CBC-MAC runs triple DES on every block; the retail MAC (ISO 9797-1 algorithm 3) runs single DES on all but the last block. The full TDES form is used in some host interfaces and in EMV issuer scripts under certain schemes.
+  - Q: What is the IV?
+    A: Zero, unless a specification says otherwise. The tool starts from an all-zero initial vector, which is what payment standards assume for MACs.
+- [Terminal Capabilities Decoder: EMV tag 9F33 online, free](https://iso8583.studio/tools/app/terminal-capabilities-decoder): Decode terminal capabilities (9F33: card data input, CVM and security capabilities) and additional terminal capabilities (9F40. Free, in your browser.
+  1. Pick 9F33 or 9F40 from the tag list.
+  2. Paste the value from the terminal configuration or the authorization request.
+  3. Click Decode and compare with what the kernel configuration should say.
+  - Q: What does 9F33 E0F8C8 mean?
+    A: Byte 1 E0: manual key entry, magnetic stripe and IC with contacts; byte 2 F8: plaintext PIN, enciphered online PIN, signature, enciphered offline PIN and no CVM required; byte 3 C8: SDA, DDA and CDA. A fully capable attended POS.
+  - Q: Why does the issuer care about 9F33?
+    A: It is in the CDOL1 data on many cards and in field 55, and it tells the issuer which CVMs the terminal could have performed, which matters when the CVM results say no CVM was done.
+- [Test Card Generator: test card number generator online, free](https://iso8583.studio/tools/app/test-card-generator): Generate Luhn-valid test card numbers behind the real scheme prefixes or your own BIN, with a random future expiry and CVV, in. Free, in your browser.
+  1. Pick the scheme (or Custom BIN and type a prefix), the PAN length and how many you need.
+  2. Choose PAN only, or PAN with expiry and CVV.
+  3. Click Generate and copy the list into your host card file, fixtures or UI tests.
+  - Q: Are these real card numbers?
+    A: No. They are random digits behind a scheme prefix with a correct Luhn check digit. No issuer has them, no account exists, no transaction can be made with them.
+  - Q: Which prefixes does each scheme use?
+    A: Visa 4; Mastercard 51 to 55 and 2221 to 2720; American Express 34 and 37 (15 digits, 4-digit CVV); Discover 6011, 644 to 649, 65; JCB 3528 to 3589; UnionPay 62; RuPay 60, 65, 81, 82, 508; Diners 36, 38, 300 to 305; Maestro 5018, 5020, 5038, 6304, 6759, 6761 to 6763.
+  - Q: How is the check digit computed?
+    A: With the Luhn algorithm: from the right, double every second digit, subtract nine from results above nine, sum, and the check digit makes the total a multiple of ten. The Check Digit tool validates any number.
+- [Thales Key Blocks: Thales key block online, free](https://iso8583.studio/tools/app/thales-key-blocks): Build and decode Thales key blocks: header fields, key usage, algorithm, mode of use and the wrapped key. Free, in your browser.
+  1. Paste a Thales key block (the S-scheme string the HSM returned) to decode its header fields.
+  2. Or fill in key usage, algorithm, mode of use, exportability and the clear key to build one under the test key block LMK.
+  3. Read the wrapped key and the authenticator, and check the KCV.
+  - Q: How does a Thales key block differ from TR-31?
+    A: Same idea, different header: a Thales key block binds usage, algorithm and mode of use to the key with a MAC, under a key block LMK rather than a variant LMK. The field codes differ from ANSI TR-31, so a TR-31 decoder will not read it.
+  - Q: Why is my HSM returning key blocks instead of variant keys?
+    A: payShield 10K units are configured for key block LMKs by default, as PCI PIN requirements now expect. The tool decodes both so a mixed estate stays readable.
+- [Thales Keys: Thales key calculator online, free](https://iso8583.studio/tools/app/thales-keys): Thales payShield key handling: encrypt and decrypt keys under LMK variants, derive types such as ZMK, ZPK and TMK, and check KCVs. Free, in your browser.
+  1. Pick the key type (ZMK, ZPK, TMK, PVK and the rest); the LMK pair and variant follow from it.
+  2. Paste a clear key to encrypt under the LMK, or an LMK-encrypted key to decrypt with the test LMK.
+  3. Read the key scheme tag (U, T, X) and the KCV, as the HSM would return them.
+  - Q: What is a Thales LMK variant?
+    A: The payShield stores keys encrypted under a local master key pair chosen by key type, with a variant byte XORed in so a ZPK cannot be presented as a ZMK. The tool uses the published test LMK set, which every payShield ships with.
+  - Q: Can this decrypt keys from my production HSM?
+    A: No. Production LMKs never leave the HSM. The calculator works with the standard test LMKs, which is enough to reproduce test environments and understand host command traces.
+- [Thales RSA: Thales RSA key generation online, free](https://iso8583.studio/tools/app/thales-rsa): Thales payShield RSA operations: key generation, signature and verification as the HSM commands express them. Free, in your browser.
+  1. Pick the operation: generate a key pair as the EI command returns it, sign as EW does, or verify as EY does.
+  2. Enter the key length and the public exponent, or paste the public key in the payShield DER form.
+  3. Run it and compare the output fields with your HSM trace.
+  - Q: What does this tool emulate?
+    A: The RSA host commands of a Thales payShield as documented publicly: key pair generation (EI), signature generation (EW) and verification (EY), with the public key in the DER layout the HSM returns. It is a reference, not a Thales product.
+  - Q: Can it import a payShield private key?
+    A: The private key the HSM returns is encrypted under the LMK, which only that HSM holds, so no software can decrypt it. The tool works with keys it generated or with public keys you paste.
+- [TR-31 Key Block Decoder & Encoder Online](https://iso8583.studio/tools/app/tr31-key-blocks): Decode a TR-31 / ANSI X9.143 key block header field by field, or wrap and unwrap keys under a KBPK, versions A to D. Free, runs in your browser.
+  1. Paste the key block protection key (KBPK) in hex; its KCV is shown.
+  2. To unwrap, paste the TR-31 string; the header fields and the clear key appear.
+  3. To wrap, choose the version (A, B, C or D), the usage, algorithm, mode of use and exportability, paste the clear key and run it.
+  - Q: What is a TR-31 key block?
+    A: The ANSI X9.143 (formerly TR-31) format for moving a key between systems with its attributes bound to it: a 16-byte header stating usage, algorithm and mode, the encrypted key, and a MAC over header and key under the KBPK.
+  - Q: Which TR-31 version should I use?
+    A: Version B (TDES, CMAC) or D (AES, CMAC) for new work; A and C use the older CBC-MAC and are kept for legacy hosts. Version D is required when the KBPK is AES.
+- [Track 2 Codec: Track 2 decoder online, free](https://iso8583.studio/tools/app/track2-codec): Decode Track 2 and the EMV tag 57 equivalent into PAN, expiry, service code and discretionary data, or build it from the parts. Free, in your browser.
+  1. Paste track 2 as read from the stripe (;…?), as the hex of EMV tag 57, or as the ASCII form in ISO 8583 field 35.
+  2. Read the PAN, expiry (YYMM), service code and discretionary data (PVKI, PVV, CVV).
+  3. Or enter the parts to build the track in any of the three shapes.
+  - Q: What is EMV tag 57?
+    A: Track 2 Equivalent Data: the chip’s copy of the magnetic stripe track 2, in packed BCD with D as the separator and F as padding. Terminals send it in ISO 8583 field 35 so hosts can process chip and stripe transactions the same way.
+  - Q: What is in the discretionary data?
+    A: Issuer-defined fields, commonly the PVKI, the PVV and the CVV, in positions the issuer specifies. The codec shows the raw discretionary data; interpreting the positions needs the issuer’s layout.
+- [TSI Decoder: transaction status information decoder online, free](https://iso8583.studio/tools/app/tsi-decoder): Decode the two-byte Transaction Status Information (EMV tag 9B): which steps of the transaction the terminal performed, from. Free, in your browser.
+  1. Paste the four hex digits of the TSI.
+  2. Click Decode.
+  3. Read which processing steps ran; byte 2 is reserved.
+  - Q: What does TSI E800 mean?
+    A: Byte 1 is E8, binary 1110 1000: offline data authentication (b8), cardholder verification (b7), card risk management (b6) and terminal risk management (b4) were performed. Issuer authentication (b5) and script processing (b3) were not; both can only happen after the issuer has responded. Byte 2 is reserved.
+  - Q: Is TSI in field 55?
+    A: Usually, as tag 9B. Issuers use it with the TVR (95) to see whether a failed step was ever attempted.
+- [TTQ / CTQ Decoder: TTQ decoder online, free](https://iso8583.studio/tools/app/ttq-decoder): Decode the Visa contactless qualifiers: the terminal transaction qualifiers (9F66) the reader sends in the GPO and the card. Free, in your browser.
+  1. Pick 9F66 (TTQ) or 9F6C (CTQ).
+  2. Paste the hex value from the reader log.
+  3. Click Decode.
+  - Q: What does TTQ 36C04000 mean?
+    A: Byte 1 36: EMV mode supported, EMV contact chip supported, online PIN supported, signature supported; byte 2 C0: online cryptogram required and CVM required; byte 3 40: consumer device CVM supported. A common configuration for an online-only qVSDC reader.
+  - Q: What is the CTQ for?
+    A: The card tells the reader what to do next: online PIN or signature required, go online if offline authentication fails, switch interface for cash. The reader combines it with its own TTQ to pick the CVM and the path.
+- [TVR Decoder: terminal verification results decoder online, free](https://iso8583.studio/tools/app/tvr-decoder): Decode a five-byte Terminal Verification Results value (EMV tag 95) into its 40 bits: offline data authentication, application. Free, in your browser.
+  1. Paste the ten hex digits of the TVR from the terminal log or field 55.
+  2. Click Decode.
+  3. Read the set bits, then the full map of all five bytes.
+  - Q: What is the TVR?
+    A: The terminal verification results, tag 95: five bytes the terminal fills in during an EMV transaction to record what failed or was skipped (SDA/DDA/CDA outcome, expired application, PIN try limit, floor limit, random online selection, script failures). The card reads it in the GENERATE AC data and the issuer sees it in field 55.
+  - Q: Why does TVR byte 1 bit 8 show on every contactless transaction?
+    A: Offline data authentication was not performed: many contactless kernels skip it when the transaction goes online anyway. It is only a problem when the transaction was meant to be approved offline.
+  - Q: What is the difference between TVR and TSI?
+    A: The TVR records what went wrong; the TSI (tag 9B) records which processing steps were performed at all. Decode the TSI with the TSI decoder.
+- [VSDC Crypto: VSDC cryptogram calculator online, free](https://iso8583.studio/tools/app/vsdc-crypto): Visa Smart Debit/Credit cryptograms for CVN 10 and CVN 18: key derivation, ARQC generation and verification, and ARPC. Free, in your browser.
+  1. Pick the cryptogram version, CVN 10 or CVN 18, from the card’s issuer application data.
+  2. Enter the IMK, PAN, PSN and ATC; the UDK and session key are derived for you.
+  3. Paste the CDOL data and the ARQC to verify, then generate the ARPC for the authorisation response code.
+  - Q: How do I know whether a Visa card uses CVN 10 or CVN 18?
+    A: Byte 3 of the issuer application data (tag 9F10) carries the cryptogram version number. 0A is CVN 10, 12 is CVN 18. CVN 18 uses the EMV common session key method; CVN 10 uses the Visa-specific derivation.
+  - Q: Is this the same as the EMV 4.2 calculator?
+    A: For CVN 18 the session key derivation is the EMV common method, so the results match. The VSDC tool adds the Visa CVN 10 path and the Visa ARPC format in one place.
+
+## Reference
+
+- [EMV Tag List: Every Tag, Format & Length](https://iso8583.studio/reference/emv-tags): Every EMV tag on its own page: 235 tags from EMV Book 3 and the contactless kernels, each with format, length, source and template.
+- [42 Issuer Identification Number (IIN): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/42): EMV tag 42, Issuer Identification Number (IIN): format n 6, length 3, source ICC, template BF0C or 73. The number that identifies the major industry and.
+- [4F Application Dedicated File (ADF) Name: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/4f): EMV tag 4F, Application Dedicated File (ADF) Name: format b, length 5-16, source ICC, template 61. Identifies the application as described in ISO/IEC.
+- [50 Application Label: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/50): EMV tag 50, Application Label: format ans 1-16, length 1-16, source ICC, template 61 or A5. Mnemonic associated with the AID according to ISO/IEC 7816-5.
+- [56 Track 1 Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/56): EMV tag 56, Track 1 Data: format ans, length var, source ICC, template 70 or 77. Track 1 data per ISO/IEC 7813 Structure B, without sentinels and LRC.
+- [57 Track 2 Equivalent Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/57): EMV tag 57, Track 2 Equivalent Data: format b, length up to 19, source ICC, template 70 or 77. Contains the data elements of track 2 according to ISO/IEC.
+- [5A Application PAN: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5a): EMV tag 5A, Application Primary Account Number (PAN): format cn var. up to 19, length up to 10, source ICC, template 70 or 77. Valid cardholder account.
+- [5F20 Cardholder Name: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f20): EMV tag 5F20, Cardholder Name: format ans 2-26, length 2-26, source ICC, template 70 or 77. Indicates cardholder name according to ISO 7813.
+- [5F24 Application Expiration Date: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f24): EMV tag 5F24, Application Expiration Date: format n 6 (YYMMDD), length 3, source ICC, template 70 or 77. Date after which application expires.
+- [5F25 Application Effective Date: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f25): EMV tag 5F25, Application Effective Date: format n 6 (YYMMDD), length 3, source ICC, template 70 or 77. Date from which the application may be used.
+- [5F28 Issuer Country Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f28): EMV tag 5F28, Issuer Country Code: format n 3, length 2, source ICC, template 70 or 77. Indicates the country of the issuer according to ISO 3166.
+- [5F2A Transaction Currency Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f2a): EMV tag 5F2A, Transaction Currency Code: format n 3, length 2, source Terminal. Indicates the currency code of the transaction according to ISO 4217.
+- [5F2D Language Preference: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f2d): EMV tag 5F2D, Language Preference: format an 2-8, length 2-8, source ICC, template A5. 1-4 languages stored in order of preference, each represented by 2.
+- [5F30 Service Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f30): EMV tag 5F30, Service Code: format n 3, length 2, source ICC, template 70 or 77. Service code as defined in ISO/IEC 7813 for track 1 and track 2.
+- [5F34 Application PAN Sequence Number: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f34): EMV tag 5F34, Application PAN Sequence Number: format n 2, length 1, source ICC, template 70 or 77. Identifies and differentiates cards with the same PAN.
+- [5F36 Transaction Currency Exponent: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f36): EMV tag 5F36, Transaction Currency Exponent: format n 1, length 1, source Terminal. Indicates the implied position of the decimal point from the right of.
+- [5F50 Issuer URL: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f50): EMV tag 5F50, Issuer URL: format ans, length var, source ICC, template BF0C or 73. The URL provides the location of the Issuer's Library Server on the.
+- [5F53 International Bank Account Number (IBAN): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f53): EMV tag 5F53, International Bank Account Number (IBAN): format var, length up to 34, source ICC, template BF0C or 73. Uniquely identifies the account of a.
+- [5F54 Bank Identifier Code (BIC): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f54): EMV tag 5F54, Bank Identifier Code (BIC): format var, length 8 or 11, source ICC, template BF0C or 73. Uniquely identifies a bank as defined in ISO 9362.
+- [5F55 Issuer Country Code (alpha2 format): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f55): EMV tag 5F55, Issuer Country Code (alpha2 format): format a 2, length 2, source ICC, template BF0C or 73. Indicates the country of the issuer as defined.
+- [5F56 Issuer Country Code (alpha3 format): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f56): EMV tag 5F56, Issuer Country Code (alpha3 format): format a 3, length 3, source ICC, template BF0C or 73. Indicates the country of the issuer as defined.
+- [5F57 Account Type: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/5f57): EMV tag 5F57, Account Type: format n 2, length 1, source Terminal. Indicates the type of account selected on the terminal, coded as specified in Annex G.
+- [61 Application Template: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/61): EMV tag 61, Application Template: format b, length up to 252, source ICC, template 70. Contains one or more data objects relevant to an application.
+- [6F File Control Information (FCI) Template: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/6f): EMV tag 6F, File Control Information (FCI) Template: format var, length up to 252, source ICC. Identifies the FCI template according to ISO/IEC 7816-4.
+- [70 READ RECORD Response Message Template: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/70): EMV tag 70, READ RECORD Response Message Template: format var, length up to 252, source ICC. Contains the contents of the record read.
+- [71 Issuer Script Template 1: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/71): EMV tag 71, Issuer Script Template 1: format b, length var, source Issuer. Contains proprietary issuer data for transmission to the ICC before the second.
+- [72 Issuer Script Template 2: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/72): EMV tag 72, Issuer Script Template 2: format b, length var, source Issuer. Contains proprietary issuer data for transmission to the ICC after the second.
+- [73 Directory Discretionary Template: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/73): EMV tag 73, Directory Discretionary Template: format var, length up to 252, source ICC, template 61. Issuer discretionary part of the directory according.
+- [77 Response Message Template Format 2: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/77): EMV tag 77, Response Message Template Format 2: format var, length up to 252, source ICC. Contains the data objects (with tags and lengths) returned by.
+- [80 Response Message Template Format 1: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/80): EMV tag 80, Response Message Template Format 1: format var, length up to 252, source ICC. Contains the data objects (without tags and lengths) returned by.
+- [81 Amount, Authorised (Binary): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/81): EMV tag 81, Amount, Authorised (Binary): format b, length 4, source Terminal. Authorised amount of the transaction (excluding adjustments).
+- [82 Application Interchange Profile (AIP): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/82): EMV tag 82, Application Interchange Profile: format b, length 2, source ICC, template 77 or 80. Indicates the capabilities of the card to support specific.
+- [83 Command Template: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/83): EMV tag 83, Command Template: format b, length var, source Terminal. Identifies the data field of a command message.
+- [84 Dedicated File (DF) Name: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/84): EMV tag 84, Dedicated File (DF) Name: format b, length 5-16, source ICC, template 6F. Identifies the name of the DF as described in ISO/IEC 7816-4.
+- [86 Issuer Script Command: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/86): EMV tag 86, Issuer Script Command: format b, length up to 261, source Issuer, template 71 or 72. Contains a command for transmission to the ICC.
+- [87 Application Priority Indicator: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/87): EMV tag 87, Application Priority Indicator: format b, length 1, source ICC, template 61 or A5. Indicates the priority of a given application or group of.
+- [88 Short File Identifier (SFI): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/88): EMV tag 88, Short File Identifier (SFI): format b, length 1, source ICC, template A5. Identifies the AEF referenced in commands related to a given ADF or.
+- [89 Authorisation Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/89): EMV tag 89, Authorisation Code: format var, length 6, source Issuer. Value generated by the authorisation authority for an approved transaction.
+- [8A Authorisation Response Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/8a): EMV tag 8A, Authorisation Response Code: format an 2, length 2, source Issuer/Terminal. Code that defines the disposition of a message.
+- [8C CDOL1: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/8c): EMV tag 8C, Card Risk Management Data Object List 1 (CDOL1): format b, length up to 252, source ICC, template 70 or 77. List of data objects (tag and.
+- [8D CDOL2: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/8d): EMV tag 8D, Card Risk Management Data Object List 2 (CDOL2): format b, length up to 252, source ICC, template 70 or 77. List of data objects (tag and.
+- [8E CVM List: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/8e): EMV tag 8E, Cardholder Verification Method (CVM) List: format b, length 10-252, source ICC, template 70 or 77. Identifies a method of verification of the.
+- [8F Certification Authority Public Key Index: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/8f): EMV tag 8F, Certification Authority Public Key Index: format b, length 1, source ICC, template 70 or 77. Identifies the certification authority's public.
+- [90 Issuer Public Key Certificate: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/90): EMV tag 90, Issuer Public Key Certificate: format b, length NCA, source ICC, template 70 or 77. Issuer public key certified by a certification authority.
+- [91 Issuer Authentication Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/91): EMV tag 91, Issuer Authentication Data: format b, length 8-16, source Issuer. Data sent to the ICC for online issuer authentication.
+- [92 Issuer Public Key Remainder: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/92): EMV tag 92, Issuer Public Key Remainder: format b, length NI - NCA + 36, source ICC, template 70 or 77. Remaining digits of the Issuer Public Key Modulus.
+- [93 Signed Static Application Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/93): EMV tag 93, Signed Static Application Data: format b, length NI, source ICC, template 70 or 77. Digital signature on critical application parameters for.
+- [94 Application File Locator (AFL): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/94): EMV tag 94, Application File Locator (AFL): format var, length up to 252, source ICC, template 77 or 80. Indicates the location (SFI, range of records) of.
+- [95 Terminal Verification Results (TVR): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/95): EMV tag 95, Terminal Verification Results: format b, length 5, source Terminal. Status of the different functions as seen from the terminal.
+- [97 Transaction Certificate Data Object List (TDOL): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/97): EMV tag 97, Transaction Certificate Data Object List (TDOL): format b, length up to 252, source ICC, template 70 or 77. List of data objects (tag and.
+- [98 Transaction Certificate (TC) Hash Value: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/98): EMV tag 98, Transaction Certificate (TC) Hash Value: format b, length 20, source Terminal. Result of a hash function specified in Book 2, Annex B3.1.
+- [99 Transaction Personal Identification Number (PIN) Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/99): EMV tag 99, Transaction Personal Identification Number (PIN) Data: format b, length var, source Terminal. Data entered by the cardholder for the purpose.
+- [9A Transaction Date: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9a): EMV tag 9A, Transaction Date: format n 6 (YYMMDD), length 3, source Terminal. Local date that the transaction was authorised.
+- [9B Transaction Status Information (TSI): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9b): EMV tag 9B, Transaction Status Information: format b, length 2, source Terminal. Indicates the functions performed in a transaction.
+- [9C Transaction Type: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9c): EMV tag 9C, Transaction Type: format n 2, length 1, source Terminal. Indicates the type of financial transaction, represented by the first two digits of.
+- [9D Directory Definition File (DDF) Name: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9d): EMV tag 9D, Directory Definition File (DDF) Name: format b, length 5-16, source ICC, template 61. Identifies the name of a DF associated with a directory.
+- [9F01 Acquirer Identifier: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f01): EMV tag 9F01, Acquirer Identifier: format n 6-11, length 6, source Terminal. Uniquely identifies the acquirer within each payment system.
+- [9F02 Amount, Authorised (Numeric): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f02): EMV tag 9F02, Amount, Authorised (Numeric): format n 12, length 6, source Terminal. Authorised amount of the transaction (excluding adjustments).
+- [9F03 Amount, Other (Numeric): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f03): EMV tag 9F03, Amount, Other (Numeric): format n 12, length 6, source Terminal. Secondary amount associated with the transaction representing a cashback.
+- [9F04 Amount, Other (Binary): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f04): EMV tag 9F04, Amount, Other (Binary): format b, length 4, source Terminal. Secondary amount associated with the transaction representing a cashback amount.
+- [9F05 Application Discretionary Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f05): EMV tag 9F05, Application Discretionary Data: format b, length 1-32, source ICC, template 70 or 77. Issuer or payment system specified data relating to.
+- [9F06 Application Identifier (AID) - terminal: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f06): EMV tag 9F06, Application Identifier (AID) - terminal: format b, length 5-16, source Terminal. Identifies the application as described in ISO/IEC 7816-5.
+- [9F07 Application Usage Control: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f07): EMV tag 9F07, Application Usage Control: format b, length 2, source ICC, template 70 or 77. Indicates issuer's specified restrictions on the geographic.
+- [9F08 Application Version Number: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f08): EMV tag 9F08, Application Version Number: format b, length 2, source ICC, template 70 or 77. Version number assigned by the payment system for the.
+- [9F09 Application Version Number - terminal: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f09): EMV tag 9F09, Application Version Number - terminal: format b, length 2, source Terminal. Version number assigned by the payment system for the.
+- [9F0B Cardholder Name Extended: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f0b): EMV tag 9F0B, Cardholder Name Extended: format ans 27-45, length 27-45, source ICC, template 70 or 77. Indicates the whole cardholder name when greater.
+- [9F0D Issuer Action Code - Default: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f0d): EMV tag 9F0D, Issuer Action Code - Default: format b, length 5, source ICC, template 70 or 77. Specifies the issuer's conditions that cause a transaction.
+- [9F0E Issuer Action Code - Denial: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f0e): EMV tag 9F0E, Issuer Action Code - Denial: format b, length 5, source ICC, template 70 or 77. Specifies the issuer's conditions that cause the denial of a.
+- [9F0F Issuer Action Code - Online: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f0f): EMV tag 9F0F, Issuer Action Code - Online: format b, length 5, source ICC, template 70 or 77. Specifies the issuer's conditions that cause a transaction.
+- [9F10 Issuer Application Data (IAD): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f10): EMV tag 9F10, Issuer Application Data: format b, length up to 32, source ICC, template 77 or 80. Contains proprietary application data for transmission to.
+- [9F11 Issuer Code Table Index: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f11): EMV tag 9F11, Issuer Code Table Index: format n 2, length 1, source ICC, template A5. Indicates the code table according to ISO/IEC 8859 for displaying.
+- [9F12 Application Preferred Name: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f12): EMV tag 9F12, Application Preferred Name: format ans 1-16, length 1-16, source ICC, template 61 or A5. Preferred mnemonic associated with the AID.
+- [9F13 Last Online Application Transaction Counter (ATC) Register: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f13): EMV tag 9F13, Last Online Application Transaction Counter (ATC) Register: format b, length 2, source ICC. ATC value of the last transaction that went.
+- [9F14 Lower Consecutive Offline Limit: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f14): EMV tag 9F14, Lower Consecutive Offline Limit: format b, length 1, source ICC, template 70 or 77. Issuer-specified preference for the maximum number of.
+- [9F15 Merchant Category Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f15): EMV tag 9F15, Merchant Category Code: format n 4, length 2, source Terminal. Classifies the type of business being done by the merchant, represented.
+- [9F16 Merchant Identifier: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f16): EMV tag 9F16, Merchant Identifier: format ans 15, length 15, source Terminal. When concatenated with the Acquirer Identifier, uniquely identifies a given.
+- [9F17 Personal Identification Number (PIN) Try Counter: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f17): EMV tag 9F17, Personal Identification Number (PIN) Try Counter: format b, length 1, source ICC. Number of PIN tries remaining.
+- [9F18 Issuer Script Identifier: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f18): EMV tag 9F18, Issuer Script Identifier: format b, length 4, source Issuer, template 71 or 72. Identification of the Issuer Script.
+- [9F1A Terminal Country Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f1a): EMV tag 9F1A, Terminal Country Code: format n 3, length 2, source Terminal. Indicates the country of the terminal, represented according to ISO 3166.
+- [9F1B Terminal Floor Limit: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f1b): EMV tag 9F1B, Terminal Floor Limit: format b, length 4, source Terminal. Indicates the floor limit in the terminal in conjunction with the AID.
+- [9F1C Terminal Identification: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f1c): EMV tag 9F1C, Terminal Identification: format an 8, length 8, source Terminal. Designates the unique location of a terminal at a merchant.
+- [9F1D Terminal Risk Management Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f1d): EMV tag 9F1D, Terminal Risk Management Data: format b, length 1-8, source Terminal. Application-specific value used by the card for risk management.
+- [9F1E Interface Device (IFD) Serial Number: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f1e): EMV tag 9F1E, Interface Device (IFD) Serial Number: format an 8, length 8, source Terminal. Unique and permanent serial number assigned to the IFD by the.
+- [9F1F Track 1 Discretionary Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f1f): EMV tag 9F1F, Track 1 Discretionary Data: format ans, length var, source ICC, template 70 or 77. Discretionary part of track 1 according to ISO/IEC 7813.
+- [9F20 Track 2 Discretionary Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f20): EMV tag 9F20, Track 2 Discretionary Data: format cn, length var, source ICC, template 70 or 77. Discretionary part of track 2 according to ISO/IEC 7813.
+- [9F21 Transaction Time: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f21): EMV tag 9F21, Transaction Time: format n 6 (HHMMSS), length 3, source Terminal. Local time that the transaction was authorised.
+- [9F22 Certification Authority Public Key Index - terminal: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f22): EMV tag 9F22, Certification Authority Public Key Index - terminal: format b, length 1, source Terminal. Identifies the certification authority's public.
+- [9F23 Upper Consecutive Offline Limit: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f23): EMV tag 9F23, Upper Consecutive Offline Limit: format b, length 1, source ICC, template 70 or 77. Issuer-specified preference for the maximum number of.
+- [9F26 Application Cryptogram (ARQC): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f26): EMV tag 9F26, Application Cryptogram: format b, length 8, source ICC, template 77 or 80. Cryptogram returned by the ICC in response of the GENERATE AC.
+- [9F27 Cryptogram Information Data (CID): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f27): EMV tag 9F27, Cryptogram Information Data: format b, length 1, source ICC, template 77 or 80. Indicates the type of cryptogram and the actions to be.
+- [9F2D ICC PIN Encipherment Public Key Certificate: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f2d): EMV tag 9F2D, ICC PIN Encipherment Public Key Certificate: format b, length NI, source ICC, template 70 or 77. ICC PIN Encipherment Public Key certified.
+- [9F2E ICC PIN Encipherment Public Key Exponent: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f2e): EMV tag 9F2E, ICC PIN Encipherment Public Key Exponent: format b, length 1 or 3, source ICC, template 70 or 77. ICC PIN Encipherment Public Key Exponent.
+- [9F2F ICC PIN Encipherment Public Key Remainder: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f2f): EMV tag 9F2F, ICC PIN Encipherment Public Key Remainder: format b, length NPE - NI + 42, source ICC, template 70 or 77. Remaining digits of the ICC PIN.
+- [9F32 Issuer Public Key Exponent: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f32): EMV tag 9F32, Issuer Public Key Exponent: format b, length 1 or 3, source ICC, template 70 or 77. Issuer public key exponent used for the verification of.
+- [9F33 Terminal Capabilities: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f33): EMV tag 9F33, Terminal Capabilities: format b, length 3, source Terminal. Indicates the card data input, CVM, and security capabilities of the terminal.
+- [9F34 Cardholder Verification Method (CVM) Results: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f34): EMV tag 9F34, Cardholder Verification Method (CVM) Results: format b, length 3, source Terminal. Indicates the results of the last CVM performed.
+- [9F35 Terminal Type: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f35): EMV tag 9F35, Terminal Type: format n 2, length 1, source Terminal. Indicates the environment of the terminal, its communications capability, and its.
+- [9F36 Application Transaction Counter (ATC): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f36): EMV tag 9F36, Application Transaction Counter (ATC): format b, length 2, source ICC, template 77 or 80. Counter maintained by the application in the ICC.
+- [9F37 Unpredictable Number: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f37): EMV tag 9F37, Unpredictable Number: format b, length 4, source Terminal. Value to provide variability and uniqueness to the generation of a cryptogram.
+- [9F38 Processing Options Data Object List (PDOL): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f38): EMV tag 9F38, Processing Options Data Object List (PDOL): format b, length var, source ICC, template A5. Contains a list of terminal resident data objects.
+- [9F39 Point-of-Service (POS) Entry Mode: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f39): EMV tag 9F39, Point-of-Service (POS) Entry Mode: format n 2, length 1, source Terminal. Indicates the method by which the PAN was entered, according to.
+- [9F3A Amount, Reference Currency: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f3a): EMV tag 9F3A, Amount, Reference Currency: format b, length 4, source Terminal. Authorised amount expressed in the reference currency.
+- [9F3B Application Reference Currency: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f3b): EMV tag 9F3B, Application Reference Currency: format n 3, length 2-8, source ICC, template 70 or 77. 1-4 currency codes used between the terminal and the.
+- [9F3C Transaction Reference Currency Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f3c): EMV tag 9F3C, Transaction Reference Currency Code: format n 3, length 2, source Terminal. Code defining the common currency used by the terminal in case.
+- [9F3D Transaction Reference Currency Exponent: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f3d): EMV tag 9F3D, Transaction Reference Currency Exponent: format n 1, length 1, source Terminal. Indicates the implied position of the decimal point from the.
+- [9F40 Additional Terminal Capabilities: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f40): EMV tag 9F40, Additional Terminal Capabilities: format b, length 5, source Terminal. Indicates the data input and output capabilities of the terminal.
+- [9F41 Transaction Sequence Counter: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f41): EMV tag 9F41, Transaction Sequence Counter: format n 4-8, length 2-4, source Terminal. Counter maintained by the terminal that is incremented by one for.
+- [9F42 Application Currency Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f42): EMV tag 9F42, Application Currency Code: format n 3, length 2, source ICC, template 70 or 77. Indicates the currency in which the account is managed.
+- [9F43 Application Currency Exponent: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f43): EMV tag 9F43, Application Currency Exponent: format n 1, length 1, source ICC, template 70 or 77. Indicates the implied position of the decimal point from.
+- [9F44 Application Currency Exponent: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f44): EMV tag 9F44, Application Currency Exponent: format n 1, length 1, source ICC, template 70 or 77. Indicates the implied position of the decimal point from.
+- [9F45 Data Authentication Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f45): EMV tag 9F45, Data Authentication Code: format b, length 2, source ICC. An issuer assigned value that is retained by the terminal during the verification.
+- [9F46 ICC Public Key Certificate: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f46): EMV tag 9F46, ICC Public Key Certificate: format b, length NI, source ICC, template 70 or 77. ICC Public Key certified by the issuer.
+- [9F47 ICC Public Key Exponent: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f47): EMV tag 9F47, ICC Public Key Exponent: format b, length 1 to 3, source ICC, template 70 or 77. ICC Public Key Exponent used for the verification of the.
+- [9F48 ICC Public Key Remainder: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f48): EMV tag 9F48, ICC Public Key Remainder: format b, length NIC - NI + 42, source ICC, template 70 or 77. Remaining digits of the ICC Public Key Modulus.
+- [9F49 Dynamic Data Authentication Data Object List (DDOL): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f49): EMV tag 9F49, Dynamic Data Authentication Data Object List (DDOL): format b, length up to 252, source ICC, template 70 or 77. List of data objects (tag.
+- [9F4A Static Data Authentication Tag List: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f4a): EMV tag 9F4A, Static Data Authentication Tag List: format -, length var, source ICC, template 70 or 77. List of tags of primitive data objects defined in.
+- [9F4B Signed Dynamic Application Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f4b): EMV tag 9F4B, Signed Dynamic Application Data: format b, length NIC, source ICC, template 77 or 80. Digital signature on critical application parameters.
+- [9F4C ICC Dynamic Number: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f4c): EMV tag 9F4C, ICC Dynamic Number: format b, length 2-8, source ICC. Time-variant number generated by the ICC, to be captured by the terminal.
+- [9F4D Log Entry: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f4d): EMV tag 9F4D, Log Entry: format b, length 2, source ICC, template BF0C. Provides the SFI of the Transaction Log file and its number of records.
+- [9F4E Merchant Name and Location: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f4e): EMV tag 9F4E, Merchant Name and Location: format ans, length var, source Terminal. Indicates the name and location of the merchant.
+- [9F4F Log Format: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f4f): EMV tag 9F4F, Log Format: format b, length var, source ICC. List (in tag and length format) of data objects representing the logged data elements that are.
+- [9F50 Offline Accumulator Balance: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f50): EMV tag 9F50, Offline Accumulator Balance: format n 12, length 6, source ICC. Kernel 2: the offline accumulator balance (M/Chip Advance).
+- [9F51 Application Currency Code / DRDOL: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f51): EMV tag 9F51, Application Currency Code / DRDOL: format n 3, length 2, source ICC, template 70 or 77. Application currency code for M/Chip (also DRDOL in.
+- [9F52 Application Default Action (ADA) / Terminal Compatibility Indicator: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f52): EMV tag 9F52, Application Default Action (ADA) / Terminal Compatibility Indicator: format b, length 2, source ICC, template 70 or 77. Card issuer action.
+- [9F53 Consecutive Transaction Limit (International) / Transaction Category Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f53): EMV tag 9F53, Consecutive Transaction Limit (International) / Transaction Category Code: format b, length 1, source ICC, template 70 or 77. Mastercard.
+- [9F54 Cumulative Total Transaction Amount Limit: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f54): EMV tag 9F54, Cumulative Total Transaction Amount Limit: format n 12, length 6, source ICC, template 70 or 77. Cumulative total transaction amount limit.
+- [9F55 Geographic Indicator / Issuer Authentication Flags: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f55): EMV tag 9F55, Geographic Indicator / Issuer Authentication Flags: format b, length 1, source ICC, template 70 or 77. M/Chip geographic indicator; CAP IAF.
+- [9F56 Issuer Authentication Indicator / Issuer Proprietary Bitmap (IPB): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f56): EMV tag 9F56, Issuer Authentication Indicator / Issuer Proprietary Bitmap (IPB): format b, length var, source ICC, template 70 or 77. Indicates whether.
+- [9F57 Issuer Country Code: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f57): EMV tag 9F57, Issuer Country Code: format n 3, length 2, source ICC, template 70 or 77. Issuer country code for M/Chip.
+- [9F58 Lower Consecutive Offline Limit (Card Check): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f58): EMV tag 9F58, Lower Consecutive Offline Limit (Card Check): format b, length 1, source ICC, template 70 or 77. Lower consecutive offline limit checked by.
+- [9F59 Upper Consecutive Offline Limit (Card Check): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f59): EMV tag 9F59, Upper Consecutive Offline Limit (Card Check): format b, length 1, source ICC, template 70 or 77. Upper consecutive offline limit checked by.
+- [9F5A Application Program Identifier (Program ID): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f5a): EMV tag 9F5A, Application Program Identifier (Program ID): format b, length 1-16, source ICC, template 70 or 77. Identifies the program under which the.
+- [9F5B Issuer Script Results: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f5b): EMV tag 9F5B, Issuer Script Results: format b, length var, source Terminal. Indicates the result of the terminal script processing (also DF Name in some.
+- [9F5C Cumulative Total Transaction Amount Upper Limit / DS Requested Operator ID: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f5c): EMV tag 9F5C, Cumulative Total Transaction Amount Upper Limit / DS Requested Operator ID: format n 12, length 6, source ICC, template 70 or 77. Upper.
+- [9F5D Available Offline Spending Amount (AOSA): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f5d): EMV tag 9F5D, Available Offline Spending Amount (AOSA): format n 12, length 6, source ICC, template 77 or 80. Kernel 2: the amount still available for.
+- [9F5E Data Storage Identifier (DS ID): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f5e): EMV tag 9F5E, Data Storage Identifier (DS ID): format b, length 8-11, source ICC. Constructed as the PAN padded with PSN, used for Mastercard Data Storage.
+- [9F60 CVC3 (Track 1): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f60): EMV tag 9F60, CVC3 (Track 1): format b, length 2, source ICC, template 77 or 80. Dynamic Card Validation Code for track 1 (PayPass mag-stripe).
+- [9F61 CVC3 (Track 2): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f61): EMV tag 9F61, CVC3 (Track 2): format b, length 2, source ICC, template 77 or 80. Dynamic Card Validation Code for track 2 (PayPass mag-stripe).
+- [9F62 PCVC3 (Track 1): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f62): EMV tag 9F62, PCVC3 (Track 1): format b, length 6, source ICC, template 70 or 77. Bitmap indicating which positions of track 1 discretionary data carry.
+- [9F63 PUNATC (Track 1): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f63): EMV tag 9F63, PUNATC (Track 1): format b, length 6, source ICC, template 70 or 77. Bitmap indicating which positions of track 1 discretionary data carry.
+- [9F64 NATC (Track 1): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f64): EMV tag 9F64, NATC (Track 1): format b, length 1, source ICC, template 70 or 77. Number of ATC digits in track 1 discretionary data.
+- [9F65 PCVC3 (Track 2): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f65): EMV tag 9F65, PCVC3 (Track 2): format b, length 2, source ICC, template 70 or 77. Bitmap indicating which positions of track 2 discretionary data carry.
+- [9F66 Terminal Transaction Qualifiers (TTQ): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f66): EMV tag 9F66, Terminal Transaction Qualifiers (TTQ): format b, length 4, source Terminal. Indicates reader capabilities, requirements and preferences to.
+- [9F67 NATC (Track 2) / MSD Offset: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f67): EMV tag 9F67, NATC (Track 2) / MSD Offset: format b, length 1, source ICC, template 70 or 77. Number of ATC digits in track 2 discretionary data.
+- [9F68 Card Additional Processes: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f68): EMV tag 9F68, Card Additional Processes: format b, length 4, source ICC, template 70 or 77. Indicates the card's additional processing capabilities.
+- [9F69 UDOL / Card Authentication Related Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f69): EMV tag 9F69, UDOL / Card Authentication Related Data: format b, length var, source ICC, template 70 or 77. Unpredictable Number Data Object List.
+- [9F6A Unpredictable Number (Numeric): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f6a): EMV tag 9F6A, Unpredictable Number (Numeric): format n 8, length 4, source Terminal. Numeric unpredictable number for PayPass mag-stripe mode.
+- [9F6B Track 2 Data (contactless): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f6b): EMV tag 9F6B, Track 2 Data (contactless): format b, length up to 19, source ICC, template 70 or 77. Track 2 Data contains the data objects of the track 2.
+- [9F6C Card Transaction Qualifiers (CTQ): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f6c): EMV tag 9F6C, Card Transaction Qualifiers (CTQ): format b, length 2, source ICC, template 77 or 80. Used to indicate to the device the card CVM.
+- [9F6D Mag-stripe Application Version Number (Reader): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f6d): EMV tag 9F6D, Mag-stripe Application Version Number (Reader): format b, length 2, source Terminal. Version number assigned by the payment system for the.
+- [9F6E Form Factor Indicator / Third Party Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f6e): EMV tag 9F6E, Form Factor Indicator / Third Party Data: format b, length 4+, source ICC, template 77 or 80. Indicates the form factor of the consumer.
+- [9F6F DS Slot Management Control: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f6f): EMV tag 9F6F, DS Slot Management Control: format b, length 1, source ICC. Contains the data storage slot management control (Mastercard Data Storage, Book.
+- [9F70 Protected Data Envelope 1: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f70): EMV tag 9F70, Protected Data Envelope 1: format b, length up to 192, source ICC. Protected data envelope for Mastercard Data Storage.
+- [9F71 Protected Data Envelope 2: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f71): EMV tag 9F71, Protected Data Envelope 2: format b, length up to 192, source ICC. Protected data envelope for Mastercard Data Storage.
+- [9F72 Protected Data Envelope 3: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f72): EMV tag 9F72, Protected Data Envelope 3: format b, length up to 192, source ICC. Protected data envelope for Mastercard Data Storage.
+- [9F73 Protected Data Envelope 4: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f73): EMV tag 9F73, Protected Data Envelope 4: format b, length up to 192, source ICC. Protected data envelope for Mastercard Data Storage.
+- [9F74 Protected Data Envelope 5: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f74): EMV tag 9F74, Protected Data Envelope 5: format b, length up to 192, source ICC. Protected data envelope for Mastercard Data Storage.
+- [9F75 Unprotected Data Envelope 1: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f75): EMV tag 9F75, Unprotected Data Envelope 1: format b, length up to 192, source ICC. Unprotected data envelope for Mastercard Data Storage.
+- [9F76 Unprotected Data Envelope 2: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f76): EMV tag 9F76, Unprotected Data Envelope 2: format b, length up to 192, source ICC. Unprotected data envelope for Mastercard Data Storage.
+- [9F77 VLP Funds Limit: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f77): EMV tag 9F77, VLP Funds Limit: format n 12, length 6, source ICC, template 70 or 77. Visa Low-value Payment funds limit on the card.
+- [9F78 VLP Single Transaction Limit: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f78): EMV tag 9F78, VLP Single Transaction Limit: format n 12, length 6, source ICC, template 70 or 77. Visa Low-value Payment single transaction limit.
+- [9F79 VLP Available Funds: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f79): EMV tag 9F79, VLP Available Funds: format n 12, length 6, source ICC, template 70 or 77. Visa Low-value Payment available funds.
+- [9F7A VLP Terminal Support Indicator: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f7a): EMV tag 9F7A, VLP Terminal Support Indicator: format b, length 1, source Terminal. Indicates whether the terminal supports Visa Low-value Payment.
+- [9F7B VLP Terminal Transaction Limit: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f7b): EMV tag 9F7B, VLP Terminal Transaction Limit: format n 12, length 6, source Terminal. Visa Low-value Payment terminal transaction limit.
+- [9F7C Customer Exclusive Data (CED): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f7c): EMV tag 9F7C, Customer Exclusive Data (CED): format b, length up to 32, source ICC, template 77 or 80. Data exclusive to the issuer, returned in the GPO.
+- [9F7D DS Summary 1: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f7d): EMV tag 9F7D, DS Summary 1: format b, length 8 or 16, source ICC, template 77 or 80. Contains the hash of the data stored in the data storage (Mastercard).
+- [9F7E Mobile Support Indicator: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f7e): EMV tag 9F7E, Mobile Support Indicator: format b, length 1, source Terminal. Indicates the reader's mobile support (Mastercard kernel 2).
+- [9F7F Card Production Life Cycle (CPLC) Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f7f): EMV tag 9F7F, Card Production Life Cycle (CPLC) Data: format b, length 42, source ICC. Card production life cycle history data as defined by.
+- [9F8101 Terminal Country Code (Amex proprietary): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/9f8101): EMV tag 9F8101, Terminal Country Code (Amex proprietary): format n 3, length 2, source Terminal. American Express Expresspay: proprietary terminal country.
+- [A5 File Control Information (FCI) Proprietary Template: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/a5): EMV tag A5, File Control Information (FCI) Proprietary Template: format var, length var, source ICC, template 6F. Identifies the data object proprietary.
+- [BF0C File Control Information (FCI) Issuer Discretionary Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/bf0c): EMV tag BF0C, File Control Information (FCI) Issuer Discretionary Data: format var, length up to 222, source ICC, template A5. Issuer discretionary part.
+- [DF01 Reference PIN: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df01): EMV tag DF01, Reference PIN: format n, length var, source ICC. Reference PIN used for offline plaintext PIN verification (proprietary; often used in.
+- [DF4A Transaction Attributes: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df4a): EMV tag DF4A, Transaction Attributes: format b, length 2, source Terminal. QuickPass transaction attributes.
+- [DF4B POS Cardholder Interaction Information: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df4b): EMV tag DF4B, POS Cardholder Interaction Information: format b, length 3, source Terminal. Kernel 2: indicates the result of cardholder interaction on the.
+- [DF60 DS Input (Card): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df60): EMV tag DF60, DS Input (Card): format b, length 8, source ICC. Data storage input value from the card (Mastercard Data Storage).
+- [DF61 DS Digest H: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df61): EMV tag DF61, DS Digest H: format b, length 8, source Terminal. Data storage digest H (Mastercard Data Storage).
+- [DF62 DS ODS Info: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df62): EMV tag DF62, DS ODS Info: format b, length 1, source Terminal. Data storage operator data set info.
+- [DF63 DS ODS Term: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df63): EMV tag DF63, DS ODS Term: format b, length up to 160, source Terminal. Data storage operator data set from the terminal.
+- [DF8101 DS Summary 2: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8101): EMV tag DF8101, DS Summary 2: format b, length 8 or 16, source ICC. Data storage summary 2 (kernel 2).
+- [DF8102 DS Summary 3: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8102): EMV tag DF8102, DS Summary 3: format b, length 8 or 16, source ICC. Data storage summary 3 (kernel 2).
+- [DF8104 Balance Read Before Gen AC: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8104): EMV tag DF8104, Balance Read Before Gen AC: format n 12, length 6, source Terminal. Offline balance read before GENERATE AC (kernel 2).
+- [DF8105 Balance Read After Gen AC: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8105): EMV tag DF8105, Balance Read After Gen AC: format n 12, length 6, source Terminal. Offline balance read after GENERATE AC (kernel 2).
+- [DF8106 Data Needed: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8106): EMV tag DF8106, Data Needed: format b, length var, source Terminal. Kernel 2: list of tags the kernel needs from the reader.
+- [DF8107 CDOL1 Related Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8107): EMV tag DF8107, CDOL1 Related Data: format b, length var, source Terminal. Kernel 2: the data sent in the GENERATE AC command.
+- [DF8108 DS AC Type: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8108): EMV tag DF8108, DS AC Type: format b, length 1, source Terminal. Kernel 2: the AC type requested when data storage is used.
+- [DF8109 DS Input (Term): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8109): EMV tag DF8109, DS Input (Term): format b, length 8, source Terminal. Kernel 2: terminal data storage input.
+- [DF810A DS ODS Info For Reader: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df810a): EMV tag DF810A, DS ODS Info For Reader: format b, length 1, source Terminal. Kernel 2: data storage ODS info for the reader.
+- [DF810B DS Summary Status: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df810b): EMV tag DF810B, DS Summary Status: format b, length 1, source Terminal. Kernel 2: result of the data storage summary check.
+- [DF810C DS Unpredictable Number: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df810c): EMV tag DF810C, DS Unpredictable Number: format b, length 4, source Terminal. Kernel 2: unpredictable number used for data storage.
+- [DF810D DS Operator ID: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df810d): EMV tag DF810D, DS Operator ID: format b, length 8, source Terminal. Kernel 2: the operator identifier for data storage.
+- [DF810E DS Slot Availability: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df810e): EMV tag DF810E, DS Slot Availability: format b, length 1, source ICC. Kernel 2: data storage slot availability.
+- [DF8110 Proceed To First Write Flag: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8110): EMV tag DF8110, Proceed To First Write Flag: format b, length 1, source Terminal. Kernel 2: indicates that the kernel may proceed to the first write.
+- [DF8111 PDOL Related Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8111): EMV tag DF8111, PDOL Related Data: format b, length var, source Terminal. Kernel 2: data sent in GET PROCESSING OPTIONS.
+- [DF8112 Tags To Read: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8112): EMV tag DF8112, Tags To Read: format b, length var, source Terminal. Kernel 2: list of tags to read with GET DATA.
+- [DF8113 DRDOL Related Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8113): EMV tag DF8113, DRDOL Related Data: format b, length var, source Terminal. Kernel 2: data for the RECOVER AC command.
+- [DF8114 Reference Control Parameter: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8114): EMV tag DF8114, Reference Control Parameter: format b, length 1, source Terminal. Kernel 2: P1 of GENERATE AC (AC type and CDA request).
+- [DF8115 Error Indication: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8115): EMV tag DF8115, Error Indication: format b, length 6, source Terminal. Kernel 2: error indication in the outcome parameter set.
+- [DF8116 User Interface Request Data: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8116): EMV tag DF8116, User Interface Request Data: format b, length 22, source Terminal. Kernel 2: data for the user interface request.
+- [DF8117 Card Data Input Capability: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8117): EMV tag DF8117, Card Data Input Capability: format b, length 1, source Terminal. Kernel 2 terminal capability (card data input).
+- [DF8118 CVM Capability - CVM Required: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8118): EMV tag DF8118, CVM Capability - CVM Required: format b, length 1, source Terminal. Kernel 2 CVM capability when a CVM is required.
+- [DF8119 CVM Capability - No CVM Required: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8119): EMV tag DF8119, CVM Capability - No CVM Required: format b, length 1, source Terminal. Kernel 2 CVM capability when no CVM is required.
+- [DF811A Default UDOL: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df811a): EMV tag DF811A, Default UDOL: format b, length 3, source Terminal. Kernel 2 default UDOL (9F6A 04).
+- [DF811B Kernel Configuration: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df811b): EMV tag DF811B, Kernel Configuration: format b, length 1, source Terminal. Kernel 2 configuration bits (mag-stripe / EMV mode support, on-device CVM.
+- [DF811C Max Lifetime of Torn Transaction Log Record: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df811c): EMV tag DF811C, Max Lifetime of Torn Transaction Log Record: format b, length 2, source Terminal. Kernel 2 torn transaction log record lifetime.
+- [DF811D Max Number of Torn Transaction Log Records: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df811d): EMV tag DF811D, Max Number of Torn Transaction Log Records: format b, length 1, source Terminal. Kernel 2 torn transaction log size.
+- [DF811E Mag-stripe CVM Capability - CVM Required: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df811e): EMV tag DF811E, Mag-stripe CVM Capability - CVM Required: format b, length 1, source Terminal. Kernel 2 mag-stripe CVM capability.
+- [DF811F Security Capability: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df811f): EMV tag DF811F, Security Capability: format b, length 1, source Terminal. Kernel 2 security capability (SDA/DDA/CDA support).
+- [DF8120 Terminal Action Code - Default: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8120): EMV tag DF8120, Terminal Action Code - Default: format b, length 5, source Terminal. Kernel 2 TAC default.
+- [DF8121 Terminal Action Code - Denial: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8121): EMV tag DF8121, Terminal Action Code - Denial: format b, length 5, source Terminal. Kernel 2 TAC denial.
+- [DF8122 Terminal Action Code - Online: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8122): EMV tag DF8122, Terminal Action Code - Online: format b, length 5, source Terminal. Kernel 2 TAC online.
+- [DF8123 Reader Contactless Floor Limit: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8123): EMV tag DF8123, Reader Contactless Floor Limit: format n 12, length 6, source Terminal. Kernel 2 contactless floor limit.
+- [DF8124 Reader Contactless Transaction Limit (No On-device CVM): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8124): EMV tag DF8124, Reader Contactless Transaction Limit (No On-device CVM): format n 12, length 6, source Terminal. Kernel 2 contactless limit without.
+- [DF8125 Reader Contactless Transaction Limit (On-device CVM): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8125): EMV tag DF8125, Reader Contactless Transaction Limit (On-device CVM): format n 12, length 6, source Terminal. Kernel 2 contactless limit with on-device.
+- [DF8126 Reader CVM Required Limit: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8126): EMV tag DF8126, Reader CVM Required Limit: format n 12, length 6, source Terminal. Kernel 2 CVM required limit.
+- [DF8127 Time Out Value: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8127): EMV tag DF8127, Time Out Value: format b, length 2, source Terminal. Kernel 2 timer value in milliseconds.
+- [DF8128 IDS Status: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8128): EMV tag DF8128, IDS Status: format b, length 1, source Terminal. Kernel 2 integrated data storage status.
+- [DF8129 Outcome Parameter Set: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8129): EMV tag DF8129, Outcome Parameter Set: format b, length 8, source Terminal. Kernel 2 outcome parameter set.
+- [DF812A DD Card (Track 1): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df812a): EMV tag DF812A, DD Card (Track 1): format ans, length up to 56, source Terminal. Kernel 2 track 1 discretionary data from the card.
+- [DF812B DD Card (Track 2): EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df812b): EMV tag DF812B, DD Card (Track 2): format cn, length up to 11, source Terminal. Kernel 2 track 2 discretionary data from the card.
+- [DF812C Mag-stripe CVM Capability - No CVM Required: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df812c): EMV tag DF812C, Mag-stripe CVM Capability - No CVM Required: format b, length 1, source Terminal. Kernel 2 mag-stripe CVM capability when no CVM is.
+- [DF812D Message Hold Time: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df812d): EMV tag DF812D, Message Hold Time: format n 6, length 3, source Terminal. Kernel 2 message hold time.
+- [DF8130 Hold Time Value: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8130): EMV tag DF8130, Hold Time Value: format b, length 1, source Terminal. Kernel 2 hold time value (relay resistance).
+- [DF8131 Phone Message Table: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8131): EMV tag DF8131, Phone Message Table: format b, length var, source Terminal. Kernel 2 phone message table.
+- [DF8132 Minimum Relay Resistance Grace Period: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8132): EMV tag DF8132, Minimum Relay Resistance Grace Period: format b, length 2, source Terminal. Kernel 2 RRP grace period minimum.
+- [DF8133 Maximum Relay Resistance Grace Period: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8133): EMV tag DF8133, Maximum Relay Resistance Grace Period: format b, length 2, source Terminal. Kernel 2 RRP grace period maximum.
+- [DF8134 Terminal Expected Transmission Time For Relay Resistance C-APDU: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8134): EMV tag DF8134, Terminal Expected Transmission Time For Relay Resistance C-APDU: format b, length 2, source Terminal. Kernel 2 RRP expected C-APDU.
+- [DF8135 Terminal Expected Transmission Time For Relay Resistance R-APDU: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8135): EMV tag DF8135, Terminal Expected Transmission Time For Relay Resistance R-APDU: format b, length 2, source Terminal. Kernel 2 RRP expected R-APDU.
+- [DF8136 Relay Resistance Accuracy Threshold: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8136): EMV tag DF8136, Relay Resistance Accuracy Threshold: format b, length 2, source Terminal. Kernel 2 RRP accuracy threshold.
+- [DF8137 Relay Resistance Transmission Time Mismatch Threshold: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8137): EMV tag DF8137, Relay Resistance Transmission Time Mismatch Threshold: format b, length 1, source Terminal. Kernel 2 RRP mismatch threshold.
+- [DF8301 Measured Relay Resistance Processing Time: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8301): EMV tag DF8301, Measured Relay Resistance Processing Time: format b, length 2, source Terminal. Kernel 2 measured RRP time.
+- [DF8302 RRP Counter: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8302): EMV tag DF8302, RRP Counter: format b, length 1, source Terminal. Kernel 2 relay resistance protocol counter.
+- [DF8303 Device Estimated Transmission Time For Relay Resistance R-APDU: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8303): EMV tag DF8303, Device Estimated Transmission Time For Relay Resistance R-APDU: format b, length 2, source ICC. Kernel 2 device estimated RRP R-APDU time.
+- [DF8304 Device Relay Resistance Entropy: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8304): EMV tag DF8304, Device Relay Resistance Entropy: format b, length 4, source ICC. Kernel 2 device relay resistance entropy.
+- [DF8305 Terminal Relay Resistance Entropy: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8305): EMV tag DF8305, Terminal Relay Resistance Entropy: format b, length 4, source Terminal. Kernel 2 terminal relay resistance entropy.
+- [DF8306 Min Time For Processing Relay Resistance APDU: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8306): EMV tag DF8306, Min Time For Processing Relay Resistance APDU: format b, length 2, source ICC. Kernel 2 device minimum RRP processing time.
+- [DF8307 Max Time For Processing Relay Resistance APDU: EMV Tag Reference](https://iso8583.studio/reference/emv-tags/df8307): EMV tag DF8307, Max Time For Processing Relay Resistance APDU: format b, length 2, source ICC. Kernel 2 device maximum RRP processing time.
+- [payShield Host Commands List & Reference](https://iso8583.studio/reference/payshield-commands): payShield 10K host commands, one page each: 44 commands for key management, PIN, MAC and card verification, with field layouts, examples and error codes.
+- [payShield A0 Command: Generate a Key (Fields, Example, Errors)](https://iso8583.studio/reference/payshield-commands/a0): A0 generates a random DES/TDES or AES working key, returns it encrypted under the LMK and, on request, also under a ZMK or TMK for export. Request and.
+- [payShield A6 Command: Import a Key (ZMK to LMK) (Fields, Example, Errors)](https://iso8583.studio/reference/payshield-commands/a6): A6 takes a key encrypted under a ZMK and returns it encrypted under the LMK, with its check value. Request and response fields, a worked example with test.
+- [payShield A8 Command: Export a Key (LMK to ZMK) (Fields, Example, Errors)](https://iso8583.studio/reference/payshield-commands/a8): A8 takes a key encrypted under the LMK and returns it encrypted under a ZMK or TMK, ready to send to another party. Request and response fields, a worked.
+- [payShield CA Command: Translate PIN from TPK to ZPK (Fields, Example, Errors)](https://iso8583.studio/reference/payshield-commands/ca): CA translates a PIN block from encryption under a terminal PIN key (TPK) to encryption under a zone PIN key (ZPK), optionally changing the PIN block.
+- [payShield CI Command: Translate PIN from DUKPT to ZPK (Legacy) (Fields, Example, Errors)](https://iso8583.studio/reference/payshield-commands/ci): CI translates a PIN block that a DUKPT terminal encrypted with a per-transaction key into a PIN block encrypted under a ZPK. It is the legacy DUKPT.
+- [payShield CY Command: Verify a CVV, CVV2 or CVC (Fields, Example, Errors)](https://iso8583.studio/reference/payshield-commands/cy): CY verifies a card verification value (CVV, CVC, CVV2, CVC2 or iCVV) against the PAN, expiry date and service code under a CVK pair, and answers match or.
+- [payShield G0 Command: Translate PIN from DUKPT to ZPK (Fields, Example, Errors)](https://iso8583.studio/reference/payshield-commands/g0): G0 translates a PIN block encrypted with a DUKPT transaction key into a PIN block encrypted under a ZPK, deriving the transaction key inside the HSM from.
+- [payShield GK Command: Export a Key under an RSA Public Key (Fields, Example, Errors)](https://iso8583.studio/reference/payshield-commands/gk): On a payShield, host command GK takes a symmetric key encrypted under the LMK and returns it encrypted under an RSA public key, so that the holder of the.
+- [payShield M6 Command: Generate a MAC (Fields, Example, Errors)](https://iso8583.studio/reference/payshield-commands/m6): M6 calculates a message authentication code over a block of data with a TAK or ZAK, using the ISO 9797-1 algorithm and padding method named in the.
+- [payShield NC Command: Diagnostics and LMK Check Value (Fields, Example, Errors)](https://iso8583.studio/reference/payshield-commands/nc): NC runs the HSM self-test and returns the check value of the loaded LMK and the firmware number. Request and response fields, a worked example with test.
+
+## Practice labs
+
+- [Payment Crypto Practice Labs: TR-31, PIN, DUKPT, ARQC, MAC](https://iso8583.studio/labs): Six guided exercises with test keys and a self-check: build a TR-31 key block, translate a PIN block, derive DUKPT AES keys, verify an ARQC, decode a 0210 and fix a retail MAC.
+- [Lab: Derive a DUKPT AES Working Key from a KSN (X9.24-3)](https://iso8583.studio/labs/dukpt-aes-working-key): A guided exercise: from the X9.24-3 sample BDK and a KSN, derive the AES DUKPT transaction key and PIN encryption key, then check them in your browser.
+- [Lab: Generate and Verify an EMV ARQC, Then Build the ARPC](https://iso8583.studio/labs/generate-verify-arqc): A guided exercise: derive a UDK from a test IMK, recompute an ARQC with ISO 9797-1 algorithm 3, build the ARPC, and check each value in your browser.
+- [Lab: Send an ISO 8583 0200 and Decode the 0210](https://iso8583.studio/labs/host-simulator-0200-0210): A guided exercise: run the ISO8583Studio host simulator, send a 0200 purchase, and decode a 0210 from its hex: length header, MTI, bitmap and fields.
+- [Lab: Calculate a Retail MAC (ISO 9797-1 Alg 3) and Fix a Broken One](https://iso8583.studio/labs/retail-mac-iso-9797-alg-3): A guided exercise: compute an ANSI X9.19 retail MAC with a test key, then debug a rejected MAC the way you would in an integration, and check both in your browser.
+- [Lab: Build a TR-31 Key Block for a ZPK (Version D)](https://iso8583.studio/labs/tr31-key-block-zpk): A guided exercise: wrap a test zone PIN key in a TR-31 / X9.143 version D key block under an AES KBPK, set the header, and check the block in your browser.
+- [Lab: Translate a PIN Block from TPK to ZPK (payShield CA)](https://iso8583.studio/labs/translate-pin-block-tpk-to-zpk): A guided exercise: decrypt an ISO format 0 PIN block under a test TPK and re-encrypt it under a ZPK, the way payShield CA does, then check your result in the browser.
+
+## Documentation and download
+
+- [ISO 8583 Simulator & Payment Tools Documentation](https://iso8583.studio/docs): Documentation for the ISO 8583 host, HSM, POS and APDU simulators and reference pages for the EMV, PIN block, DUKPT, key, MAC and cryptography tools.
+- [How to Contribute](https://iso8583.studio/docs/contributing): Contribute to ISO8583Studio — Kotlin Multiplatform development setup, prerequisites, project layout, code style and the pull-request flow.
+- [Install ISO8583Studio on Windows, macOS & Linux](https://iso8583.studio/docs/installation): How to install ISO8583Studio: the Windows and macOS installers, building from source on Linux with JDK 17+, and packaging a native installer.
+- [ISO8583Studio Versions & Release Notes](https://iso8583.studio/docs/versions): ISO8583Studio release versions — current release, download links and the release channel on GitHub.
+- [Download Free ISO8583 Simulator (Windows, macOS)](https://iso8583.studio/download): Free ISO8583 simulator download for Windows and macOS: host, payShield HSM, POS, APDU, ATM and switch simulators plus 70+ PIN block, DUKPT, TR-31, EMV, CVV and MAC tools.
+
+## Services and Pro
+
+- [Cloud ISO8583 Host, HSM & POS Simulators](https://iso8583.studio/cloud-simulators): Hosted ISO8583 host, Thales payShield HSM, POS, card, acquirer and issuer simulators with stable endpoints for CI pipelines and distributed teams. No hardware needed.
+- [EMV Certification Services: L1, L2, L3](https://iso8583.studio/emv-certification): EMV Level 1, 2 and 3 certification and development services: kernel expertise, pre-certification testing and lab submission support.
+- [Kernel Development & Hardware Integration](https://iso8583.studio/kernel): Android kernel customization, device driver development and payment hardware integration for smart POS devices.
+- [ISO 8583 Payment Middleware & Switch Routing](https://iso8583.studio/middleware): ISO 8583 payment middleware: BIN and rule-based routing, protocol translation between ISO 8583, JSON, XML and REST, retries, reversals and full transaction traces.
+- [ISO8583Studio Pro: Hosted Simulators & Certification Packs](https://iso8583.studio/pro): ISO8583Studio Pro: hosted host and HSM simulator endpoints, scheme certification packs, unlimited scripted test suites and priority support. Register for early access.
+
+## Blog
+
+- [Payment Testing Blog: ISO 8583, EMV, HSM Guides](https://iso8583.studio/blogs): Guides on ISO8583 message formats, MTIs, response codes, EMV cryptograms, Thales payShield HSM commands, PIN blocks, DUKPT and TR-31 key blocks, written for payment testers and integrators.
+- [AES Encryption and Decryption: Modes, IVs, and Padding for Testers](https://iso8583.studio/blogs/aes-encryption-decryption-guide): Practical AES-128/192/256 guide: ECB, CBC, CTR, IV rules, padding, and how to test encryption flows with ISO8583Studio.
+- [APDU Simulator: Smart Card Commands for EMV Testing](https://iso8583.studio/blogs/apdu-simulator-smart-card-commands): Understand APDU structure and core EMV commands—SELECT, READ RECORD, GET PROCESSING OPTIONS—and test them with ISO8583Studio.
+- [APDU Status Words: Complete List of SW1 SW2 Codes](https://iso8583.studio/blogs/apdu-status-words-complete-list): Every APDU status word from 9000 to 6F00: the ISO 7816-4 meaning, the EMV reading and what the terminal does next. Includes 61xx, 63Cx retry counters, 6A82, 6A83, 6983 and 6985.
+- [CVV and CVC: Generation, Validation, and the CVV1/CVV2/iCVV Family](https://iso8583.studio/blogs/cvv-generation-validation): Learn how CVV/CVC codes are generated with DES-based schemes, how CVV1/CVV2/iCVV differ, and how to test validation without leaking secrets.
+- [DEA Key Management: Hierarchies, ZMK, ZPK, ZAK, ZEK, and Exchange Protocols](https://iso8583.studio/blogs/dea-key-management-guide): Understand DEA-style key hierarchies and roles of ZMK, ZPK, ZAK, and ZEK—plus exchange patterns for payment hosts and HSM testing.
+- [DES and Triple DES Encryption: Testing ECB and CBC in Payment Labs](https://iso8583.studio/blogs/des-3des-encryption-testing): Test DES and Triple DES in ECB and CBC modes: key parity, IV handling, and practical encryption checks with ISO8583Studio.
+- [DUKPT Key Derivation Explained: BDK, IPEK, Future Keys, and AES DUKPT](https://iso8583.studio/blogs/dukpt-key-derivation-guide): DUKPT derived step by step with the ANSI X9.24 test vectors: KSN layout, BDK to IPEK, transaction keys, PIN and MAC variants, and the AES DUKPT derivation block.
+- [EMV ATR Parser: Reading Answer-to-Reset on Smart Cards](https://iso8583.studio/blogs/emv-atr-parser-smart-card): Decode smart card ATR bytes: TS, T0, T1, historical bytes, and protocol info for EMV and payment testing with ISO8583Studio.
+- [EMV Cryptogram Validation: ARQC, ARPC, and Application Cryptograms Explained](https://iso8583.studio/blogs/emv-cryptogram-validation): Validate EMV cryptograms with confidence: ARQC vs ARPC, Application Cryptogram roles, and EMV 4.1/4.2 crypto concepts for issuer and acquirer testing.
+- [EMV DDA Verification: A Practical Guide to Dynamic Data Authentication](https://iso8583.studio/blogs/emv-dda-verification-guide): Learn how EMV Dynamic Data Authentication works, how ICC dynamic signatures are built, and how to verify DDA with ISO8583Studio.
+- [Static Data Authentication (SDA): Certificates, Hashes, and Verification Steps](https://iso8583.studio/blogs/emv-sda-verification-guide): Understand EMV Static Data Authentication: what SDA proves, how issuer PK certificates chain, and how to verify SDA with structured test data.
+- [EMV Tag Parser Guide: BER-TLV, Nested Objects, and Practical Debugging](https://iso8583.studio/blogs/emv-tag-parser-guide): Parse EMV TLV data with confidence: BER-TLV structure, constructed vs primitive tags, and how to use ISO8583Studio’s EMV tag parser effectively.
+- [Complete List of EMV Tags (254) With Format and Meaning](https://iso8583.studio/blogs/emv-tags-complete-list): Every EMV tag from 42 to DF8130: name, who creates it (card, terminal, issuer), format, length, the template it lives in and what it means. Sorted by tag, searchable.
+- [Format-Preserving Encryption (FPE): FF1, FF3, and PAN-Friendly Tokenization](https://iso8583.studio/blogs/format-preserving-encryption-fpe): Learn FPE basics, FF1 and FF3 schemes, PAN encryption patterns, and tokenization testing with ISO8583Studio.
+- [Futurex HSM Key Calculator: Formats, Derivation, and Import/Export](https://iso8583.studio/blogs/futurex-hsm-key-calculator): Understand Futurex key formats, derivation paths, and import/export checks for HSM-backed payment testing with ISO8583Studio.
+- [Getting Started: How to Install ISO8583Studio on Windows, macOS, and Linux](https://iso8583.studio/blogs/getting-started-installation-guide): Step-by-step install for ISO8583Studio on Windows, Mac, and Linux: downloads, first launch, permissions, and a quick UI tour.
+- [Hash Functions for Payment Testing: MD5, SHA-1, SHA-256, and SHA-512](https://iso8583.studio/blogs/hash-functions-md5-sha-guide): Compare MD5, SHA-1, SHA-256, and SHA-512 for integrity checks and legacy systems—and what to use in new payment designs.
+- [HMAC-SHA256 vs CMAC-AES: Choosing the Right Message Authentication Approach](https://iso8583.studio/blogs/hmac-cmac-calculation): Compare HMAC-SHA256 and CMAC-AES for payment systems: strengths, common profiles, implementation notes, and testing patterns that scale.
+- [REST API Mode: Testing Payment Endpoints with JSON and XML](https://iso8583.studio/blogs/host-simulator-rest-api-testing): Use ISO8583Studio Host Simulator REST mode to exercise JSON/XML payment APIs, payloads, and realistic HTTP semantics alongside ISO workflows.
+- [Host Simulator Setup Guide: Gateways, Modes, and TCP/IP Basics](https://iso8583.studio/blogs/host-simulator-setup-guide): Configure ISO8583Studio’s Host Simulator: Server, Client, and Proxy modes, TCP/IP, and gateway types for realistic payment testing.
+- [Host Simulator TCP/IP: Ports, TLS, and Reliable Connection Testing](https://iso8583.studio/blogs/host-simulator-tcp-connections): Master TCP/IP testing with ISO8583Studio: ports, listeners, TLS/SSL considerations, and connection lifecycle for payment integrations.
+- [Transaction Rules: Conditional Responses and Response Code Configuration](https://iso8583.studio/blogs/host-simulator-transaction-rules): Model realistic host behavior with ISO8583Studio: transaction rules, conditional responses, and configurable response codes for payment testing.
+- [Unsolicited Messages, Reversals, and Network Management in Host Simulation](https://iso8583.studio/blogs/host-simulator-unsolicited-messages): Simulate unsolicited messages, reversal flows, and network management traffic with ISO8583Studio’s Host Simulator for realistic payment testing.
+- [HSM Simulator Introduction: Why Payment Teams Simulate PayShield 10K](https://iso8583.studio/blogs/hsm-simulator-introduction): Learn what an HSM does, why software simulation matters, and how ISO8583Studio’s PayShield 10K–compatible HSM Simulator accelerates payment development.
+- [HSM Key Management: LMKs, GK, Import/Export, and Key Types Explained](https://iso8583.studio/blogs/hsm-simulator-key-management): Understand LMK storage, key generation (GK), import/export, and key types in PayShield-style HSM workflows using ISO8583Studio’s HSM Simulator.
+- [PayShield 10K Commands in ISO8583Studio: NC, A0/A1, CA/CB, and More](https://iso8583.studio/blogs/hsm-simulator-payshield-commands): payShield 10K host commands NC, A0 and CA decoded field by field with the test LMK: framing, key generation, PIN translation and the error codes they return.
+- [PIN Translation, Verification, and PIN Block Formats in HSM Workflows](https://iso8583.studio/blogs/hsm-simulator-pin-operations): Learn how PayShield-style HSMs handle PIN translation and verification, PIN block formats (ISO-0, ISO-1, etc.), and safe testing with ISO8583Studio.
+- [ISO 4217 Currency Codes: Complete List for ISO 8583](https://iso8583.studio/blogs/iso4217-currency-codes-iso8583): All 154 ISO 4217 currencies with numeric code and minor-unit exponent, checked against the ISO list of September 2026, plus the special codes, and how ISO 8583 DE 49, 50 and 51 and EMV tag 5F2A use them.
+- [ISO 8583 Bitmaps Explained: Primary, Secondary, and How to Read the Flags](https://iso8583.studio/blogs/iso8583-bitmap-explained): How ISO 8583 primary and secondary bitmaps declare field presence, with a complete 0200 message decoded bit by bit and the effect of one wrong bit.
+- [ISO 8583 Data Elements: Complete List of Fields 1 to 128](https://iso8583.studio/blogs/iso8583-data-elements-complete-list): Every ISO 8583 field from DE 1 to DE 128 with its name, format (n, an, ans, b, LLVAR, LLLVAR), length and what it carries, next to the host simulator's default packing.
+- [ISO 8583 Field Types and Formats: AN, N, B, Fixed vs LLVAR, and Parsing Discipline](https://iso8583.studio/blogs/iso8583-field-types-and-formats): Master ISO 8583 data element types—alphanumeric, numeric, binary—and length conventions like LLVAR/LLLVAR so your parsers stay aligned with specs.
+- [How to Parse ISO 8583 Messages with ISO8583Studio: A Step-by-Step Tutorial](https://iso8583.studio/blogs/iso8583-message-parser-tutorial): Step-by-step: parse ISO 8583 messages in ISO8583Studio—MTI, bitmaps, fields, EMV checks, and exporting results for QA and certification evidence.
+- [ISO 8583 Message Type Indicators (MTI): Structure, Classes, and Common Values](https://iso8583.studio/blogs/iso8583-message-type-indicators): Decode the four ISO 8583 MTI digits, follow an 0800/0810 echo test and a reversal's DE 90 byte by byte, and look up every MTI with its reply.
+- [ISO 8583 Processing Codes (Field 3): Transaction Types, Account Types, and Safe Parsing](https://iso8583.studio/blogs/iso8583-processing-codes-guide): ISO 8583 Field 3 processing codes: the transaction type and account type tables, with an ATM withdrawal and a balance inquiry decoded field by field.
+- [ISO 8583 Response Codes (Field 39): Common Values, Meaning, and Decline Triage](https://iso8583.studio/blogs/iso8583-response-codes-reference): A practical guide to ISO 8583 Field 39 response codes—what they mean, how to triage declines, and how to avoid mistaking format errors for issuer decisions.
+- [ISO8583Studio vs Manual Payment Testing: A 0200/0210 and PIN Translation Walkthrough](https://iso8583.studio/blogs/iso8583-studio-vs-manual-testing): Manual ISO 8583 testing compared with ISO8583Studio, step by step: one 0200/0210 authorization against the Host Simulator and one TPK-to-ZPK PIN translation with real test values.
+- [Keyshare Generator Guide: Splitting Keys, XOR Components, and Verification](https://iso8583.studio/blogs/keyshare-generator-guide): Run a practical key ceremony: split keys into components, combine with XOR, verify with KCVs, and test safely using ISO8583Studio.
+- [How Kyber Keeps Secrets Safe from Quantum Computers: ML-KEM Explained and Runnable](https://iso8583.studio/blogs/kyber-post-quantum-key-exchange-explained): CRYSTALS-Kyber (ML-KEM, FIPS 203) in two parts: an explainer in plain words a 4th grader can follow, then the paper's real math. With a narrated video, interactive demos and a lab that runs the algorithm in your browser.
+- [MAC Calculation for Payments: ISO 9797-1, ANSI X9.9/X9.19, and Retail MAC](https://iso8583.studio/blogs/mac-calculation-iso9797): Payment MAC algorithms explained: ISO 9797-1 modes, ANSI X9.9 vs X9.19, Algorithm 1/3, and retail MAC pitfalls for integrators and testers.
+- [Mastercard CVC3 for Contactless: Dynamic Codes, UN, and ATC Explained](https://iso8583.studio/blogs/mastercard-cvc3-calculation): Understand Mastercard CVC3 for contactless: dynamic cryptograms, UN, ATC, and what to log when contactless CVM tests fail in the lab.
+- [Merchant Category Codes (MCC): Complete List by Range](https://iso8583.studio/blogs/merchant-category-codes-mcc-list): Every merchant category code: all 981 MCCs with descriptions by range, from 0742 to 9950, as carried in ISO 8583 field 18. Includes 5411 grocery, 5812 restaurants, 6011 ATM and 7995 gambling.
+- [Payment Integration Testing: An End-to-End Workflow That Survives Production](https://iso8583.studio/blogs/payment-integration-testing-guide): A practical end-to-end payment integration testing workflow: scenarios, environments, regression strategy, and best practices for ISO8583 systems.
+- [PCI DSS and Payment Testing: Test-Data Rules and What a Simulator Does and Doesn't Cover](https://iso8583.studio/blogs/pci-compliance-testing-tools): PCI DSS rules for payment test environments: no live PANs, no stored PIN blocks or CVVs, test keys only. What a payment simulator can prove for PCI work, what it cannot, and the negative tests worth automating.
+- [PIN Block Calculator Guide: Generate, Validate, and Debug AES PIN Blocks](https://iso8583.studio/blogs/pin-block-calculator-guide): Step-by-step guide to PIN block calculators: test vectors, validation checks, and AES PIN blocks for modern payment integrations.
+- [PIN Block Formats: Complete List, ISO 9564 0 to 4 and OEM](https://iso8583.studio/blogs/pin-block-formats-complete-list): All ISO 9564 PIN block formats 0, 1, 2, 3 and 4 plus ANSI X9.8, VISA, OEM and ECI variants, with byte layouts, worked examples for one PIN and PAN, and when each is allowed.
+- [ISO 9564 PIN Block Formats 0–4: What They Are and How They Differ](https://iso8583.studio/blogs/pin-block-formats-iso9564): ISO 9564 PIN block formats 0 to 4 built nibble by nibble for one test PIN and PAN, with the TDES and AES encryption steps and the usual translation mistakes.
+- [IBM 3624 PIN Offset Explained: Natural PIN, Decimalization, and Verification](https://iso8583.studio/blogs/pin-offset-ibm3624-method): Learn IBM 3624 PIN offset: natural PIN, decimalization table, offset calculation, and how testers validate PIN transformation end-to-end.
+- [PIN Verification Value (PVV): How Visa PVV Is Generated and Checked](https://iso8583.studio/blogs/pin-verification-value-pvv): The Visa PVV algorithm step by step with a worked test vector: building the TSP, TDES under the PVK pair, digit selection, and why verification fails.
+- [RSA Key Generation and Testing: Sizes, Formats, and Sign/Verify Flows](https://iso8583.studio/blogs/rsa-key-generation-testing): Generate and test RSA key pairs: key sizes, DER vs PEM, and signing workflows for payment and HSM integration with ISO8583Studio.
+- [Testing Without a Hardware HSM: Speed, Savings, and Safer Dev Workflows](https://iso8583.studio/blogs/testing-without-hardware-hsm): Why teams simulate PayShield-style HSMs in software: lower cost, faster iteration, CI-friendly workflows, and clearer handoffs to certification labs.
+- [Thales HSM Key Calculator: ZMK, ZPK, TMK, TPK, and Key Check Values](https://iso8583.studio/blogs/thales-hsm-key-calculator): ZMK, ZPK, TMK and TPK on a Thales payShield, worked through with numbers: three components to a ZMK, a ZPK exported under it, LMK storage and key check values.
+- [Thales payShield Host Commands: Complete List of 41 Commands](https://iso8583.studio/blogs/thales-payshield-host-commands-complete-list): Every Thales payShield 10K host command the ISO8583Studio HSM simulator implements, with command and response codes, grouped by key management, PIN, MAC, data encryption, RSA and diagnostics, plus the error codes.
+- [TR-31 Key Blocks Explained: Header Fields, Key Usage, and Mode of Use](https://iso8583.studio/blogs/tr31-key-block-guide): A TR-31 key block decoded character by character and rebuilt from its inputs: header fields, key usage, mode of use, derived keys, MAC and encryption.
+- [Troubleshooting ISO8583 Transactions: Common Errors, Parsing, and Log Discipline](https://iso8583.studio/blogs/troubleshooting-iso8583-transactions): Debug ISO8583 transactions faster: typical failure modes, field-level tips, message parsing, and how structured logs beat guesswork in production incidents.
+- [Understanding the ISO 8583 Message Format: Structure, Fields, and Real-World Variants](https://iso8583.studio/blogs/understanding-iso8583-message-format): Learn ISO 8583 message anatomy: MTI, bitmaps, fixed and variable fields, and how implementations differ—plus how ISO8583Studio helps you inspect bytes.
+- [What Is ISO8583Studio? Payment Simulators and 77 Tools on Windows, macOS and Linux](https://iso8583.studio/blogs/what-is-iso8583-studio): ISO8583Studio is a free, open-source desktop app for payment developers: an ISO 8583 host, a payShield 10K HSM simulator, POS and APDU simulators and 77 EMV, PIN, key and MAC tools, 63 of them also in the browser.
+
+## About
+
+- [About ISO8583Studio: who builds it and why](https://iso8583.studio/about): ISO8583Studio is a free, open-source payment testing workbench built and maintained by Sourabh Kaushik and published by AiCortext Solutions Pvt. Ltd. What it is, why it exists and how it is built.
+- [Sourabh Kaushik: maintainer of ISO8583Studio](https://iso8583.studio/authors/sourabh-kaushik): Payments engineer, maintainer of ISO8583Studio and author of its guides on ISO 8583, EMV, Thales payShield HSM emulation, PIN blocks, DUKPT and TR-31 key blocks.
+- [ISO8583Studio vs Single-Layer HSM and Crypto Tools](https://iso8583.studio/compare): A facts-only capability table: what single-layer HSM or crypto tools cover and what ISO8583Studio covers across card, POS, ISO 8583 host and HSM.
+- [Contact ISO8583Studio: Support, Certification & Middleware](https://iso8583.studio/contact): Talk to the ISO8583Studio team — certification and middleware engagements, support, bug reports and feature requests.
+- [End-to-End Payment Test: Card, POS, Host, HSM](https://iso8583.studio/end-to-end): One chip-and-PIN test transaction, hop by hop: the card's ARQC, the POS 0200 with DE 55, the ISO 8583 host, payShield PIN translation and the 0210.
+- [Privacy Policy](https://iso8583.studio/privacy-policy): How ISO8583Studio handles your data: the desktop app keeps keys and test data on your machine; the website uses analytics and an enquiry form.
+- [Terms and Conditions](https://iso8583.studio/terms-and-conditions): Terms for the ISO8583Studio desktop app, free and open source under the GNU AGPL v3: your rights, copyleft obligations and the warranty disclaimer.
