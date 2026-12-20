@@ -2,6 +2,7 @@
 title: "Transaction Rules: Conditional Responses and Response Code Configuration"
 description: "Model realistic host behavior with ISO8583Studio: transaction rules, conditional responses, and configurable response codes for payment testing."
 date: "2025-04-10"
+updated: "2026-12-17"
 tags: [transaction-rules, response-codes, host-simulator, testing]
 tools: [/simulator/host]
 category: "Host Simulator"

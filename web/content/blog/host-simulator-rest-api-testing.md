@@ -2,6 +2,7 @@
 title: "REST API Mode: Testing Payment Endpoints with JSON and XML"
 description: "Use ISO8583Studio Host Simulator REST mode to exercise JSON/XML payment APIs, payloads, and realistic HTTP semantics alongside ISO workflows."
 date: "2025-04-05"
+updated: "2026-12-17"
 tags: [REST, JSON, payment-API, host-simulator]
 tools: [/simulator/host]
 category: "Host Simulator"

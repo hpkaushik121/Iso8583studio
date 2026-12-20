@@ -2,6 +2,7 @@
 title: "DES and Triple DES Encryption: Testing ECB and CBC in Payment Labs"
 description: "Test DES and Triple DES in ECB and CBC modes: key parity, IV handling, and practical encryption checks with ISO8583Studio."
 date: "2025-06-10"
+updated: "2026-12-17"
 tags: [DES, 3DES, TDES, encryption, payment testing]
 tools: [des-calculator]
 category: "Cryptography"

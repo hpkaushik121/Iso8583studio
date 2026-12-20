@@ -2,6 +2,7 @@
 title: "IBM 3624 PIN Offset Explained: Natural PIN, Decimalization, and Verification"
 description: "Learn IBM 3624 PIN offset: natural PIN, decimalization table, offset calculation, and how testers validate PIN transformation end-to-end."
 date: "2025-07-22"
+updated: "2026-12-17"
 tags: [IBM 3624, PIN offset, PIN verification, banking, payment security]
 tools: [pin-offset-ibm-3624]
 category: "PIN Security"

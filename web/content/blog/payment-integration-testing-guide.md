@@ -2,6 +2,7 @@
 title: "Payment Integration Testing: An End-to-End Workflow That Survives Production"
 description: "A practical end-to-end payment integration testing workflow: scenarios, environments, regression strategy, and best practices for ISO8583 systems."
 date: "2025-08-15"
+updated: "2026-12-17"
 tags: [integration testing, ISO8583, payments, QA, certification]
 tools: [/simulator/host]
 category: "Use Cases"

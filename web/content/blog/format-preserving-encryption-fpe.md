@@ -2,6 +2,7 @@
 title: "Format-Preserving Encryption (FPE): FF1, FF3, and PAN-Friendly Tokenization"
 description: "Learn FPE basics, FF1 and FF3 schemes, PAN encryption patterns, and tokenization testing with ISO8583Studio."
 date: "2025-06-22"
+updated: "2026-12-17"
 tags: [FPE, FF1, FF3, tokenization, PCI]
 tools: [fpe-calculator]
 category: "Cryptography"

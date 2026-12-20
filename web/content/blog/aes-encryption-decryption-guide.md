@@ -2,6 +2,7 @@
 title: "AES Encryption and Decryption: Modes, IVs, and Padding for Testers"
 description: "Practical AES-128/192/256 guide: ECB, CBC, CTR, IV rules, padding, and how to test encryption flows with ISO8583Studio."
 date: "2025-06-15"
+updated: "2026-12-17"
 tags: [AES, encryption, CBC, CTR, payment testing]
 tools: [aes-calculator]
 category: "Cryptography"

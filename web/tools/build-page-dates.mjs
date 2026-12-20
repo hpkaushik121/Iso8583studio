@@ -19,7 +19,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,7 +58,7 @@ function dataImports(file) {
 function dates(files) {
   const tracked = files.filter((f) => existsSync(f));
   if (!tracked.length) return undefined;
-  const rel = tracked.map((f) => f.slice(ROOT.length + 1));
+  const rel = tracked.map((f) => relative(ROOT, f));
   const log = git('log', '--format=%cs', '--', ...rel).split('\n').filter(Boolean);
   if (!log.length) return undefined;
   return { published: log[log.length - 1], modified: log[0] };
@@ -72,6 +72,32 @@ for (const r of routes()) {
 // The per-tool pages share one component and one data module.
 const toolsApp = dates([join(SITE_DIR, 'tools-app.ts'), join(SITE_DIR, 'tools-app.data.ts')]);
 if (toolsApp) entries['/tools/app/*'] = toolsApp;
+// The reference and labs sections are routed from their own routes files
+// (reference.routes.ts, labs.routes.ts), which routes() does not read. Each
+// index page and each family of detail pages is dated from its component plus
+// the data modules it renders from. A detail family shares one entry, like the
+// per-tool pages: its rows all live in the same data files.
+const site = (f) => join(SITE_DIR, f);
+// The generated row modules in src/app/content are not in git; date them by
+// what tools/build-reference.mjs builds them from.
+const EMV_TAG_SOURCE = join(ROOT, '../iso-core-lib/src/commonMain/kotlin/ai/cortex/core/EmvTags.kt');
+const HSM_SOURCE = join(ROOT, 'src/app/pages/data/hsm-simulator.data.ts');
+const sections = {
+  '/reference/emv-tags': [site('reference-emv-tags.ts'), site('reference.data.ts'), EMV_TAG_SOURCE],
+  '/reference/emv-tags/*': [site('reference-emv-tag.ts'), site('reference.data.ts'), EMV_TAG_SOURCE],
+  '/reference/payshield-commands': [site('reference-payshield-commands.ts'), site('reference.data.ts'), HSM_SOURCE],
+  '/reference/payshield-commands/*': [site('reference-payshield-command.ts'), site('reference.data.ts'), HSM_SOURCE],
+  '/labs': [site('labs.ts'), site('labs.data.ts')],
+  '/labs/*': [site('lab.ts'), site('labs.data.ts'), site('labs.check.ts')],
+};
+// Published is when the page's own component landed; the data it renders can
+// be older (the tag dictionary predates the reference pages). Modified is the
+// latest change to any of the files.
+for (const [path, files] of Object.entries(sections)) {
+  const page = dates(files.slice(0, 1));
+  const all = dates(files);
+  if (page && all) entries[path] = { published: page.published, modified: all.modified };
+}
 // The blog index is routed from app.routes.ts and rendered by pages/blog.
 const blogDir = join(ROOT, 'src/app/pages/blog');
 const blogIndex = dates([join(ROOT, 'src/app/app.routes.ts'), ...readdirSync(blogDir).filter((f) => f.startsWith('blog-index') || f.startsWith('blog-list')).map((f) => join(blogDir, f))]);
@@ -83,8 +109,12 @@ writeFileSync(OUT,
   `/** First and last commit dates of the files each static page is rendered from. */\n` +
   `export interface PageDates { published: string; modified: string; }\n\n` +
   `export const PAGE_DATES: Record<string, PageDates> = ${JSON.stringify(entries, null, 2)};\n\n` +
-  `/** Dates for a path; per-tool pages fall back to the shared entry. */\n` +
+  `/** Detail-page families that share one dated entry, keyed by their path prefix. */\n` +
+  `const FAMILIES = ['/tools/app/', '/reference/emv-tags/', '/reference/payshield-commands/', '/labs/'];\n\n` +
+  `/** Dates for a path; a detail page falls back to its family's shared entry. */\n` +
   `export function pageDates(path: string): PageDates | undefined {\n` +
-  `  return PAGE_DATES[path] ?? (path.startsWith('/tools/app/') ? PAGE_DATES['/tools/app/*'] : undefined);\n` +
+  `  if (PAGE_DATES[path]) return PAGE_DATES[path];\n` +
+  `  const family = FAMILIES.find((p) => path.startsWith(p));\n` +
+  `  return family ? PAGE_DATES[family + '*'] : undefined;\n` +
   `}\n`);
 console.log(`page-dates: ${Object.keys(entries).length} routes dated`);

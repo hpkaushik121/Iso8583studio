@@ -2,6 +2,7 @@
 title: "CVV and CVC: Generation, Validation, and the CVV1/CVV2/iCVV Family"
 description: "Learn how CVV/CVC codes are generated with DES-based schemes, how CVV1/CVV2/iCVV differ, and how to test validation without leaking secrets."
 date: "2025-08-08"
+updated: "2026-12-17"
 tags: [CVV, CVC, card security, DES, payment testing]
 tools: [cvv-calculator]
 category: "Payment Security"

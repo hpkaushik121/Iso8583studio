@@ -2,6 +2,7 @@
 title: "PIN Translation, Verification, and PIN Block Formats in HSM Workflows"
 description: "Learn how PayShield-style HSMs handle PIN translation and verification, PIN block formats (ISO-0, ISO-1, etc.), and safe testing with ISO8583Studio."
 date: "2025-05-05"
+updated: "2026-12-17"
 tags: [PIN-block, HSM, PIN-verification, payments]
 tools: [/simulator/hsm, pin-block-calculator]
 category: "HSM Simulator"

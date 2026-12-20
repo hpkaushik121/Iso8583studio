@@ -2,6 +2,7 @@
 title: "Hash Functions for Payment Testing: MD5, SHA-1, SHA-256, and SHA-512"
 description: "Compare MD5, SHA-1, SHA-256, and SHA-512 for integrity checks and legacy systems—and what to use in new payment designs."
 date: "2025-06-25"
+updated: "2026-12-17"
 tags: [hash, SHA-256, SHA-512, MD5, integrity]
 tools: [hash-calculator, hmac]
 category: "Cryptography"

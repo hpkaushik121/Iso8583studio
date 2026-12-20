@@ -2,6 +2,7 @@
 title: "Getting Started: How to Install ISO8583Studio on Windows, macOS, and Linux"
 description: "Step-by-step install for ISO8583Studio on Windows, Mac, and Linux: downloads, first launch, permissions, and a quick UI tour."
 date: "2025-01-20"
+updated: "2026-12-17"
 tags: [installation, cross-platform, desktop app, ISO8583Studio, setup]
 category: "Getting Started"
 author: "Sourabh Kaushik"
