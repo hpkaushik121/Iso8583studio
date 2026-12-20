@@ -1,6 +1,6 @@
 ---
-title: "ISO 8583 Message Type Indicators (MTI): Structure, Classes, and Common Values"
-description: "Decode the four ISO 8583 MTI digits, follow an 0800/0810 echo test and a reversal's DE 90 byte by byte, and look up every MTI with its reply."
+title: "ISO 8583 MTI List: 0100, 0200, 0400, 0800 Codes Explained"
+description: "Every ISO 8583:1987 message type indicator with its reply, what the four MTI digits mean, and an 0800/0810 echo test and a reversal decoded byte by byte."
 date: "2025-03-01"
 updated: "2026-12-17"
 tags: [MTI, message type, ISO 8583, authorization, network management]
@@ -10,7 +10,7 @@ author: "Sourabh Kaushik"
 read_time: "7 min read"
 ---
 
-The **Message Type Indicator (MTI)** is the first four digits of every **ISO 8583** message. It says which conversation the message belongs to (authorization, financial, reversal, network management), whether it is a request, a response or an advice, and who sent it. A parser reads it before anything else, because the MTI decides which fields are mandatory and which reply is legal.
+The **Message Type Indicator (MTI)** is the first four digits of every **ISO 8583** message. It says which conversation the message belongs to (authorization, financial, reversal, network management), whether it is a request, a response or an advice, and who sent it. A parser reads it before anything else, because the MTI decides which fields are mandatory and which reply is legal. The MTI is the first of the three parts of every message; [the ISO 8583 message format guide](/blogs/understanding-iso8583-message-format) shows how it sits with the bitmap and the data elements.
 
 This guide decodes the four digits, walks through a network management exchange and a reversal byte by byte, and lists every MTI of the 1987 edition with its reply.
 

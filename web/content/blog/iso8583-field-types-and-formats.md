@@ -10,7 +10,7 @@ author: "Sourabh Kaushik"
 read_time: "7 min read"
 ---
 
-Most ISO 8583 parsing bugs are format bugs. A field marked `n` is not always ASCII digits, a `b` field is not printable, and a length prefix can count characters, digits or bytes depending on the dialect. This post covers the type codes, fixed and variable lengths, and the three encodings you will meet (ASCII, packed BCD, EBCDIC), with real byte values for each.
+Most ISO 8583 parsing bugs are format bugs. A field marked `n` is not always ASCII digits, a `b` field is not printable, and a length prefix can count characters, digits or bytes depending on the dialect. This post covers the type codes, fixed and variable lengths, and the three encodings you will meet (ASCII, packed BCD, EBCDIC), with real byte values for each. For the message as a whole (MTI, bitmap and data elements in order), see [the ISO 8583 message format guide](/blogs/understanding-iso8583-message-format).
 
 ## The type codes
 

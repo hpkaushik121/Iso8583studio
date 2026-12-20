@@ -13,6 +13,7 @@ import {
 import { TOOLS_APP_VARIANTS, ToolsAppVariant, toolsAppVariant, toolsAppVariantPath, toolsAppVariantSeo, toolsAppVariantShare } from './tools-app.variants';
 import { UiAccordion, UiIcon, UiIconButton } from '../../ui';
 import { AnalyticsService } from '../../core/analytics';
+import { TOOL_GUIDES } from '../../content/tool-guides';
 
 /** Messages the embedded Kotlin/Wasm app posts to this page (same origin only). */
 interface ToolMessage {
@@ -191,6 +192,15 @@ const HEADER_KEY = 'ta-header';
             <ul class="ta-siblings">
               @for (r of related(); track r.id) {
                 <li><a class="hub-app-link" [routerLink]="toolPath(r.id)" [attr.data-tool]="r.id">{{ r.label }}</a><span>{{ r.desc }}</span></li>
+              }
+            </ul>
+          }
+
+          @if (guides().length) {
+            <h2 class="ta-about-title">Guides</h2>
+            <ul class="ta-siblings ta-guides">
+              @for (g of guides(); track g.path) {
+                <li><a class="ta-guide" [routerLink]="g.path">{{ g.title }}</a></li>
               }
             </ul>
           }
@@ -393,6 +403,8 @@ export class ToolsAppPage {
   protected readonly siblings = computed(() => { const t = this.pageTool(); return t ? TOOLS_APP_TOOLS.filter((o) => o.category === t.category && o.id !== t.id) : []; });
   /** Tools from other categories that share vocabulary with the open one. */
   protected readonly related = computed(() => { const t = this.pageTool(); return t ? relatedTools(t) : []; });
+  /** Blog posts that walk through the open tool (their `tools:` front matter), at most four. */
+  protected readonly guides = computed(() => { const t = this.pageTool(); return t ? (TOOL_GUIDES[t.id] ?? []).slice(0, 4) : []; });
   /** What the open tool is called in a sentence ("3DES calculator"), as the description says it. */
   protected readonly noun = computed(() => { const t = this.pageTool(); return t ? toolNoun(t) : ''; });
   /** The H1: the tool on its own page, the generic line on the hub. */

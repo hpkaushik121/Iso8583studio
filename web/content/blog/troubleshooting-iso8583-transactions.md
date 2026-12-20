@@ -10,7 +10,7 @@ author: "Sourabh Kaushik"
 read_time: "7 min read"
 ---
 
-A failed ISO 8583 transaction usually reaches you as one word: "declined", "timeout" or "format error". The message that caused it is somewhere in a log as hex. This guide gives a fixed order for working through it, a worked example of the most common structural bug, and a table of response codes with their usual causes.
+A failed ISO 8583 transaction usually reaches you as one word: "declined", "timeout" or "format error". The message that caused it is somewhere in a log as hex. This guide gives a fixed order for working through it, a worked example of the most common structural bug, and a table of response codes with their usual causes. For the message layout these checks assume, see [the ISO 8583 message format guide](/blogs/understanding-iso8583-message-format).
 
 ## Split the problem into three layers
 

@@ -1,6 +1,6 @@
 ---
-title: "ISO 8583 Processing Codes (Field 3): Transaction Types, Account Types, and Safe Parsing"
-description: "ISO 8583 Field 3 processing codes: the transaction type and account type tables, with an ATM withdrawal and a balance inquiry decoded field by field."
+title: "ISO 8583 Processing Codes List (Field 3): 00, 01, 20, 31 Explained"
+description: "ISO 8583 Field 3 processing codes: 00 purchase, 01 cash withdrawal, 20 refund, 31 balance inquiry, the account types, and an ATM withdrawal decoded."
 date: "2025-03-10"
 updated: "2026-12-17"
 tags: [Field 3, processing code, ISO 8583, transaction type, account type]
@@ -12,7 +12,7 @@ read_time: "5 min read"
 
 **Field 3**, the **processing code**, tells the receiving system what kind of transaction an **ISO 8583** message is: a purchase, a cash withdrawal, a refund, a balance inquiry, a transfer. It also says which of the cardholder's accounts the money comes from and goes to. A switch routes on it, an issuer picks its authorization rules by it, and a reconciliation system counts by it.
 
-This guide gives the ISO 8583:1987 tables for all six digits, then decodes an ATM withdrawal and a balance inquiry field by field so you can see where DE 3 sits and which other fields it has to agree with.
+This guide gives the ISO 8583:1987 tables for all six digits, then decodes an ATM withdrawal and a balance inquiry field by field so you can see where DE 3 sits and which other fields it has to agree with. For how Field 3 fits into the rest of the message, see [the ISO 8583 message format guide](/blogs/understanding-iso8583-message-format).
 
 ## The structure: three pairs of digits
 

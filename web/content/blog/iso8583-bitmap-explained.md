@@ -1,6 +1,6 @@
 ---
-title: "ISO 8583 Bitmaps Explained: Primary, Secondary, and How to Read the Flags"
-description: "How ISO 8583 primary and secondary bitmaps declare field presence, with a complete 0200 message decoded bit by bit and the effect of one wrong bit."
+title: "ISO 8583 Bitmap Explained: Read Primary and Secondary Bitmaps"
+description: "Turn an ISO 8583 hex bitmap into field numbers: primary and secondary bitmaps, bit 1, a full 0200 message decoded bit by bit, and a free bitmap calculator."
 date: "2025-02-25"
 updated: "2026-12-17"
 tags: [bitmap, ISO 8583, data elements, parsing, DE1]
@@ -10,7 +10,7 @@ author: "Sourabh Kaushik"
 read_time: "6 min read"
 ---
 
-The **bitmap** is the part of an **ISO 8583** message that says which fields follow. A parser cannot find a single field without it, and one misread bit does more than lose one field: every field after it is read from the wrong offset, and the result often still looks like plausible data.
+The **bitmap** is the part of an **ISO 8583** message that says which fields follow. A parser cannot find a single field without it, and one misread bit does more than lose one field: every field after it is read from the wrong offset, and the result often still looks like plausible data. For where the bitmap sits between the MTI and the fields, see [the ISO 8583 message format guide](/blogs/understanding-iso8583-message-format).
 
 This article explains the primary and secondary bitmaps, decodes a complete `0200` message bit by bit and field by field, and shows what a one-bit error does to the same message.
 

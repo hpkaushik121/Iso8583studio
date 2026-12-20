@@ -476,6 +476,21 @@ writeFileSync(
   `export const blogRoutes: Routes = [\n${routeEntries.join('\n')}\n];\n`,
 );
 
+// The reverse of each post's `tools:` front matter: for every browser tool,
+// the posts that walk through it. The per-tool pages list these as "Guides",
+// so each guide is linked from the tools it explains, not only the other way
+// round. A small map of its own, so a tool page does not load the post index.
+const toolGuides = {};
+for (const post of posts) {
+  for (const id of post.tools) (toolGuides[id] ??= []).push({ path: post.path, title: post.title });
+}
+writeFileSync(
+  join(OUT_DIR, 'tool-guides.ts'),
+  `${banner}/** Posts that walk through each browser tool, from the posts' \`tools:\` front matter, newest first. */\n` +
+  `export interface ToolGuide { path: string; title: string; }\n\n` +
+  `export const TOOL_GUIDES: Record<string, ToolGuide[]> = ${JSON.stringify(toolGuides, null, 2)};\n`,
+);
+
 console.log(`blog: ${posts.length} posts, ${blogTopics.length} topics, `
   + `${posts.filter((p) => p.image).length} with an image, `
   + `${posts.filter((p) => p.thumb).length} with a thumbnail`);
