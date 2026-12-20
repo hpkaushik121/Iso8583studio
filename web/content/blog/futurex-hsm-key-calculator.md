@@ -2,6 +2,7 @@
 title: "Futurex HSM Key Calculator: Formats, Derivation, and Import/Export"
 description: "Understand Futurex key formats, derivation paths, and import/export checks for HSM-backed payment testing with ISO8583Studio."
 date: "2025-07-01"
+updated: "2026-12-17"
 tags: [Futurex, HSM, key derivation, key import, payment testing]
 tools: [keyshare-generator, dea-keys, tr31-key-blocks]
 category: "Key Management"

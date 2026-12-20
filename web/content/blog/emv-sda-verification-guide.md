@@ -2,6 +2,7 @@
 title: "Static Data Authentication (SDA): Certificates, Hashes, and Verification Steps"
 description: "Understand EMV Static Data Authentication: what SDA proves, how issuer PK certificates chain, and how to verify SDA with structured test data."
 date: "2025-05-25"
+updated: "2026-12-17"
 tags: [SDA, EMV, PKI, chip-authentication]
 tools: [sda-verification]
 category: "EMV Tools"

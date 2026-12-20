@@ -2,6 +2,7 @@
 title: "Keyshare Generator Guide: Splitting Keys, XOR Components, and Verification"
 description: "Run a practical key ceremony: split keys into components, combine with XOR, verify with KCVs, and test safely using ISO8583Studio."
 date: "2025-07-08"
+updated: "2026-12-17"
 tags: [keyshare, key ceremony, XOR, dual control, HSM]
 tools: [keyshare-generator, dea-keys]
 category: "Key Management"

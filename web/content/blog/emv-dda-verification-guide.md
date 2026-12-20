@@ -2,6 +2,7 @@
 title: "EMV DDA Verification: A Practical Guide to Dynamic Data Authentication"
 description: "Learn how EMV Dynamic Data Authentication works, how ICC dynamic signatures are built, and how to verify DDA with ISO8583Studio."
 date: "2025-05-28"
+updated: "2026-12-17"
 tags: [EMV, DDA, smart card, payment testing, cryptography]
 tools: [dda-verification]
 category: "EMV Tools"

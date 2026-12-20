@@ -2,6 +2,7 @@
 title: "DEA Key Management: Hierarchies, ZMK, ZPK, ZAK, ZEK, and Exchange Protocols"
 description: "Understand DEA-style key hierarchies and roles of ZMK, ZPK, ZAK, and ZEK—plus exchange patterns for payment hosts and HSM testing."
 date: "2025-07-12"
+updated: "2026-12-17"
 tags: [DEA, key hierarchy, ZMK, ZPK, key exchange]
 tools: [dea-keys, keyshare-generator, pin-block-calculator]
 category: "Key Management"

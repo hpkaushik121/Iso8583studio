@@ -2,6 +2,7 @@
 title: "Mastercard CVC3 for Contactless: Dynamic Codes, UN, and ATC Explained"
 description: "Understand Mastercard CVC3 for contactless: dynamic cryptograms, UN, ATC, and what to log when contactless CVM tests fail in the lab."
 date: "2025-08-12"
+updated: "2026-12-17"
 tags: [Mastercard, CVC3, contactless, ATC, UN]
 tools: [mastercard-cvc3]
 category: "Payment Security"

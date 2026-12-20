@@ -2,6 +2,7 @@
 title: "APDU Simulator: Smart Card Commands for EMV Testing"
 description: "Understand APDU structure and core EMV commands—SELECT, READ RECORD, GET PROCESSING OPTIONS—and test them with ISO8583Studio."
 date: "2025-06-05"
+updated: "2026-12-17"
 tags: [APDU, EMV, smart card, ISO7816, payment testing]
 tools: [apdu-response-query]
 category: "EMV Tools"

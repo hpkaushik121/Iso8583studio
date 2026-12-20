@@ -2,6 +2,7 @@
 title: "Testing Without a Hardware HSM: Speed, Savings, and Safer Dev Workflows"
 description: "Why teams simulate PayShield-style HSMs in software: lower cost, faster iteration, CI-friendly workflows, and clearer handoffs to certification labs."
 date: "2025-05-10"
+updated: "2026-12-17"
 tags: [HSM-simulation, CI, cost-savings, payments]
 tools: [/simulator/hsm]
 category: "HSM Simulator"

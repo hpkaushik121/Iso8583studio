@@ -2,6 +2,7 @@
 title: "Understanding the ISO 8583 Message Format: Structure, Fields, and Real-World Variants"
 description: "Learn ISO 8583 message anatomy: MTI, bitmaps, fixed and variable fields, and how implementations differ—plus how ISO8583Studio helps you inspect bytes."
 date: "2025-02-20"
+updated: "2026-12-17"
 tags: [ISO 8583, message format, bitmap, payment messaging, standards]
 tools: [bitmap-calculator]
 category: "ISO8583 Fundamentals"
