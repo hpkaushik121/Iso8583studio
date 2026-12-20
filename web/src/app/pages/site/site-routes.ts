@@ -617,9 +617,9 @@ export const siteRoutes: Routes = [
     loadComponent: () => import('./docs-pos-simulator').then((c) => c.DocsPosSimulatorPage),
     resolve: { styles: styleBundles('guide', 'sims') },
     data: { seo: {
-      "title": "Android POS Simulator: PAX, Sunmi, Verifone | ISO8583Studio",
-      "description": "Android POS terminal simulator: boot PAX, Ingenico, Sunmi, Verifone, Kozen or Newland profiles in an emulator and run your payment app against an ISO 8583 host.",
-      "keywords": "POS simulator, Android POS emulator, payment terminal emulator, PAX A910S emulator, PAX A920, Ingenico AXIUM, Sunmi P2, Verifone T650c, Kozen N2, Newland N910, NexGo N86, Telpo M1, AVD terminal profile, ro.product spoofing, Android emulator config.ini, terminal hardware profile, thermal printer simulation, PED PIN block, PC/SC card reader, payment app testing",
+      "title": "POS Terminal Simulator & Emulator: Android, PAX, Sunmi | ISO8583Studio",
+      "description": "POS terminal simulator and emulator for Android: boot PAX, Ingenico, Sunmi, Verifone, Kozen or Newland profiles and run your payment app against an ISO 8583 host.",
+      "keywords": "POS simulator, POS emulator, POS terminal simulator, Android POS emulator, payment terminal emulator, PAX A910S emulator, PAX A920, Ingenico AXIUM, Sunmi P2, Verifone T650c, Kozen N2, Newland N910, NexGo N86, Telpo M1, AVD terminal profile, ro.product spoofing, Android emulator config.ini, terminal hardware profile, thermal printer simulation, PED PIN block, PC/SC card reader, payment app testing",
       "path": "/simulator/pos",
       "ogType": "website"
     } },
