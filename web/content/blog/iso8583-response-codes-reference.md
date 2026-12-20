@@ -1,6 +1,6 @@
 ---
-title: "ISO 8583 Response Codes (Field 39): Common Values, Meaning, and Decline Triage"
-description: "A practical guide to ISO 8583 Field 39 response codes—what they mean, how to triage declines, and how to avoid mistaking format errors for issuer decisions."
+title: "ISO 8583 Response Codes List (Field 39): 00, 05, 51, 91 Meaning"
+description: "The full ISO 8583 Field 39 response code list: 00 approved, 05 do not honour, 51 insufficient funds, 91 issuer or switch inoperative, and what to do next."
 date: "2025-03-15"
 updated: "2026-12-17"
 tags: [Field 39, response code, declines, ISO 8583, troubleshooting]
@@ -12,7 +12,7 @@ read_time: "6 min read"
 
 **Field 39**, the **response code**, is the two characters in an ISO 8583 response that say what happened to the request: approved, declined, or not processed at all. It is the first thing anyone looks at when a transaction fails, and it is often read for more than it says. A `05` is an issuer decision. A `30` is a defect in the message. A `91` means nobody decided anything.
 
-This article shows where DE 39 sits in a real `0210`, decodes an approval and a decline side by side, lists every code in the ISO 8583:1987 base set, and sorts the codes by what the sender should do next.
+This article shows where DE 39 sits in a real `0210`, decodes an approval and a decline side by side, lists every code in the ISO 8583:1987 base set, and sorts the codes by what the sender should do next. For how Field 39 fits into the rest of the message, see [the ISO 8583 message format guide](/blogs/understanding-iso8583-message-format).
 
 ## Where Field 39 sits
 

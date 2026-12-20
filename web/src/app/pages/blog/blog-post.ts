@@ -7,7 +7,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { BLOG_POSTS, BLOG_TOPICS } from '../../content/blog-index';
-import { AUTHOR, EXTERNAL } from '../../core/site-nav';
+import { AUTHOR } from '../../core/site-nav';
 import { Crumb, UiBadge, UiBreadcrumb, UiCtaPanel, UiIcon, UiReveal, UiWords } from '../../ui';
 import { SitePage } from '../site/site-page';
 import { RelatedPosts } from './related-posts';
@@ -159,7 +159,7 @@ const two = (n: number) => String(n).padStart(2, '0');
             <p class="ds-hold" [style.--d]="320">Run the calculators and decoders in your browser, or download the desktop application for the simulators.</p>
             <div class="cta-actions ds-hold" [style.--d]="440">
               <a class="btn btn--primary btn--lg btn--glow" routerLink="/tools/app">Run in browser<ui-icon name="arrow-right" [size]="16" /></a>
-              <a class="btn btn--outline btn--lg" [href]="releases">Download<ui-icon name="download-simple" [size]="16" /></a>
+              <a class="btn btn--outline btn--lg" routerLink="/download">Download<ui-icon name="download-simple" [size]="16" /></a>
             </div>
           </div>
         </ui-cta-panel>
@@ -194,7 +194,6 @@ export class BlogPost {
   private readonly appRef = inject(ApplicationRef);
   private readonly envInjector = inject(EnvironmentInjector);
 
-  protected readonly releases = EXTERNAL.releases;
   /** The on-site author page; the byline used to leave for GitHub. */
   protected readonly authorPath = AUTHOR.path;
   protected readonly author = AUTHOR;

@@ -242,6 +242,9 @@ for (const route of pages) {
   if (route.startsWith('/blogs/')) {
     expect(route, doc, '.related-card .ui-card-title', 1);
     expect(route, doc, '.related-card .ui-card-eyebrow', 1);
+    // blog_cta_click: the closing call to action and its two links.
+    expect(route, doc, '.bp-cta a[href="/download"]', 1);
+    expect(route, doc, '.bp-cta a[href="/tools/app"]', 1);
   }
 }
 

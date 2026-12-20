@@ -1,6 +1,6 @@
 ---
-title: "TR-31 Key Blocks Explained: Header Fields, Key Usage, and Mode of Use"
-description: "A TR-31 key block decoded character by character and rebuilt from its inputs: header fields, key usage, mode of use, derived keys, MAC and encryption."
+title: "TR-31 Key Block Format Explained: Header, Key Usage and MAC"
+description: "Decode a TR-31 (ANSI X9.143) key block character by character: header, key usage, mode of use, the encrypted key and the MAC, with a free online decoder."
 date: "2025-07-05"
 updated: "2026-12-17"
 tags: [TR-31, key block, HSM, key usage, ANSI]

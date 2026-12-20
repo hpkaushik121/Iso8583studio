@@ -582,6 +582,18 @@ export class AnalyticsService {
         return;
       }
 
+      // The closing call to action under every blog post: "Run in browser" and
+      // "Download". Reported on its own so blog-to-product conversion can be
+      // read per post (GA4: blog_cta_click by page_path and cta_target).
+      if (el.closest('.bp-cta')) {
+        this.track('blog_cta_click', {
+          cta_target: href.startsWith('/download') ? 'download' : href.startsWith('/tools/app') ? 'run_in_browser' : 'other',
+          link_text: label,
+          link_url: url,
+        });
+        return;
+      }
+
       if (el.classList.contains('pro-pill')) {
         this.track('pro_click', { pro_surface: 'nav_pill', link_url: url });
         return;

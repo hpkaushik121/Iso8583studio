@@ -10,7 +10,7 @@ author: "Sourabh Kaushik"
 read_time: "7 min read"
 ---
 
-One wrong length prefix turns an ISO 8583 message into plausible nonsense: every field after it is shifted, and field 39 shows a "response code" that is really two bytes of the terminal ID. This tutorial parses a real capture twice, first by hand so you know what the parser is doing, then in ISO8583Studio's Host Simulator, which parses pasted hex live against an editable field template.
+One wrong length prefix turns an ISO 8583 message into plausible nonsense: every field after it is shifted, and field 39 shows a "response code" that is really two bytes of the terminal ID. This tutorial parses a real capture twice, first by hand so you know what the parser is doing, then in ISO8583Studio's Host Simulator, which parses pasted hex live against an editable field template. If the layout itself is new to you, start with [the ISO 8583 message format guide](/blogs/understanding-iso8583-message-format).
 
 ## What you need
 

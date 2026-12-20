@@ -58,8 +58,10 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
+# Blocked: sends no visitors and the Cloudflare WAF already refuses it
+# ("Block junk scrapers"). Kept here so robots.txt and the WAF agree.
 User-agent: Bytespider
-Allow: /
+Disallow: /
 
 User-agent: meta-externalagent
 Allow: /
