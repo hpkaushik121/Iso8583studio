@@ -1,6 +1,6 @@
 ---
-title: "EMV Cryptogram Validation: ARQC, ARPC, and Application Cryptograms Explained"
-description: "Validate EMV cryptograms with confidence: ARQC vs ARPC, Application Cryptogram roles, and EMV 4.1/4.2 crypto concepts for issuer and acquirer testing."
+title: "ARQC and ARPC Calculation: EMV Cryptogram Validation Guide"
+description: "Validate an EMV ARQC and generate the ARPC step by step, with every intermediate value shown. TC, ARQC and AAC explained, plus browser calculators."
 date: "2025-05-20"
 updated: "2026-12-17"
 tags: [ARQC, ARPC, EMV-crypto, chip]
