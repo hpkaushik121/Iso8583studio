@@ -1,0 +1,76 @@
+# Search engines and AI crawlers may index the whole site. Images were
+# previously disallowed, which blocked every og:image, the favicons and all
+# BlogPosting images from Google, Bing and the AI search crawlers that inherit
+# the * group — while leaving the AI training crawlers unrestricted.
+User-agent: *
+Allow: /
+
+Sitemap: https://iso8583.studio/sitemap.xml
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# AI search crawlers (govern citation in ChatGPT Search, Claude, Perplexity).
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# User-triggered agents.
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+# Training crawlers. The project is AGPL and wants to be found; flip these to
+# Disallow if that changes.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# Further AI search and training crawlers, named so a later per-bot rule has a
+# group to land in. All allowed today, like the groups above.
+User-agent: CCBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# Blocked: sends no visitors and the Cloudflare WAF already refuses it
+# ("Block junk scrapers"). Kept here so robots.txt and the WAF agree.
+User-agent: Bytespider
+Disallow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: YandexBot
+Allow: /

@@ -1,0 +1,1 @@
+var l=`/media/docs/payment-utilities/`;var c=(t,e,i,r,n,o,s)=>({t:`custom`,data:{shot:{src:`${l}${t}.webp`,alt:o,w:e,h:i,max:r,caption:n},side:s}});var a=t=>[...t.sections.map(e=>({id:e.id,label:e.rail,icon:e.icon})),{id:`download`,label:`Try it`,icon:`download-simple`}];export{c as n,a as t};

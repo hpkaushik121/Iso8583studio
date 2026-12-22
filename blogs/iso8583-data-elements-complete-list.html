@@ -1,0 +1,1108 @@
+<!DOCTYPE html><html lang="en" data-beasties-container><head>
+  <meta charset="utf-8">
+  <title>ISO 8583 Data Elements: Complete List of Fields 1 to 128 | ISO8583Studio</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    Every icon here is the same mark, rendered from logo-mark.svg by
+    tools/build-favicons.mjs. The ICO is listed first with a fixed size so
+    browsers that understand SVG prefer the vector; Google Search reads the
+    192px PNG, since it does not rasterise SVG favicons.
+  -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/images/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="/images/logo-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" sizes="180x180">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iIq129k.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1isq129k.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1pUL8lJdhg.woff2) format('woff2');unicode-range:U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iAq129k.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl1FgtIU.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlRFgtIU.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwupkp-8tFQ.woff2) format('woff2');unicode-range:U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl9FgtIU.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl1FgtIU.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlRFgtIU.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwupkp-8tFQ.woff2) format('woff2');unicode-range:U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl9FgtIU.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}</style>
+  <!--
+    New Relic browser agent.
+
+    The configuration is exactly the snippet New Relic generates for this app;
+    only the agent itself is loaded from their CDN instead of being pasted
+    inline. The inline copy is ~80KB of script in the document, and this site
+    prerenders 105 of them, so none of it would ever be cached. From the CDN it
+    is 28KB gzipped once, with a one-year cache, shared by every page.
+
+    nr-loader-spa is the right build: the site is an Angular SPA, so route
+    changes are soft navigations rather than document loads.
+
+    Before the AdSense tag and immediately after the consent defaults, so the
+    agent is watching early enough to catch errors from the rest of the head.
+
+    The licence key here is a browser key (NRJS- prefix) and is public by
+    construction, like the AdSense client id below.
+
+    Scope: error and performance telemetry only. Session replay is off and the
+    agent sets no cookies, so it runs without a consent gate and is disclosed
+    in the privacy policy as monitoring rather than tracking. It used to record
+    10% of sessions regardless of the cookie banner; that recorder was never
+    disclosed, so it is disabled rather than gated.
+  -->
+  <script>
+    window.NREUM || (NREUM = {});
+    NREUM.init = {
+      browser_consent_mode: { enabled: false },
+      privacy: { cookies_enabled: false },
+      session_replay: {
+        enabled: false, block_selector: '', mask_text_selector: '*',
+        sampling_rate: 10.0, error_sampling_rate: 100.0, mask_all_inputs: true,
+        collect_fonts: true, inline_images: false, inline_stylesheet: true,
+        fix_stylesheets: true, preload: false, mask_input_options: {},
+      },
+      distributed_tracing: { enabled: true },
+      performance: { capture_measures: true },
+      // Without this the agent would instrument its own beacon and loop.
+      ajax: { deny_list: ['bam.eu01.nr-data.net'], capture_payloads: 'none' },
+    };
+    NREUM.loader_config = {
+      accountID: '8593848', trustKey: '8593848', agentID: '538911667',
+      licenseKey: 'NRJS-b77fb49cda40242b5bd', applicationID: '538911667',
+    };
+    NREUM.info = {
+      beacon: 'bam.eu01.nr-data.net', errorBeacon: 'bam.eu01.nr-data.net',
+      licenseKey: 'NRJS-b77fb49cda40242b5bd', applicationID: '538911667', sa: 1,
+    };
+  </script>
+  <script async src="https://js-agent.newrelic.com/nr-loader-spa-1.323.0.min.js"></script>
+
+  <!--
+    Google AdSense. Here rather than injected from a component because every
+    route is prerendered from this one shell, so this is the only place that
+    reaches all of them — including the legacy .html aliases postbuild writes.
+    async, so it never blocks first paint.
+  -->
+  <!--
+    Suppressed for paid sessions (?src=ads or a Google click id): paying for a
+    click and then showing that visitor display ads is both bad economics and
+    the exact landing-page pattern Ads' quality signal punishes. The flag is
+    kept in sessionStorage so the suppression survives in-site navigation.
+
+    This script is the single writer of that flag; core/analytics.ts only reads
+    it, through paidSession().
+
+    Consent Mode is set up here, before the AdSense loader, and not in
+    core/analytics.ts. AdSense reads consent off this same dataLayer, and the
+    Angular bundle does not run until long after this tag has loaded — so
+    defaults pushed from there arrived too late to govern it, and an EEA
+    visitor could be served personalised ads before the deny default existed.
+    The region list and the storage key are duplicated from
+    core/analytics.ts (CONSENT_DENY_REGIONS, CONSENT_KEY); keep the two in step.
+  -->
+  <script>
+    (function () {
+      // The standard stub: it must push the `arguments` object, not an array —
+      // gtag.js ignores a plain array, which is the bug core/analytics.ts's
+      // own gtag() goes out of its way to avoid.
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      window.gtag = window.gtag || gtag;
+
+      // EU-27 + EEA three + UK + CH. The more specific default wins for a
+      // matching visitor, so declaration order does not matter.
+      gtag('consent', 'default', {
+        ad_storage: 'denied', ad_user_data: 'denied',
+        ad_personalization: 'denied', analytics_storage: 'denied',
+        region: ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR',
+                 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL',
+                 'PT', 'RO', 'SE', 'SI', 'SK', 'IS', 'LI', 'NO', 'GB', 'CH'],
+        wait_for_update: 500,
+      });
+      gtag('consent', 'default', {
+        ad_storage: 'granted', ad_user_data: 'granted',
+        ad_personalization: 'granted', analytics_storage: 'granted',
+      });
+      // Replay a stored choice now, so a returning visitor's decision also
+      // governs AdSense. Mirrors AnalyticsService.applyConsent.
+      try {
+        var choice = localStorage.getItem('iso8583-cookie-consent');
+        if (choice) {
+          var ad = choice === 'all' ? 'granted' : 'denied';
+          gtag('consent', 'update', {
+            ad_storage: ad, ad_user_data: ad, ad_personalization: ad,
+            analytics_storage: 'granted',
+          });
+        }
+      } catch (e) { /* private mode: the defaults above stand */ }
+
+      var KEY = 'iso8583_paid_session';
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('src') === 'ads' || q.has('gclid') || q.has('gbraid') || q.has('wbraid')) {
+          sessionStorage.setItem(KEY, '1');
+        }
+        if (sessionStorage.getItem(KEY) === '1') return;
+      } catch (e) { /* private mode: fall through and load ads */ }
+      // Loaded after the page is interactive rather than in the head: the tag
+      // is ~250 KB and ~90 ms of main thread, none of which the first paint
+      // needs. Idle after `load`, with a ceiling so it still arrives on a
+      // page that never goes idle.
+      var load = function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8756347363236718';
+        document.head.appendChild(s);
+      };
+      var idle = function () {
+        if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 4000 });
+        else setTimeout(load, 1500);
+      };
+      if (document.readyState === 'complete') idle();
+      else window.addEventListener('load', idle, { once: true });
+    })();
+  </script>
+<style>:root{--bg-deep: #15161f;--bg: #1b1d27;--surface: #252836;--card: #2f3142;--card-hi: #383b50;--card-deep: #1e1f2e;--canvas: #0f1017;--line: rgba(151, 168, 214, .14);--line2: rgba(151, 168, 214, .07);--line-hi: rgba(151, 168, 214, .28);--text: #e9ecf5;--muted: #9aa3ba;--faint: #6a7288;--blue: #1e88e5;--blue-hi: #6ab7ff;--blue-lo: #9fd3ff;--blue-deep: #005cb2;--teal: #26a69a;--teal-hi: #64d8cb;--teal-lo: #a0f4ea;--green: #43a047;--green-hi: #5ec26a;--amber: #ff9800;--amber-hi: #ffb74d;--yellow: #ffd43b;--red: #e5484d;--red-hi: #ff8a8d;--purple: #9c27b0;--purple-hi: #d78ae4;--on-accent: #fff;--blue-hover: #3d9bef;--blue-wash: rgba(30, 136, 229, .12);--blue-wash-hi: rgba(106, 183, 255, .1);--neutral-wash: rgba(151, 168, 214, .07);--green-wash: rgba(94, 194, 106, .12);--green-line: rgba(94, 194, 106, .3);--red-wash: rgba(229, 72, 77, .12);--red-line: rgba(229, 72, 77, .3);--amber-wash: rgba(255, 152, 0, .08);--amber-line: rgba(255, 152, 0, .24);--neutral-line: rgba(151, 168, 214, .22);--teal-wash: rgba(38, 166, 154, .14);--teal-line: rgba(100, 216, 203, .3);--blue-line: rgba(106, 183, 255, .3);--glow: radial-gradient(60% 60% at 50% 100%, rgba(30, 136, 229, .55), rgba(0, 92, 178, .25) 45%, transparent 75%);--bloom: radial-gradient(circle at 50% 50%, rgba(106, 183, 255, .2), rgba(30, 136, 229, .11) 36%, rgba(0, 92, 178, .045) 60%, transparent 78%);--art-window-dot: #3c4256;--art-check-ink: #184a55;--art-beam-core: #eaf2ff;--art-packet: #d5f3ff;--red-hover: #f05a5f;--white: #fff;--black: #000;--surface-page: var(--canvas);--surface-section: var(--bg-deep);--surface-card: var(--bg);--surface-card-raised: var(--surface);--surface-input: var(--card-deep);--surface-overlay: rgba(21, 22, 31, .72);--text-body: var(--text);--text-secondary: var(--muted);--text-tertiary: var(--faint);--text-link: var(--blue-hi);--text-link-hover: var(--teal-hi);--accent: var(--blue);--accent-hover: var(--blue-hover);--accent-secondary: var(--teal);--status-up: var(--green-hi);--status-down: var(--red-hi);--status-warn: var(--amber-hi);--border-default: var(--line);--border-subtle: var(--line2);--border-strong: var(--line-hi);--focus-ring: var(--blue-hi);--sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;--mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;--fs-2xs: 12px;--fs-badge: 12px;--fs-th: 12.5px;--fs-note: 13.5px;--fs-btn: 14.5px;--fs-caption: 12px;--fs-prose-h4: 18px;--fs-xs: 12px;--fs-sm: 13px;--fs-base: 14px;--fs-body: 16px;--fs-md: 15.5px;--fs-lg: 17.5px;--fs-xl: 19px;--fs-2xl: 24px;--fs-3xl: 30px;--fs-icon: 21px;--fs-result-title: 25px;--fs-result-amount: clamp(33px, 6vw, 44px);--fs-display: clamp(34px, 4.4vw, 48px);--fs-h2: clamp(24px, 3vw, 30px);--fs-hero: clamp(32px, 6vw, 52px);--fs-hero-xl: clamp(40px, 6.4vw, 72px);--fw-regular: 400;--fw-medium: 500;--fw-semibold: 600;--font-display: var(--sans);--font-body: var(--sans);--font-numeric: var(--mono);--lh-tight: 1.2;--lh-snug: 1.4;--lh-base: 1.6;--lh-relaxed: 1.7;--lh-loose: 1.8;--ls-tight: -.03em;--ls-snug: -.01em;--ls-wide: .16em;--sp-1: 4px;--sp-2: 8px;--sp-3: 12px;--sp-4: 16px;--sp-5: 20px;--sp-6: 24px;--sp-8: 32px;--sp-10: 40px;--sp-12: 48px;--sp-14: 56px;--sp-16: 64px;--sp-20: 80px;--sp-section: 112px;--r-sm: 6px;--r-md: 9px;--r-lg: 12px;--r-xl: 16px;--r-2xl: 24px;--r-pill: 99px;--sh-btn: 0 4px 18px rgba(30, 136, 229, .34);--sh-menu: 0 24px 60px rgba(0, 0, 0, .5);--sh-modal: 0 30px 80px rgba(0, 0, 0, .6);--sh-card: 0 12px 32px rgba(0, 0, 0, .3);--sh-glass: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 0 rgba(0, 0, 0, .4);--sh-halo: 0 0 0 1px rgba(106, 183, 255, .25), 0 0 48px rgba(30, 136, 229, .45);--dur-fast: .16s;--dur: .18s;--dur-slow: .4s;--ease: cubic-bezier(.4, 0, .2, 1);--ease-out: cubic-bezier(.16, 1, .3, 1);--gutter: 32px;--wrap-max: 1240px;--nav-max: 1300px;--doc-max: 1000px;--prose-max: 800px;--nav-h: 72px;--z-nav: 100;--z-menu: 99;--z-modal: 200;--z-toast: 300}@media(max-width:860px){:root{--nav-h: 64px}}*,*:before,*:after{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}body{background:var(--canvas);color:var(--text);font-family:var(--sans);font-size:var(--fs-body);line-height:var(--lh-base);overflow-x:clip;-webkit-font-smoothing:antialiased}a{color:var(--blue-hi);text-decoration:none;transition:color var(--dur) var(--ease)}a:hover{color:var(--teal-hi)}img{max-width:100%;height:auto}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.skip-link{position:absolute;left:var(--sp-4);top:calc(var(--sp-4) * -6);z-index:var(--z-toast);background:var(--blue);color:var(--on-accent);padding:var(--sp-3) var(--sp-5);border-radius:var(--r-md);font-weight:600;transition:top var(--dur) var(--ease)}.skip-link:focus{top:var(--sp-4);color:var(--on-accent)}@media(max-width:768px){:root{--gutter: 20px}}@keyframes ds-word-in{0%{opacity:0;filter:blur(10px);transform:translateY(6px)}to{opacity:1;filter:blur(0);transform:none}}@keyframes ds-fade-in{0%{opacity:0}to{opacity:1}}@keyframes ds-drop-in{0%{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}.ds-word{display:inline-block}.ds-in .ds-word{animation:ds-word-in .7s var(--ease-out) both}.ds-fade{animation:ds-fade-in .6s var(--ease-out) both}.ds-drop{animation:ds-drop-in .6s var(--ease-out) both}.ds-in .ds-word,.ds-fade,.ds-drop{animation-delay:calc(var(--d, 0) * 1ms)}@media(prefers-reduced-motion:reduce){.ds-word,.ds-item,.ds-fade,.ds-drop,.ds-hold{animation:none!important;opacity:1!important;filter:none!important;transition:none!important}}.ui-icon{display:inline-flex;flex:none;width:var(--icon-size, 1em);height:var(--icon-size, 1em);line-height:1}.ui-icon svg{display:block;width:100%;height:100%;fill:currentcolor}.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);height:40px;padding:0 var(--sp-5);border:1px solid transparent;border-radius:var(--r-pill);font-family:var(--sans);font-size:var(--fs-btn);font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease),transform var(--dur-fast) var(--ease)}.btn:active{transform:scale(.98)}.btn--sm{height:32px;padding:0 14px;font-size:var(--fs-sm)}.btn--lg{height:48px;padding:0 26px;font-size:var(--fs-md)}.btn--block{width:100%}.btn--primary{background:var(--blue);color:var(--on-accent)}.btn--primary:hover{background:var(--blue-hover);color:var(--on-accent);box-shadow:var(--sh-btn)}.btn--glow{box-shadow:var(--sh-halo)}.btn--secondary{background:var(--surface);color:var(--text);border-color:var(--line)}.btn--secondary:hover{background:var(--card);color:var(--text)}.btn--outline{background:transparent;color:var(--text);border-color:var(--line-hi)}.btn--outline:hover{background:var(--neutral-wash);color:var(--text)}.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:var(--ib-size, 36px);height:var(--ib-size, 36px);padding:0;border:1px solid transparent;border-radius:var(--r-md);background:transparent;color:var(--muted);cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease)}.icon-btn:hover{background:var(--neutral-wash);color:var(--text)}.icon-btn--filled{background:var(--surface);border-color:var(--line)}.icon-btn--filled:hover{background:var(--card)}.icon-btn--round{border-radius:var(--r-pill)}.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:2px 9px;border:1px solid var(--neutral-line);border-radius:var(--r-pill);background:var(--neutral-wash);color:var(--muted);font-family:var(--sans);font-size:var(--fs-badge);font-weight:500;letter-spacing:.01em;white-space:nowrap}.badge--blue{background:var(--blue-wash);color:var(--blue-hi);border-color:var(--blue-line)}.badge--teal{background:var(--teal-wash);color:var(--teal-hi);border-color:var(--teal-line)}.cta-panel{position:relative;overflow:hidden;width:min(var(--wrap-max) - 2 * var(--gutter),100% - 2 * var(--gutter));margin:var(--sp-section) auto 0;padding:104px var(--sp-8) 96px;border:1px solid var(--line2);border-radius:var(--r-2xl);background:var(--bg-deep);box-shadow:var(--sh-glass);text-align:center}.cta-panel-in{position:relative}.cta-panel h2{margin:0 auto;max-width:720px;font-size:var(--fs-display);font-weight:500;letter-spacing:var(--ls-tight);line-height:1.15;text-wrap:balance}.cta-panel p{max-width:560px;margin:var(--sp-4) auto 0;color:var(--muted);font-size:var(--fs-md);text-wrap:pretty}.cta-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-3);margin-top:var(--sp-8)}.cta-planet{position:absolute;top:50%;width:560px;height:560px;overflow:hidden;border:1px solid var(--line2);border-radius:50%;background:radial-gradient(rgba(151,168,214,.1) 1px,transparent 1px) 0 0 / 14px 14px,radial-gradient(closest-side,rgba(151,168,214,.06),rgba(151,168,214,.025) 72%,transparent);transform:translateY(-50%);pointer-events:none;-webkit-mask-image:radial-gradient(58% 58% at 34% 36%,black 20%,transparent 100%);mask-image:radial-gradient(58% 58% at 34% 36%,black 20%,transparent 100%)}.cta-planet--left{left:-270px}.cta-planet--right{right:-270px}@media(max-width:760px){.cta-panel{padding:var(--sp-16) var(--sp-5)}.cta-planet{display:none}}.lit-capsule{position:relative;display:inline-flex;align-items:center;gap:28px;padding:11px 28px;border-radius:var(--r-pill);background:#ffffff05;box-shadow:inset 0 0 0 1px #e9ecf50b;transition:background var(--dur-slow) var(--ease),box-shadow var(--dur-slow) var(--ease)}.lit-capsule:before{content:"";position:absolute;left:10%;right:10%;top:0;height:1px;border-radius:1px;background:linear-gradient(90deg,transparent,rgba(233,236,245,.5) 38%,rgba(255,255,255,.62) 50%,rgba(233,236,245,.5) 62%,transparent);transition:opacity var(--dur-slow) var(--ease)}.ui-card-title{display:block;font-size:var(--fs-lg);font-weight:700;color:var(--text);line-height:var(--lh-snug);margin-bottom:var(--sp-2)}.ui-card-eyebrow{display:block;font-size:var(--fs-2xs);color:var(--blue-hi);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:var(--sp-2)}.table-wrapper{overflow-x:auto;margin:0 0 var(--sp-6);border:1px solid var(--line);border-radius:var(--r-lg)}.table-wrapper table{width:100%;border-collapse:collapse;font-size:var(--fs-base)}.table-wrapper thead{background:var(--surface)}.table-wrapper th{text-align:left;padding:13px var(--sp-4);font-weight:600;font-size:var(--fs-th);letter-spacing:.02em;color:var(--blue-hi);border-bottom:1px solid var(--line);white-space:nowrap}.table-wrapper td{padding:var(--sp-3) var(--sp-4);color:var(--muted);border-bottom:1px solid var(--line2)}.table-wrapper tr:last-child td{border-bottom:none}.table-wrapper tr:hover td{background:#1e88e508}.breadcrumb{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:26px;font-size:var(--fs-sm);color:var(--muted);flex-wrap:wrap}.breadcrumb a{color:var(--blue-hi)}.breadcrumb a:hover{color:var(--teal-hi)}.breadcrumb-sep{opacity:.5}ui-logo-mark{display:inline-flex}.logo-tile{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--logo-size, 27px);height:var(--logo-size, 27px);border-radius:var(--r-sm);background:linear-gradient(150deg,var(--blue),var(--blue-deep));transition:transform .55s var(--ease)}.brand:hover .logo-tile{transform:rotate(180deg)}.logo-s{display:block;width:64%;height:64%}.logo-glyph{display:block;flex:none}.logo-s--draw .logo-arc-a{stroke-dasharray:44;animation:logo-draw-a .55s var(--ease) .05s both}.logo-s--draw .logo-arc-b{stroke-dasharray:36;transform-box:fill-box;transform-origin:20% 20%;animation:logo-draw-b .5s var(--ease) .55s both,logo-beat 5s ease-in-out 1.6s infinite}@keyframes logo-draw-a{0%{stroke-dashoffset:44}to{stroke-dashoffset:0}}@keyframes logo-draw-b{0%{stroke-dashoffset:36}to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.logo-tile{transition:none}.logo-s--draw .logo-arc-a,.logo-s--draw .logo-arc-b{animation:none;stroke-dashoffset:0}}@media(pointer:coarse){.btn--sm,.nav-download,.btn--primary,.btn--secondary,.btn--outline{min-height:44px}.ham.icon-btn,.icon-btn{min-width:44px;min-height:44px}.f-col a{min-height:44px;display:inline-flex;align-items:center}.nav-noscript{display:flex;gap:16px;padding:10px 16px;flex-wrap:wrap}.nav-noscript a{min-height:44px;display:inline-flex;align-items:center}}.nav-noscript{display:flex;gap:16px;margin-top:var(--nav-h);padding:8px 16px;flex-wrap:wrap;font-size:var(--fs-sm);position:relative;z-index:1}.nav-bar{position:fixed;inset:0 0 auto;z-index:var(--z-nav);background:transparent;transition:background var(--dur) var(--ease),backdrop-filter var(--dur) var(--ease)}.nav-shine{position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(233,236,245,.28) 22%,rgba(255,255,255,.62) 50%,rgba(233,236,245,.28) 78%,transparent);opacity:0;transition:opacity var(--dur-slow) var(--ease);pointer-events:none}.nav-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--sp-4);max-width:var(--nav-max);height:var(--nav-h);margin:0 auto;padding:0 var(--gutter)}.brand{display:inline-flex;align-items:center;gap:9px;justify-self:start;color:var(--text);font-size:var(--fs-lg);font-weight:500;letter-spacing:var(--ls-snug);white-space:nowrap}.brand:hover{color:var(--text)}.nav-links{gap:26px;padding:11px 26px}.nav-item{position:relative;display:flex;align-items:center}.nav-a{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:var(--fs-base);cursor:pointer;transition:color var(--dur) var(--ease)}.nav-a:hover,.nav-a.active,.nav-item:hover>.nav-a{color:var(--text)}.nav-a .ui-icon{transition:transform var(--dur) var(--ease)}.nav-item:hover>.nav-a .ui-icon{transform:rotate(180deg)}.menu{position:absolute;top:100%;left:50%;padding-top:14px;opacity:0;visibility:hidden;transform:translate(-50%) translateY(-4px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease),visibility var(--dur)}.nav-item:hover>.menu:not(.hover-off){opacity:1;visibility:visible;transform:translate(-50%)}.menu-panel{position:relative;display:grid;grid-template-columns:minmax(250px,1fr);gap:2px;width:max-content;overflow:hidden;padding:10px;border:1px solid rgba(133,181,232,.22);border-radius:var(--r-lg);background:color-mix(in oklab,var(--bg-deep) 97%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 28px 70px #0000009e,inset 0 1px #e9ecf50f}.menu.mega .menu-panel{grid-template-columns:repeat(2,minmax(250px,1fr))}.menu-panel:before{content:"";position:absolute;inset:0;background:radial-gradient(52% 40% at 50% -6%,rgba(30,136,229,.22),transparent 70%);pointer-events:none}.menu-item{position:relative;display:grid;grid-template-columns:32px 1fr 14px;gap:var(--sp-3);align-items:start;padding:10px var(--sp-3);border-radius:var(--r-md);box-shadow:inset 0 0 0 1px transparent;transition:background var(--dur) var(--ease),transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}.menu-item:hover,.menu-item:focus-visible{background:linear-gradient(100deg,rgba(30,136,229,.16),rgba(30,136,229,.05) 60%,transparent);box-shadow:inset 0 0 0 1px #85b5e838;transform:translate(2px)}.menu-tile{display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(106,183,255,.42);border-radius:var(--r-sm);background:#1e88e529;color:var(--blue-hi);transition:box-shadow var(--dur) var(--ease),opacity var(--dur) var(--ease)}.menu-item:hover .menu-tile{box-shadow:0 0 16px #1e88e547}.menu-item--live .menu-tile{border-color:#26c6aa6b;background:#26c6aa24;color:var(--teal-hi)}.menu-item--live:hover .menu-tile{box-shadow:0 0 16px #26c6aa42}.menu-item--dev .menu-tile{border-color:var(--line2);background:var(--surface);color:var(--faint);opacity:.7}.menu-item--dev:hover .menu-tile{box-shadow:none;opacity:1}.menu-text{display:grid;gap:3px}.menu-text b{color:var(--text);font-size:var(--fs-base);font-weight:500;letter-spacing:var(--ls-snug)}.menu-text .mi-sub{color:var(--muted);font-size:var(--fs-sm)}.menu-arrow{margin-top:var(--sp-1);color:var(--blue-hi);opacity:0;transform:translate(-4px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}.menu-item:hover .menu-arrow{opacity:1;transform:none}.nav-right{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-5)}.pro-pill{color:var(--muted);font-size:var(--fs-base);transition:color var(--dur) var(--ease)}.pro-pill:hover{color:var(--text)}.ham{display:none}@media(max-width:1100px){.nav-links{gap:18px;padding-inline:18px}.nav-right{gap:var(--sp-3)}}@media(max-width:860px){.nav-in{grid-template-columns:1fr auto}.nav-links,.nav-right .pro-pill{display:none}.nav-right{gap:10px}.nav-download{height:32px;padding:0 14px;font-size:var(--fs-sm)}.ham{display:inline-flex}}@media(max-width:400px){.brand{font-size:var(--fs-md)}.nav-download .ui-icon{display:none}}.m-menu{position:fixed;inset:0;z-index:var(--z-modal);display:none;overflow-y:auto;padding:0 var(--gutter) var(--sp-8);background:var(--canvas)}.m-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;height:var(--nav-h);margin-bottom:var(--sp-1);background:var(--canvas)}.m-top .ham{display:inline-flex}.m-menu .grp{margin:var(--sp-4) 0 0;padding-top:var(--sp-4);border-top:1px solid var(--line2);color:var(--faint);font-size:var(--fs-caption);letter-spacing:var(--ls-wide);text-transform:uppercase}.m-top+.grp{margin-top:0;border-top:0}.m-link{display:flex;align-items:center;gap:10px;padding:var(--sp-2) 0;color:var(--text);font-size:var(--fs-lg);font-weight:500}.m-link .ui-icon{color:var(--muted)}.m-download{margin-top:28px}footer{margin-top:var(--sp-section)}.f-in{max-width:var(--wrap-max);margin:0 auto;padding:var(--sp-14) var(--gutter) var(--sp-8);border-top:1px solid var(--line2)}.f-grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:var(--sp-8)}.f-brand p{max-width:260px;margin:14px 0;color:var(--muted);font-size:var(--fs-sm)}.f-social{display:flex;gap:var(--sp-2);margin-top:14px}.f-col{display:flex;flex-direction:column;gap:var(--sp-2)}.f-col b{margin-bottom:var(--sp-1);color:var(--text);font-size:var(--fs-sm);font-weight:600}.f-col a{color:var(--muted);font-size:var(--fs-sm)}.f-col a:hover{color:var(--text)}.f-btm{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--sp-3);margin-top:var(--sp-10);padding-top:var(--sp-5);border-top:1px solid var(--line2);color:var(--faint);font-size:var(--fs-caption)}.f-legal{flex-direction:row;gap:18px}.f-legal a{color:var(--faint);font-size:var(--fs-caption)}@media(max-width:860px){.f-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.f-brand{grid-column:1 / -1}footer{margin-top:var(--sp-20)}}
+</style><link rel="stylesheet" href="styles-X5ALGWCF.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="styles-X5ALGWCF.css"></noscript><style>:root{--bl-chip: #f2f4fa;--bl-chip-ink: #141826}.bp-page{display:block;min-height:100vh;background:var(--canvas)}.blog-cover{position:relative;display:block;overflow:hidden;aspect-ratio:16 / 9;background:var(--card-deep)}.blog-cover img{position:absolute;inset:0;display:block;width:100%;max-width:none;height:100%;object-fit:cover;transition:transform .9s var(--ease-out)}.bp-mini .ui-card-eyebrow{position:absolute;overflow:hidden;width:1px;height:1px;margin:-1px;padding:0;border:0;white-space:nowrap;clip-path:inset(50%)}.bp-cta .cta-panel{width:auto;margin:88px 0 0;padding:52px}.bp-cta .cta-panel{margin-top:72px}.bp-cta-in{display:grid;gap:16px;justify-items:center;text-align:center}.bp-cta .cta-panel h2{max-width:none;margin:0;color:var(--text);font-size:var(--fs-2xl);font-weight:500;letter-spacing:var(--ls-tight);line-height:1.15}.bp-cta .cta-panel p{max-width:620px;margin:0;color:var(--muted);font-size:var(--fs-base);line-height:1.7;text-wrap:pretty}.bp-cta .cta-actions{margin-top:4px}@media(max-width:1040px){.bp-cta .cta-panel{padding:32px}}.bp-progress{position:fixed;top:var(--nav-h);left:0;z-index:var(--z-menu);width:100%;height:2px;background:linear-gradient(90deg,var(--blue),var(--blue-hi) 70%,var(--teal-hi));pointer-events:none;transform:scaleX(0);transform-origin:left}.bp-hero{position:relative;overflow:hidden}.bp-dots{position:absolute;inset:0;opacity:.8;pointer-events:none;isolation:isolate;-webkit-mask-image:radial-gradient(50% 70% at 18% 20%,black 20%,transparent 100%),radial-gradient(40% 60% at 86% 30%,black 20%,transparent 100%);mask-image:radial-gradient(50% 70% at 18% 20%,black 20%,transparent 100%),radial-gradient(40% 60% at 86% 30%,black 20%,transparent 100%)}.bp-dots-base,.bp-dots-hot{position:absolute;inset:0;background-size:14px 14px}.bp-dots-base{background-image:radial-gradient(rgba(151,168,214,.04) 1px,transparent 1px)}.bp-dots-hot{background-image:radial-gradient(rgba(159,211,255,.55) 1px,transparent 1px);opacity:0;transition:opacity .3s var(--ease);mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%),black 0%,rgba(0,0,0,.6) 46%,transparent 74%);mask-image:radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%),black 0%,rgba(0,0,0,.6) 46%,transparent 74%)}.bp-hero-glow{position:absolute;inset:0;background:radial-gradient(58% 70% at 50% -12%,rgba(30,136,229,.16),transparent 70%);pointer-events:none}.bp-hero-in{position:relative;max-width:var(--wrap-max);margin:0 auto;padding:calc(48px + var(--nav-h)) var(--gutter) 40px}.bp-crumbs .breadcrumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:26px;color:var(--faint);font-size:var(--fs-sm)}.bp-crumbs .breadcrumb a{color:var(--muted);text-decoration:none}.bp-crumbs .breadcrumb a:hover,.bp-crumbs .breadcrumb [aria-current]{color:var(--text)}.bp-crumbs .breadcrumb-sep{opacity:1}.bp-head{max-width:880px}.bp-kicker{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.bp-part{flex-shrink:0;color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption);white-space:nowrap}.bp-title{margin:0 0 18px;color:var(--text);font-size:calc(var(--fs-display) * .74);font-weight:500;letter-spacing:var(--ls-tight);line-height:1.1;text-wrap:balance}.bp-excerpt{max-width:680px;margin:0 0 22px;color:var(--muted);font-size:var(--fs-xl);line-height:1.55;text-wrap:pretty}.bp-byline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption)}.bp-body{max-width:var(--wrap-max);margin:0 auto;padding:0 var(--gutter) 88px}.bp-cover{position:relative;margin-bottom:56px}.bp-cover-bloom{position:absolute;inset:20% 8% -4%;background:var(--bloom);filter:blur(28px);opacity:.55}.bp-cover-frame{position:relative;display:block;overflow:hidden;max-height:520px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card-deep);box-shadow:0 24px 60px #00000073,inset 0 1px #e9ecf50f}.bp-cover-fallback{display:grid;place-items:center;aspect-ratio:16 / 9;background:radial-gradient(70% 90% at 50% 0%,rgba(30,136,229,.2),transparent 70%);color:var(--faint)}.bp-layout{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:72px;align-items:start}.bp-article{width:100%;min-width:0;max-width:740px}.bp-aside{position:sticky;top:calc(var(--nav-h) + 36px);display:grid;gap:28px;max-height:calc(100vh - var(--nav-h) - 72px);overflow-y:auto;scrollbar-width:thin}.bp-toc{display:grid;gap:2px}.bp-toc-label{margin-bottom:10px;color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption);letter-spacing:.06em;text-transform:uppercase}.bp-toc-link{display:block;padding:6px 0 6px 14px;border-left:1px solid var(--line2);color:var(--muted);font-size:var(--fs-sm);line-height:1.45;text-decoration:none;text-wrap:pretty;transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease)}.bp-toc-link:hover{color:var(--text)}.bp-all{display:inline-flex;gap:6px;align-items:center;color:var(--blue-hi);font-size:var(--fs-sm);text-decoration:none}.bp-all:hover{color:var(--teal-hi)}.bp-prose.prose{max-width:none;margin:0;color:var(--muted);font-size:var(--fs-lg);line-height:1.78;text-wrap:pretty}.bp-prose.prose>*:first-child{margin-top:0}.bp-prose.prose p{margin:0 0 1.15em;color:inherit;font-size:inherit;line-height:inherit;text-wrap:pretty}.bp-prose.prose>p:first-child{color:var(--text);font-size:var(--fs-xl);line-height:1.65}.bp-prose.prose h2,.bp-prose.prose h3{background:none;color:var(--text);font-weight:500;-webkit-text-fill-color:currentcolor}.bp-prose.prose h2{margin:2.3em 0 .65em;font-size:var(--fs-2xl);letter-spacing:var(--ls-tight);line-height:1.2;scroll-margin-top:calc(var(--nav-h) + 28px)}.bp-prose.prose h3{margin:1.9em 0 .5em;font-size:var(--fs-xl);letter-spacing:var(--ls-snug);line-height:1.3;scroll-margin-top:calc(var(--nav-h) + 28px)}.bp-prose.prose strong,.bp-prose.prose li strong{color:var(--text);font-weight:500}.bp-prose.prose a{border-bottom:0;color:var(--blue-hi);text-decoration:underline;text-decoration-color:#6ab7ff66;text-underline-offset:3px;overflow-wrap:anywhere;transition:color var(--dur) var(--ease),text-decoration-color var(--dur) var(--ease)}.bp-prose.prose a:hover{border-bottom:0;color:var(--teal-hi);text-decoration-color:currentcolor}.bp-prose.prose ul{display:grid;gap:.45em;margin:0 0 1.3em;padding-left:1.4em}.bp-prose.prose li{min-width:0;margin:0;padding-left:.3em;color:inherit;font-size:inherit;line-height:inherit}.bp-prose.prose ul li::marker{color:var(--blue-hi)}.bp-prose.prose code,.bp-prose.prose p code{padding:.12em .4em;border:1px solid var(--line2);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font-family:var(--mono);font-size:.86em}.bp-prose.prose .table-wrapper{margin:1.6em 0;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg)}.bp-prose.prose table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);line-height:1.55}.bp-prose.prose .table-wrapper th,.bp-prose.prose th{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg-deep);color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption);font-weight:400;letter-spacing:.05em;text-align:left;text-transform:uppercase}.bp-prose.prose td{padding:10px 14px;border-bottom:1px solid var(--line2);color:inherit;vertical-align:top}.bp-prose.prose tr:last-child td{border-bottom:0}.bp-prose.prose td:first-child{color:var(--text)}.bp-prose.prose tr:hover td{background:none}.bp-try{display:grid;gap:10px;margin:36px 0;padding:18px 20px 20px;border:1px solid rgba(38,166,154,.3);border-radius:var(--r-lg);background:#26a69a0f}.bp-try-k{display:flex;gap:6px;align-items:center;color:var(--teal-hi);font-family:var(--mono);font-size:var(--fs-caption);letter-spacing:.06em;text-transform:uppercase}.bp-try-tool{display:grid;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg);text-decoration:none;transition:border-color var(--dur) var(--ease)}.bp-try-tool:hover{border-color:#6ab7ff57}.bp-try-name{color:var(--text);font-size:var(--fs-lg);font-weight:500;letter-spacing:var(--ls-snug)}.bp-try-blurb{color:var(--muted);font-size:var(--fs-base);line-height:1.6;text-wrap:pretty}.bp-try-go{display:flex;gap:6px;align-items:center;margin-top:4px;color:var(--blue-hi);font-size:var(--fs-sm)}.bp-try-go .ui-icon{transition:transform .35s var(--ease-out)}.bp-try-tool:hover .bp-try-go .ui-icon{transform:translate(3px)}.bp-author-box{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:start;margin-top:40px;padding:20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg)}.bp-avatar{display:grid;place-items:center;width:48px;height:48px;border:1px solid rgba(106,183,255,.3);border-radius:var(--r-pill);background:#1e88e51a;color:var(--blue-hi);font-family:var(--mono);font-size:var(--fs-md);letter-spacing:.04em}.bp-author-text{display:grid;gap:4px;justify-items:start;min-width:0}.bp-author-k{color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption)}.bp-author-name{color:var(--text);font-size:var(--fs-lg);font-weight:500;letter-spacing:var(--ls-snug);text-decoration:none}.bp-author-name:hover{color:var(--blue-hi)}.bp-author-line{margin:0;color:var(--muted);font-size:var(--fs-base);line-height:1.7;text-wrap:pretty}.bp-author-more{display:inline-flex;gap:6px;align-items:center;margin-top:4px;color:var(--blue-hi);font-size:var(--fs-sm);text-decoration:none}.bp-author-more:hover{color:var(--teal-hi)}.bp-author-box+.bp-tags{margin-top:24px}.bp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line2)}.bp-tag{padding:3px 8px;border:1px solid var(--line2);border-radius:var(--r-sm);color:var(--faint);font-size:var(--fs-caption);line-height:1.4}.bp-series{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:32px}.bp-step,.bp-mini{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg);box-shadow:inset 0 1px #e9ecf50d;text-decoration:none;transition:border-color var(--dur) var(--ease),transform .35s var(--ease-out),box-shadow .35s var(--ease-out)}.bp-step:hover,.bp-mini:hover{border-color:#6ab7ff57;box-shadow:0 18px 44px #00000057;transform:translateY(-3px)}.bp-step{display:grid;gap:8px;align-content:start;height:100%;padding:18px 20px}.bp-step-label{display:flex;gap:6px;align-items:center;color:var(--blue-hi);font-family:var(--mono);font-size:var(--fs-caption)}.bp-step-label .ui-icon{transition:transform .35s var(--ease-out)}.bp-step--prev:hover .ui-icon{transform:translate(-3px)}.bp-step--next:hover .ui-icon{transform:translate(3px)}.bp-step--next{text-align:right}.bp-step--next .bp-step-label{justify-content:flex-end}.bp-step-title,.bp-mini .ui-card-title{display:block;margin:0;color:var(--text);font-size:var(--fs-lg);font-weight:500;letter-spacing:var(--ls-snug);line-height:1.3;text-wrap:pretty}.bp-related{margin-top:88px}.bp-related-head{display:flex;gap:12px;align-items:center;margin-bottom:22px}.bp-related-head h2{color:var(--text);font-size:var(--fs-2xl);font-weight:500;letter-spacing:var(--ls-tight);line-height:1.15}.bp-related-rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line-hi),var(--line2))}.bp-related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.bp-mini-slot{display:grid}.bp-mini{display:grid;grid-template-rows:auto 1fr;overflow:hidden;height:100%}.bp-mini .blog-cover img{transition-duration:.8s}.bp-mini:hover .blog-cover img{transform:scale(1.045)}.bp-mini-body{display:grid;gap:8px;align-content:start;padding:16px 18px 18px;border-top:1px solid var(--line2)}.bp-mini-meta{color:var(--faint);font-family:var(--mono);font-size:var(--fs-caption)}@media(max-width:1040px){.bp-layout{grid-template-columns:minmax(0,1fr)}.bp-aside{display:none}.bp-article{margin:0 auto}.bp-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.bp-title{font-size:var(--fs-2xl)}.bp-cover{margin-bottom:36px}.bp-prose.prose{font-size:var(--fs-base)}.bp-series,.bp-related-grid{grid-template-columns:minmax(0,1fr)}.bp-step--next{text-align:left}.bp-step--next .bp-step-label{justify-content:flex-start}}
+</style><link id="rs-blog" rel="stylesheet" href="/blog.css?v=616ad910e2" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/blog.css?v=616ad910e2"></noscript><meta name="description" content="Every ISO 8583 field from DE 1 to DE 128 with its name, format (n, an, ans, b, LLVAR, LLLVAR), length and what it carries, next to the host simulator's default packing."><meta name="keywords" content="ISO 8583, data elements, fields, bitmap, reference"><meta name="robots" content="index, follow, max-image-preview:large"><meta name="author" content="Sourabh Kaushik"><meta property="og:type" content="article"><meta property="og:url" content="https://iso8583.studio/blogs/iso8583-data-elements-complete-list"><meta property="og:title" content="ISO 8583 Data Elements: Complete List of Fields 1 to 128 | ISO8583Studio"><meta property="og:description" content="Every ISO 8583 field from DE 1 to DE 128 with its name, format (n, an, ans, b, LLVAR, LLLVAR), length and what it carries, next to the host simulator's default packing."><meta property="og:image" content="https://iso8583.studio/images/app.png"><meta property="og:site_name" content="ISO8583Studio"><meta property="og:locale" content="en_US"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://iso8583.studio/blogs/iso8583-data-elements-complete-list"><meta name="twitter:title" content="ISO 8583 Data Elements: Complete List of Fields 1 to 128 | ISO8583Studio"><meta name="twitter:description" content="Every ISO 8583 field from DE 1 to DE 128 with its name, format (n, an, ans, b, LLVAR, LLLVAR), length and what it carries, next to the host simulator's default packing."><meta name="twitter:image" content="https://iso8583.studio/images/app.png"><link rel="canonical" href="https://iso8583.studio/blogs/iso8583-data-elements-complete-list"><script type="application/ld+json" data-seo-jsonld>{"@context":"https://schema.org","@type":"BlogPosting","headline":"ISO 8583 Data Elements: Complete List of Fields 1 to 128","description":"Every ISO 8583 field from DE 1 to DE 128 with its name, format (n, an, ans, b, LLVAR, LLLVAR), length and what it carries, next to the host simulator's default packing.","author":{"@type":"Person","@id":"https://iso8583.studio/#sourabh-kaushik","name":"Sourabh Kaushik","url":"https://iso8583.studio/authors/sourabh-kaushik","sameAs":["https://github.com/hpkaushik121","https://www.linkedin.com/in/sourabh-kaushik/"]},"publisher":{"@type":"Organization","name":"AiCortex Solutions","url":"https://iso8583.studio/","logo":{"@type":"ImageObject","url":"https://iso8583.studio/images/app.png","width":512,"height":512}},"datePublished":"2026-12-14","url":"https://iso8583.studio/blogs/iso8583-data-elements-complete-list","mainEntityOfPage":{"@type":"WebPage","@id":"https://iso8583.studio/blogs/iso8583-data-elements-complete-list"},"inLanguage":"en","keywords":"ISO 8583, data elements, fields, bitmap, reference"}</script><script type="application/ld+json" data-seo-jsonld>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://iso8583.studio/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://iso8583.studio/blogs"},{"@type":"ListItem","position":3,"name":"ISO 8583 Data Elements: Complete List of Fields 1 to 128","item":"https://iso8583.studio/blogs/iso8583-data-elements-complete-list"}]}</script><meta name="style-versions" content="blog:616ad910e2,docs:851b11103b,guide:a94ec28257,home:273abf96bb,longform:608f8d1a62,preview:0f067b8ee9,pro:59bb8832de,sims:845255eaee,solutions:fef89c890b,tools:0b9f865412"></head>
+<body><!--nghm--><script type="text/javascript" id="ng-event-dispatch-contract">(()=>{function p(t,n,r,o,e,i,f,m){return{eventType:t,event:n,targetElement:r,eic:o,timeStamp:e,eia:i,eirp:f,eiack:m}}function u(t){let n=[],r=e=>{n.push(e)};return{c:t,q:n,et:[],etc:[],d:r,h:e=>{r(p(e.type,e,e.target,t,Date.now()))}}}function s(t,n,r){for(let o=0;o<n.length;o++){let e=n[o];(r?t.etc:t.et).push(e),t.c.addEventListener(e,t.h,r)}}function c(t,n,r,o,e=window){let i=u(t);e._ejsas||(e._ejsas={}),e._ejsas[n]=i,s(i,r),s(i,o,!0)}window.__jsaction_bootstrap=c;})();
+</script><script>window.__jsaction_bootstrap(document.body,"ng",["click"],["error"]);</script>
+  <!-- Navigation for visitors without JavaScript: the header's menu button is
+       inert without script, which left phones with no links at all. Kept out of
+       the Angular templates because hydration cannot reconcile <noscript>
+       content, whose children the browser parses as text when scripting is on. -->
+  <noscript>
+    <nav class="nav-noscript" aria-label="Site">
+      <a href="/simulator">Simulators</a><a href="/docs">Tools &amp; docs</a><a href="/blogs">Blog</a><a href="/download">Download</a><a href="/pro">Pro</a>
+    </nav>
+  </noscript>
+  <app-root ng-version="22.1.4" ngh="17" ng-server-context="ssg"><a fragment="main" class="skip-link" href="/blogs/iso8583-data-elements-complete-list#main" jsaction="click:;">Skip to content</a><app-route-progress ngh="0"><!----></app-route-progress><app-header ngh="5"><header class="nav-bar ds-drop"><div class="nav-in"><a routerlink="/" class="brand" href="/" jsaction="click:;"><ui-logo-mark ngh="1"><span aria-hidden="true" class="logo-tile" style="--logo-size: 24px;"><svg viewBox="0 0 48 48" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" class="logo-s logo-s--draw"><path stroke="#fff" class="logo-arc-a" d="M35 14 H20 A6 6 0 0 0 20 26 H28"/><path stroke="var(--teal-hi)" class="logo-arc-b" d="M28 26 A6 6 0 0 1 28 38 H13"/></svg></span><!----><!----><!----><!----></ui-logo-mark>ISO8583Studio </a><nav aria-label="Main" class="nav-links lit-capsule"><div class="nav-item"><button type="button" class="nav-a" aria-expanded="false" jsaction="click:;"> Simulators<ui-icon name="caret-down" class="ui-icon" style="--icon-size: 12px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#caret-down"/></svg></ui-icon></button><div class="menu mega"><div class="menu-panel"><a class="menu-item menu-item--live" href="/simulator/host" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrows-left-right"/></svg></ui-icon></span><span class="menu-text"><b>Host Simulator<span class="visually-hidden"> Available</span><!----></b><span class="mi-sub">Acquirer / issuer host, proxy</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--live" href="/simulator/hsm" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#key"/></svg></ui-icon></span><span class="menu-text"><b>HSM Simulator<span class="visually-hidden"> Available</span><!----></b><span class="mi-sub">payShield 10K keys, PIN, MAC</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/simulator/hsm-command-console" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#terminal-window"/></svg></ui-icon></span><span class="menu-text"><b>HSM Command Console<span class="visually-hidden"> Beta</span><!----></b><span class="mi-sub">Host-command client</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/simulator/pos" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#credit-card"/></svg></ui-icon></span><span class="menu-text"><b>POS Simulator<span class="visually-hidden"> Beta</span><!----></b><span class="mi-sub">Terminal, EMV &amp; contactless</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/simulator/apdu" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#sim-card"/></svg></ui-icon></span><span class="menu-text"><b>APDU Simulator<span class="visually-hidden"> Beta</span><!----></b><span class="mi-sub">Card session &amp; TLV</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--dev" href="/simulator/payment-switch" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#shuffle"/></svg></ui-icon></span><span class="menu-text"><b>Switch Simulator<span class="visually-hidden"> Dev</span><!----></b><span class="mi-sub">Routing &amp; translation</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--dev" href="/simulator/issuer" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#bank"/></svg></ui-icon></span><span class="menu-text"><b>Issuer System<span class="visually-hidden"> Dev</span><!----></b><span class="mi-sub">Authorization decisioning</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--dev" href="/simulator/atm" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#money"/></svg></ui-icon></span><span class="menu-text"><b>ATM Simulator<span class="visually-hidden"> Dev</span><!----></b><span class="mi-sub">Cash withdrawal, NDC/DDC</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--dev" href="/simulator/ecr" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#printer"/></svg></ui-icon></span><span class="menu-text"><b>ECR Simulator<span class="visually-hidden"> Dev</span><!----></b><span class="mi-sub">Register ↔ POS integration</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><!----></div></div></div><div class="nav-item"><button type="button" class="nav-a" aria-expanded="false" jsaction="click:;"> Tools<ui-icon name="caret-down" class="ui-icon" style="--icon-size: 12px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#caret-down"/></svg></ui-icon></button><div class="menu mega"><div class="menu-panel"><a class="menu-item menu-item--beta" href="/simulator" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#plugs-connected"/></svg></ui-icon></span><span class="menu-text"><b>Payment Simulators<span class="visually-hidden"> 9</span><!----></b><span class="mi-sub">Host, HSM, POS, ATM, switch &amp; scheme</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/emv-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cards"/></svg></ui-icon></span><span class="menu-text"><b>EMV &amp; Card Tools<span class="visually-hidden"> 9</span><!----></b><span class="mi-sub">Cryptograms, SDA/DDA, CAP, HCE</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/cipher-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#lock-key"/></svg></ui-icon></span><span class="menu-text"><b>Cryptographic Tools<span class="visually-hidden"> 7</span><!----></b><span class="mi-sub">AES, DES/3DES, RSA, FPE, hashing</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/key-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#key"/></svg></ui-icon></span><span class="menu-text"><b>Key Management<span class="visually-hidden"> 9</span><!----></b><span class="mi-sub">DUKPT, TR-31, shares, Thales, Atalla</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/pin-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#keyboard"/></svg></ui-icon></span><span class="menu-text"><b>PIN Block &amp; Payment Utilities<span class="visually-hidden"> 21</span><!----></b><span class="mi-sub">PIN blocks, PVV, MAC, parsing</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/utility-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#swap"/></svg></ui-icon></span><span class="menu-text"><b>Data Converters<span class="visually-hidden"> 6</span><!----></b><span class="mi-sub">Base64, Base94, BCD, check digits, Track 2</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/card-validation" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#identification-card"/></svg></ui-icon></span><span class="menu-text"><b>Card Validation<span class="visually-hidden"> 4</span><!----></b><span class="mi-sub">PAN, Luhn, IIN and check digits</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/dukpt-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#tree-structure"/></svg></ui-icon></span><span class="menu-text"><b>DUKPT Tools<span class="visually-hidden"> 6</span><!----></b><span class="mi-sub">BDK, IPEK and transaction keys</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/mac-tools" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#seal-check"/></svg></ui-icon></span><span class="menu-text"><b>MAC Tools<span class="visually-hidden"> 5</span><!----></b><span class="mi-sub">ISO 9797, X9.9/X9.19, retail MAC</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/tools/app" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#play"/></svg></ui-icon></span><span class="menu-text"><b>Run in browser<!----></b><span class="mi-sub">Use the calculators without installing</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><!----></div></div></div><div class="nav-item"><button type="button" class="nav-a" aria-expanded="false" jsaction="click:;"> Solutions<ui-icon name="caret-down" class="ui-icon" style="--icon-size: 12px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#caret-down"/></svg></ui-icon></button><div class="menu"><div class="menu-panel"><a class="menu-item menu-item--beta" href="/emv-certification" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#check-circle"/></svg></ui-icon></span><span class="menu-text"><b>EMV Certification<!----></b><span class="mi-sub">L1/L2/L3 &amp; scheme certification</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/cloud-simulators" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cloud"/></svg></ui-icon></span><span class="menu-text"><b>Cloud Simulators<!----></b><span class="mi-sub">Hosted test endpoints for CI</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/middleware" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrows-left-right"/></svg></ui-icon></span><span class="menu-text"><b>Payment Middleware<!----></b><span class="mi-sub">Switching, routing, translation</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a class="menu-item menu-item--beta" href="/kernel" jsaction="click:;"><span aria-hidden="true" class="menu-tile"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cpu"/></svg></ui-icon></span><span class="menu-text"><b>Kernel Development<!----></b><span class="mi-sub">EMV L2 kernel engineering</span></span><ui-icon name="arrow-right" class="ui-icon menu-arrow" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><!----></div></div></div><!----><div class="nav-item"><a routerlink="/docs" routerlinkactive="active" class="nav-a" href="/docs" jsaction="click:;">Docs</a></div><div class="nav-item"><a routerlink="/blogs" routerlinkactive="active" class="nav-a active" href="/blogs" jsaction="click:;">Blog</a></div></nav><div class="nav-right"><a routerlink="/pro" routerlinkactive="active" title="ISO8583Studio Pro" class="pro-pill" href="/pro" jsaction="click:;">Pro</a><a class="btn btn--primary nav-download" href="/download"> Download Studio<ui-icon name="arrow-up-right" class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-up-right"/></svg></ui-icon></a><button type="button" aria-label="Open menu" aria-controls="m-menu" class="ham icon-btn" aria-expanded="false" jsaction="click:;"><ui-icon name="list" class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#list"/></svg></ui-icon></button></div></div><span aria-hidden="true" class="nav-shine"></span></header><app-mobile-menu ngh="4"><div id="m-menu" class="m-menu" aria-hidden="true"><div class="m-top"><a routerlink="/" class="brand" href="/" jsaction="click:;"><ui-logo-mark mode="still" ngh="3"><!----><!----><!----><svg viewBox="0 0 48 48" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="logo-glyph" width="24" height="24"><path stroke="var(--blue)" d="M35 14 H20 A6 6 0 0 0 20 26 H28"/><path stroke="var(--teal-hi)" d="M28 26 A6 6 0 0 1 28 38 H13"/></svg><!----></ui-logo-mark>ISO8583Studio</a><button type="button" aria-label="Close menu" aria-controls="m-menu" aria-expanded="true" class="ham icon-btn" jsaction="click:;"><ui-icon name="x" class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#x"/></svg></ui-icon></button></div><p class="grp">Simulators</p><a class="m-link" href="/simulator/host" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrows-left-right"/></svg></ui-icon><!---->Host Simulator </a><a class="m-link" href="/simulator/hsm" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#key"/></svg></ui-icon><!---->HSM Simulator </a><a class="m-link" href="/simulator/hsm-command-console" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#terminal-window"/></svg></ui-icon><!---->HSM Command Console </a><a class="m-link" href="/simulator/pos" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#credit-card"/></svg></ui-icon><!---->POS Simulator </a><a class="m-link" href="/simulator/apdu" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#sim-card"/></svg></ui-icon><!---->APDU Simulator </a><a class="m-link" href="/simulator/payment-switch" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#shuffle"/></svg></ui-icon><!---->Switch Simulator </a><a class="m-link" href="/simulator/issuer" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#bank"/></svg></ui-icon><!---->Issuer System </a><a class="m-link" href="/simulator/atm" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#money"/></svg></ui-icon><!---->ATM Simulator </a><a class="m-link" href="/simulator/ecr" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#printer"/></svg></ui-icon><!---->ECR Simulator </a><!----><p class="grp">Tools</p><a class="m-link" href="/simulator" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#plugs-connected"/></svg></ui-icon><!---->Payment Simulators </a><a class="m-link" href="/tools/emv-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cards"/></svg></ui-icon><!---->EMV &amp; Card Tools </a><a class="m-link" href="/tools/cipher-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#lock-key"/></svg></ui-icon><!---->Cryptographic Tools </a><a class="m-link" href="/tools/key-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#key"/></svg></ui-icon><!---->Key Management </a><a class="m-link" href="/tools/pin-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#keyboard"/></svg></ui-icon><!---->PIN Block &amp; Payment Utilities </a><a class="m-link" href="/tools/utility-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#swap"/></svg></ui-icon><!---->Data Converters </a><a class="m-link" href="/tools/card-validation" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#identification-card"/></svg></ui-icon><!---->Card Validation </a><a class="m-link" href="/tools/dukpt-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#tree-structure"/></svg></ui-icon><!---->DUKPT Tools </a><a class="m-link" href="/tools/mac-tools" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#seal-check"/></svg></ui-icon><!---->MAC Tools </a><a class="m-link" href="/tools/app" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#play"/></svg></ui-icon><!---->Run in browser </a><!----><p class="grp">Solutions</p><a class="m-link" href="/emv-certification" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#check-circle"/></svg></ui-icon><!---->EMV Certification </a><a class="m-link" href="/cloud-simulators" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cloud"/></svg></ui-icon><!---->Cloud Simulators </a><a class="m-link" href="/middleware" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrows-left-right"/></svg></ui-icon><!---->Payment Middleware </a><a class="m-link" href="/kernel" jsaction="click:;"><ui-icon class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#cpu"/></svg></ui-icon><!---->Kernel Development </a><!----><p class="grp">Resources</p><a class="m-link" href="/docs" jsaction="click:;"><!---->Documentation </a><a class="m-link" href="/docs/installation" jsaction="click:;"><!---->Installation </a><a class="m-link" href="/docs/versions" jsaction="click:;"><!---->Versions </a><a class="m-link" href="/docs/contributing" jsaction="click:;"><!---->Contribute </a><a class="m-link" href="/reference/emv-tags" jsaction="click:;"><!---->EMV Tag Reference </a><a class="m-link" href="/reference/payshield-commands" jsaction="click:;"><!---->payShield Commands </a><a class="m-link" href="/end-to-end" jsaction="click:;"><!---->End to End </a><a class="m-link" href="/labs" jsaction="click:;"><!---->Practice Labs </a><a class="m-link" href="/compare" jsaction="click:;"><!---->Compare </a><a class="m-link" href="/about" jsaction="click:;"><!---->About </a><a class="m-link" href="/contact" jsaction="click:;"><!---->Contact </a><a class="m-link" href="/blogs" jsaction="click:;"><!---->Blog </a><a class="m-link" href="/pro" jsaction="click:;"><!---->ISO8583Studio Pro </a><!----><p class="grp">Legal</p><a class="m-link" href="/privacy-policy" jsaction="click:;"><!---->Privacy Policy </a><a class="m-link" href="/terms-and-conditions" jsaction="click:;"><!---->Terms &amp; Conditions </a><!----><!----><a class="btn btn--primary btn--block m-download" href="/download"> Download Studio<ui-icon name="arrow-up-right" class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-up-right"/></svg></ui-icon></a></div></app-mobile-menu></app-header><main id="main" tabindex="-1"><router-outlet></router-outlet><app-blog-post class="bp-page" ngh="13" jsaction="click:;"><span aria-hidden="true" class="bp-progress"></span><header data-sect="post_hero" class="bp-hero"><div aria-hidden="true" class="bp-dots"><span class="bp-dots-base"></span><span class="bp-dots-hot"></span></div><span aria-hidden="true" class="bp-hero-glow"></span><div class="bp-hero-in"><div class="bp-crumbs ds-fade"><ui-breadcrumb ngh="6"><nav aria-label="Breadcrumb" class="breadcrumb"><a href="/" jsaction="click:;">Home</a><span aria-hidden="true" class="breadcrumb-sep">/</span><!----><!----><a href="/blogs" jsaction="click:;">Blog</a><span aria-hidden="true" class="breadcrumb-sep">/</span><!----><!----><!----><span aria-current="page">ISO8583 Fundamentals</span><!----><!----></nav></ui-breadcrumb></div><div class="bp-head"><div class="bp-kicker ds-fade" style="--d: 80;"><ui-badge tone="blue" ngh="7"><span class="badge badge--blue"><!----><ui-icon class="ui-icon" style="--icon-size: 11px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#binary"/></svg></ui-icon><!---->ISO8583 Fundamentals</span></ui-badge><span class="bp-part">Part 09 of 10</span></div><h1 class="bp-title ds-in"><ui-words style="display: contents;" ngh="8"><!----><span class="ds-word" style="--d: 160;">ISO</span> <span class="ds-word" style="--d: 250;">8583</span> <span class="ds-word" style="--d: 340;">Data</span> <span class="ds-word" style="--d: 430;">Elements:</span> <span class="ds-word" style="--d: 520;">Complete</span> <span class="ds-word" style="--d: 610;">List</span> <span class="ds-word" style="--d: 700;">of</span> <span class="ds-word" style="--d: 790;">Fields</span> <span class="ds-word" style="--d: 880;">1</span> <span class="ds-word" style="--d: 970;">to</span> <span class="ds-word" style="--d: 1060;">128</span><!--ngetn--><!----><!----></ui-words></h1><p class="bp-excerpt ds-fade" style="--d: 380;">Every ISO 8583 field from DE 1 to DE 128 with its name, format (n, an, ans, b, LLVAR, LLLVAR), length and what it carries, next to the host simulator's default packing.</p><div class="bp-byline ds-fade" style="--d: 480;"><span>Dec 14, 2026</span><!----><span aria-hidden="true">·</span><span>3 min read</span><span aria-hidden="true">·</span><a rel="author" class="bp-author" href="/authors/sourabh-kaushik" jsaction="click:;">Sourabh Kaushik</a></div></div></div></header><div class="bp-body"><div class="bp-cover ds-fade" style="--d: 300;"><span aria-hidden="true" class="bp-cover-bloom"></span><span class="bp-cover-frame"><!----><span aria-hidden="true" class="bp-cover-fallback"><ui-icon class="ui-icon" style="--icon-size: 30px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#binary"/></svg></ui-icon></span><!----></span></div><div class="bp-layout"><article class="bp-article"><div data-sect="post_body" class="prose bp-prose"><p>An <strong>ISO 8583 data element</strong> (DE, "field" or "bit") is one of the 128 positions a bitmap can announce in an ISO 8583 message, each with a fixed meaning, a format class (numeric, alphanumeric, binary, track) and a length rule (fixed, LLVAR or LLLVAR). The table below lists all 128 as ISO 8583:1987 defines them, next to the format the ISO8583Studio host simulator uses for the same field in its default template, so you can see at a glance where a real-world dialect packs a field differently from the standard.</p>
+<p>Formats read the way the standard writes them: <code>n</code> numeric, <code>a</code> alphabetic, <code>an</code> alphanumeric, <code>ans</code> alphanumeric plus special characters, <code>b</code> binary (bits), <code>z</code> track-2 code set, <code>x+n</code> an amount with a leading C or D sign. <code>..19</code> means a variable field up to 19 characters with a two-digit length prefix (LLVAR); <code>...999</code> is three-digit (LLLVAR). A number alone is a fixed length.</p>
+<h2 id="complete-list-of-iso-8583-data-elements-1-to-128">Complete list of ISO 8583 data elements (1 to 128)</h2>
+<div class="table-wrapper"><table><thead>
+<tr>
+<th>DE</th>
+<th>Name</th>
+<th>ISO 8583:1987 format</th>
+<th>Studio default template</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bitmap, secondary</td>
+<td><code>b 64</code></td>
+<td>fixed BINARY 8</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Primary account number (PAN)</td>
+<td><code>n ..19 (LLVAR)</code></td>
+<td>LLVAR BCD 20</td>
+<td>Masked in logs; the Luhn check digit is part of it.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Processing code</td>
+<td><code>n 6</code></td>
+<td>fixed BCD 6</td>
+<td>Transaction type (2) + account from (2) + account to (2). See the <a href="/blogs/iso8583-processing-codes-guide">processing codes guide</a>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Amount, transaction</td>
+<td><code>n 12</code></td>
+<td>fixed BCD 12</td>
+<td>Minor units, no decimal point; the currency in DE 49 says how many.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Amount, settlement</td>
+<td><code>n 12</code></td>
+<td>fixed BCD 13</td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Amount, cardholder billing</td>
+<td><code>n 12</code></td>
+<td>fixed BCD 12</td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Transmission date and time</td>
+<td><code>n 10 (MMDDhhmmss)</code></td>
+<td>fixed BCD 10</td>
+<td>GMT/UTC by convention; DE 12/13 carry local time.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Amount, cardholder billing fee</td>
+<td><code>n 8</code></td>
+<td>fixed BCD 8</td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Conversion rate, settlement</td>
+<td><code>n 8</code></td>
+<td>fixed BCD 8</td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Conversion rate, cardholder billing</td>
+<td><code>n 8</code></td>
+<td>fixed BCD 8</td>
+<td></td>
+</tr>
+<tr>
+<td>11</td>
+<td>System trace audit number (STAN)</td>
+<td><code>n 6</code></td>
+<td>fixed BCD 6</td>
+<td>Pairs request and response with DE 7, 32, 41.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Time, local transaction</td>
+<td><code>n 6 (hhmmss)</code></td>
+<td>fixed BCD 12</td>
+<td></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Date, local transaction</td>
+<td><code>n 4 (MMDD)</code></td>
+<td>fixed BCD 4</td>
+<td></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Date, expiration</td>
+<td><code>n 4 (YYMM)</code></td>
+<td>fixed BCD 4</td>
+<td>Also inside Track 2 (DE 35) and EMV tag 5F24.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Date, settlement</td>
+<td><code>n 4 (MMDD)</code></td>
+<td>fixed BCD 6</td>
+<td></td>
+</tr>
+<tr>
+<td>16</td>
+<td>Date, conversion</td>
+<td><code>n 4 (MMDD)</code></td>
+<td>fixed BCD 4</td>
+<td></td>
+</tr>
+<tr>
+<td>17</td>
+<td>Date, capture</td>
+<td><code>n 4 (MMDD)</code></td>
+<td>fixed BCD 4</td>
+<td></td>
+</tr>
+<tr>
+<td>18</td>
+<td>Merchant type (merchant category code)</td>
+<td><code>n 4</code></td>
+<td>fixed BCD 4</td>
+<td>The MCC. See the <a href="/blogs/merchant-category-codes-mcc-list">merchant category code list</a>.</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Acquiring institution country code</td>
+<td><code>n 3</code></td>
+<td>fixed BCD 3</td>
+<td></td>
+</tr>
+<tr>
+<td>20</td>
+<td>PAN extended, country code</td>
+<td><code>n 3</code></td>
+<td>fixed BCD 3</td>
+<td></td>
+</tr>
+<tr>
+<td>21</td>
+<td>Forwarding institution country code</td>
+<td><code>n 3</code></td>
+<td>fixed BCD 3</td>
+<td></td>
+</tr>
+<tr>
+<td>22</td>
+<td>Point of service entry mode</td>
+<td><code>n 3</code></td>
+<td>fixed BCD 3</td>
+<td>First two digits: how the PAN was read (02 stripe, 05 chip, 07 contactless); third: PIN entry capability.</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Application PAN sequence number</td>
+<td><code>n 3</code></td>
+<td>fixed BCD 3</td>
+<td>Mirrors EMV tag 5F34.</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Network international identifier (NII) / function code</td>
+<td><code>n 3</code></td>
+<td>fixed BCD 3</td>
+<td></td>
+</tr>
+<tr>
+<td>25</td>
+<td>Point of service condition code</td>
+<td><code>n 2</code></td>
+<td>fixed BCD 2</td>
+<td>00 normal presentment; 51 e-commerce in many dialects.</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Point of service capture code</td>
+<td><code>n 2</code></td>
+<td>fixed BCD 2</td>
+<td></td>
+</tr>
+<tr>
+<td>27</td>
+<td>Authorizing identification response length</td>
+<td><code>n 1</code></td>
+<td>fixed BCD 1</td>
+<td></td>
+</tr>
+<tr>
+<td>28</td>
+<td>Amount, transaction fee</td>
+<td><code>x+n 8</code></td>
+<td>fixed BCD 8</td>
+<td></td>
+</tr>
+<tr>
+<td>29</td>
+<td>Amount, settlement fee</td>
+<td><code>x+n 8</code></td>
+<td>fixed BCD 8</td>
+<td></td>
+</tr>
+<tr>
+<td>30</td>
+<td>Amount, transaction processing fee</td>
+<td><code>x+n 8</code></td>
+<td>fixed BCD 8</td>
+<td></td>
+</tr>
+<tr>
+<td>31</td>
+<td>Amount, settlement processing fee</td>
+<td><code>x+n 8</code></td>
+<td>fixed BINARY 13</td>
+<td></td>
+</tr>
+<tr>
+<td>32</td>
+<td>Acquiring institution identification code</td>
+<td><code>n ..11 (LLVAR)</code></td>
+<td>LLVAR BCD 11</td>
+<td></td>
+</tr>
+<tr>
+<td>33</td>
+<td>Forwarding institution identification code</td>
+<td><code>n ..11 (LLVAR)</code></td>
+<td>LLVAR BCD 11</td>
+<td></td>
+</tr>
+<tr>
+<td>34</td>
+<td>Primary account number, extended</td>
+<td><code>ns ..28 (LLVAR)</code></td>
+<td>LLVAR BCD 28</td>
+<td></td>
+</tr>
+<tr>
+<td>35</td>
+<td>Track 2 data</td>
+<td><code>z ..37 (LLVAR)</code></td>
+<td>LLVAR BCD 37</td>
+<td>Decode it with the <a href="/tools/app/track2-codec">Track 2 codec</a>; the EMV copy is tag 57.</td>
+</tr>
+<tr>
+<td>36</td>
+<td>Track 3 data</td>
+<td><code>n ...104 (LLLVAR)</code></td>
+<td>LLLVAR BCD 104</td>
+<td></td>
+</tr>
+<tr>
+<td>37</td>
+<td>Retrieval reference number (RRN)</td>
+<td><code>an 12</code></td>
+<td>fixed BCD 12</td>
+<td>Twelve characters an acquirer invents; your audit trail across reversals.</td>
+</tr>
+<tr>
+<td>38</td>
+<td>Authorization identification response (approval code)</td>
+<td><code>an 6</code></td>
+<td>fixed AN 6</td>
+<td>Six characters from the issuer on approval.</td>
+</tr>
+<tr>
+<td>39</td>
+<td>Response code</td>
+<td><code>an 2</code></td>
+<td>fixed AN 2</td>
+<td>See the <a href="/blogs/iso8583-response-codes-reference">response code reference</a>.</td>
+</tr>
+<tr>
+<td>40</td>
+<td>Service restriction code</td>
+<td><code>an 3</code></td>
+<td>LLLVAR BINARY None</td>
+<td></td>
+</tr>
+<tr>
+<td>41</td>
+<td>Card acceptor terminal identification (TID)</td>
+<td><code>ans 8</code></td>
+<td>fixed AN 8</td>
+<td>Terminal ID, left-justified and space-padded.</td>
+</tr>
+<tr>
+<td>42</td>
+<td>Card acceptor identification code (MID)</td>
+<td><code>ans 15</code></td>
+<td>fixed AN 15</td>
+<td>Merchant ID.</td>
+</tr>
+<tr>
+<td>43</td>
+<td>Card acceptor name/location</td>
+<td><code>ans 40</code></td>
+<td>fixed AN 40</td>
+<td></td>
+</tr>
+<tr>
+<td>44</td>
+<td>Additional response data</td>
+<td><code>an ..25 (LLVAR)</code></td>
+<td>LLVAR BCD 99</td>
+<td></td>
+</tr>
+<tr>
+<td>45</td>
+<td>Track 1 data</td>
+<td><code>an ..76 (LLVAR)</code></td>
+<td>LLVAR BCD 99</td>
+<td></td>
+</tr>
+<tr>
+<td>46</td>
+<td>Additional data, ISO</td>
+<td><code>an ...999 (LLLVAR)</code></td>
+<td>LLLVAR AN 255</td>
+<td></td>
+</tr>
+<tr>
+<td>47</td>
+<td>Additional data, national</td>
+<td><code>an ...999 (LLLVAR)</code></td>
+<td>LLLVAR AN None</td>
+<td></td>
+</tr>
+<tr>
+<td>48</td>
+<td>Additional data, private</td>
+<td><code>an ...999 (LLLVAR)</code></td>
+<td>LLLVAR BINARY 999</td>
+<td></td>
+</tr>
+<tr>
+<td>49</td>
+<td>Currency code, transaction</td>
+<td><code>a or n 3</code></td>
+<td>fixed BCD 3</td>
+<td>ISO 4217 numeric. See the <a href="/blogs/iso4217-currency-codes-iso8583">currency code list</a>.</td>
+</tr>
+<tr>
+<td>50</td>
+<td>Currency code, settlement</td>
+<td><code>a or n 3</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>51</td>
+<td>Currency code, cardholder billing</td>
+<td><code>a or n 3</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>52</td>
+<td>Personal identification number (PIN) data</td>
+<td><code>b 64</code></td>
+<td>fixed BINARY 8</td>
+<td>Encrypted PIN block; build one with the <a href="/tools/app/pin-block-calculator">PIN block calculator</a>.</td>
+</tr>
+<tr>
+<td>53</td>
+<td>Security related control information</td>
+<td><code>n 16</code></td>
+<td>LLVAR BINARY 16</td>
+<td>Key management: in many dialects the KSN for DUKPT or the key index.</td>
+</tr>
+<tr>
+<td>54</td>
+<td>Additional amounts</td>
+<td><code>an ...120 (LLLVAR)</code></td>
+<td>LLLVAR AN None</td>
+<td></td>
+</tr>
+<tr>
+<td>55</td>
+<td>ICC data (EMV, BER-TLV)</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>LLLVAR BINARY 999</td>
+<td>Field 55: parse it with the <a href="/tools/app/emv-data-parser">EMV data parser</a>.</td>
+</tr>
+<tr>
+<td>56</td>
+<td>Reserved, ISO</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>LLLVAR AN 255</td>
+<td></td>
+</tr>
+<tr>
+<td>57</td>
+<td>Reserved, national</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>LLLVAR BCD None</td>
+<td></td>
+</tr>
+<tr>
+<td>58</td>
+<td>Reserved, national</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>59</td>
+<td>Reserved, national</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>60</td>
+<td>Reserved, national</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>LLLVAR BCD None</td>
+<td></td>
+</tr>
+<tr>
+<td>61</td>
+<td>Reserved, private</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>LLLVAR BCD None</td>
+<td></td>
+</tr>
+<tr>
+<td>62</td>
+<td>Reserved, private</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>LLLVAR BCD None</td>
+<td></td>
+</tr>
+<tr>
+<td>63</td>
+<td>Reserved, private</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>LLLVAR BCD None</td>
+<td></td>
+</tr>
+<tr>
+<td>64</td>
+<td>Message authentication code (MAC)</td>
+<td><code>b 64</code></td>
+<td>fixed BINARY 8</td>
+<td>MAC over DE 1-63; compute it with the <a href="/tools/app/ansi-x9-9-x9-19-mac">ANSI X9.19 MAC calculator</a>.</td>
+</tr>
+<tr>
+<td>65</td>
+<td>Bitmap, extended (tertiary) indicator</td>
+<td><code>b 1</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>66</td>
+<td>Settlement code</td>
+<td><code>n 1</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>67</td>
+<td>Extended payment code</td>
+<td><code>n 2</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>68</td>
+<td>Receiving institution country code</td>
+<td><code>n 3</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>69</td>
+<td>Settlement institution country code</td>
+<td><code>n 3</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>70</td>
+<td>Network management information code</td>
+<td><code>n 3</code></td>
+<td>fixed BCD 3</td>
+<td>001 sign-on, 002 sign-off, 101 key change, 301 echo test (common values).</td>
+</tr>
+<tr>
+<td>71</td>
+<td>Message number</td>
+<td><code>n 4</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>72</td>
+<td>Message number, last</td>
+<td><code>n 4</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>73</td>
+<td>Date, action</td>
+<td><code>n 6 (YYMMDD)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>74</td>
+<td>Credits, number</td>
+<td><code>n 10</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>75</td>
+<td>Credits, reversal number</td>
+<td><code>n 10</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>76</td>
+<td>Debits, number</td>
+<td><code>n 10</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>77</td>
+<td>Debits, reversal number</td>
+<td><code>n 10</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>78</td>
+<td>Transfer, number</td>
+<td><code>n 10</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>79</td>
+<td>Transfer, reversal number</td>
+<td><code>n 10</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>80</td>
+<td>Inquiries, number</td>
+<td><code>n 10</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>81</td>
+<td>Authorizations, number</td>
+<td><code>n 10</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>82</td>
+<td>Credits, processing fee amount</td>
+<td><code>n 12</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>83</td>
+<td>Credits, transaction fee amount</td>
+<td><code>n 12</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>84</td>
+<td>Debits, processing fee amount</td>
+<td><code>n 12</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>85</td>
+<td>Debits, transaction fee amount</td>
+<td><code>n 12</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>86</td>
+<td>Credits, amount</td>
+<td><code>n 16</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>87</td>
+<td>Credits, reversal amount</td>
+<td><code>n 16</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>88</td>
+<td>Debits, amount</td>
+<td><code>n 16</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>89</td>
+<td>Debits, reversal amount</td>
+<td><code>n 16</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>90</td>
+<td>Original data elements</td>
+<td><code>n 42</code></td>
+<td>fixed BCD 42</td>
+<td>MTI + STAN + date/time + acquirer + forwarder of the original, for reversals.</td>
+</tr>
+<tr>
+<td>91</td>
+<td>File update code</td>
+<td><code>an 1</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>92</td>
+<td>File security code</td>
+<td><code>an 2</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>93</td>
+<td>Response indicator</td>
+<td><code>an 5</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>94</td>
+<td>Service indicator</td>
+<td><code>an 7</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>95</td>
+<td>Replacement amounts</td>
+<td><code>an 42</code></td>
+<td>—</td>
+<td>Actual amounts for partial reversals.</td>
+</tr>
+<tr>
+<td>96</td>
+<td>Message security code</td>
+<td><code>b 64</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>97</td>
+<td>Amount, net settlement</td>
+<td><code>x+n 16</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>98</td>
+<td>Payee</td>
+<td><code>ans 25</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>99</td>
+<td>Settlement institution identification code</td>
+<td><code>n ..11 (LLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>100</td>
+<td>Receiving institution identification code</td>
+<td><code>n ..11 (LLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>101</td>
+<td>File name</td>
+<td><code>ans ..17 (LLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>102</td>
+<td>Account identification 1</td>
+<td><code>ans ..28 (LLVAR)</code></td>
+<td>LLVAR BCD 28</td>
+<td></td>
+</tr>
+<tr>
+<td>103</td>
+<td>Account identification 2</td>
+<td><code>ans ..28 (LLVAR)</code></td>
+<td>LLVAR BCD 28</td>
+<td></td>
+</tr>
+<tr>
+<td>104</td>
+<td>Transaction description</td>
+<td><code>ans ...100 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>105</td>
+<td>Reserved for ISO use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>LLLVAR BCD 999</td>
+<td></td>
+</tr>
+<tr>
+<td>106</td>
+<td>Reserved for ISO use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>107</td>
+<td>Reserved for ISO use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>108</td>
+<td>Reserved for ISO use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>109</td>
+<td>Reserved for ISO use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>110</td>
+<td>Reserved for ISO use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>111</td>
+<td>Reserved for ISO use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>112</td>
+<td>Reserved for national use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>113</td>
+<td>Reserved for national use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>114</td>
+<td>Reserved for national use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>115</td>
+<td>Reserved for national use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>116</td>
+<td>Reserved for national use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>117</td>
+<td>Reserved for national use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>118</td>
+<td>Reserved for national use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>119</td>
+<td>Reserved for national use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>120</td>
+<td>Reserved for private use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>LLLVAR BCD 999</td>
+<td></td>
+</tr>
+<tr>
+<td>121</td>
+<td>Reserved for private use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>122</td>
+<td>Reserved for private use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>123</td>
+<td>Reserved for private use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>124</td>
+<td>Reserved for private use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>125</td>
+<td>Reserved for private use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>126</td>
+<td>Reserved for private use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>127</td>
+<td>Reserved for private use</td>
+<td><code>ans ...999 (LLLVAR)</code></td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td>128</td>
+<td>Message authentication code (MAC)</td>
+<td><code>b 64</code></td>
+<td>—</td>
+<td>MAC over DE 1-127 when a secondary bitmap is present.</td>
+</tr>
+</tbody>
+</table></div></div><aside aria-label="Try it now" class="bp-try"><span class="bp-try-k"><ui-icon name="play" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#play"/></svg></ui-icon>Try it now</span><a data-surface="blog_box" class="bp-try-tool hub-app-link" data-tool="bitmap-calculator" href="/tools/app/bitmap-calculator" jsaction="click:;"><span class="bp-try-name">Bitmap Calculator</span><span class="bp-try-blurb">Decode an ISO 8583 primary and secondary bitmap into the fields present, or build the bitmap from a field list.</span><span class="bp-try-go">Open in browser<ui-icon name="arrow-right" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></span></a><!----></aside><!----><!----><div class="prose bp-prose bp-prose--tail"><h2 id="reading-the-table-against-a-real-host">Reading the table against a real host</h2>
+<p>Three things change between the standard and any live interface:</p>
+<ul>
+<li><strong>Encoding.</strong> The standard says what a field contains, not how the bytes are packed. The Studio template column shows one common packing: BCD for numerics (two digits per byte), ASCII for text, BINARY for bitmaps and MACs. Your host specification decides; the <a href="/tools/app/bcd-converter">BCD converter</a> and <a href="/tools/app/character-encoder">character encoder</a> move between them.</li>
+<li><strong>Length.</strong> Many hosts shorten or lengthen a field (DE 2 at 20 rather than 19 here, so odd PANs pack cleanly). Treat the standard length as a ceiling, not a promise.</li>
+<li><strong>Reserved ranges.</strong> DE 56 to 63 and 105 to 127 are where every scheme and processor puts its own data. Mastercard, Visa and the national switches each publish their own layout for them; nothing here is portable.</li>
+</ul>
+<h2 id="how-to-use-this-with-the-tools">How to use this with the tools</h2>
+<ul>
+<li><strong>Which fields are in a message?</strong> Paste the bitmap into the <a href="/tools/app/bitmap-calculator">ISO 8583 bitmap calculator</a>: it lists the DEs present, and bit 1 tells you whether fields 65 to 128 follow.</li>
+<li><strong>Decode a captured message.</strong> The <a href="/simulator/host">host simulator</a> parses a message against its template and shows every field named, so a wrong length or packing stands out as a shifted field.</li>
+<li><strong>Build a test message.</strong> Define the template once (field, format, length), then script the 0200 and the 0210 the host should answer with; the simulator takes care of bitmap, lengths and the MAC in DE 64 or 128.</li>
+</ul>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="how-many-fields-does-an-iso-8583-message-have">How many fields does an ISO 8583 message have?</h3>
+<p>Up to 128 in the 1987 and 1993 editions (192 in 2003 with a tertiary bitmap, which almost no network uses). A message carries only the fields its bitmap marks present; a typical authorization request has 15 to 25.</p>
+<h3 id="what-is-the-difference-between-llvar-and-lllvar">What is the difference between LLVAR and LLLVAR?</h3>
+<p>The length prefix. LLVAR fields start with two digits giving the length that follows (up to 99); LLLVAR fields start with three (up to 999). Fixed fields have no prefix. Whether the prefix is ASCII digits or packed BCD is a dialect choice.</p>
+<h3 id="which-field-holds-the-emv-chip-data">Which field holds the EMV chip data?</h3>
+<p>DE 55, as BER-TLV. Tags such as 9F26 (cryptogram), 9F27 (CID), 9F10 (issuer application data) and 95 (TVR) sit inside it; the <a href="/blogs/emv-tags-complete-list">complete list of EMV tags</a> names them all.</p>
+<h3 id="where-is-the-merchant-category-code">Where is the merchant category code?</h3>
+<p>DE 18, four digits, from the <a href="/blogs/merchant-category-codes-mcc-list">MCC list</a>. DE 43 carries the merchant name and location as text.</p>
+<h3 id="why-does-my-parser-shift-every-field-after-a-certain-point">Why does my parser shift every field after a certain point?</h3>
+<p>One field's length or packing disagrees with the host. The first field that reads as garbage is usually one after the real culprit: the previous field consumed too many or too few bytes. Check that field's LLVAR prefix format and BCD padding first.</p>
+<p>Related: <a href="/blogs/understanding-iso8583-message-format">understanding the ISO 8583 message format</a>, <a href="/blogs/iso8583-field-types-and-formats">field types and formats</a>, <a href="/blogs/iso8583-bitmap-explained">bitmaps explained</a>, <a href="/blogs/iso8583-message-type-indicators">message type indicators</a>.</p>
+</div><!----><aside aria-label="Try it now" class="bp-try"><span class="bp-try-k"><ui-icon name="play" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#play"/></svg></ui-icon>Try it now</span><a data-surface="blog_box" class="bp-try-tool hub-app-link" data-tool="bitmap-calculator" href="/tools/app/bitmap-calculator" jsaction="click:;"><span class="bp-try-name">Bitmap Calculator</span><span class="bp-try-blurb">Decode an ISO 8583 primary and secondary bitmap into the fields present, or build the bitmap from a field list.</span><span class="bp-try-go">Open in browser<ui-icon name="arrow-right" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></span></a><!----></aside><!----><!----><div class="bp-author-box"><span aria-hidden="true" class="bp-avatar">SK</span><div class="bp-author-text"><span class="bp-author-k">Written by</span><a rel="author" class="bp-author-name" href="/authors/sourabh-kaushik" jsaction="click:;">Sourabh Kaushik</a><p class="bp-author-line">Payments engineer and maintainer of ISO8583Studio. Background: a card-scheme launch in Angola, POS acceptance in Nigeria, and payShield and EMV certification work.</p><a class="bp-author-more" href="/authors/sourabh-kaushik" jsaction="click:;">About the author<ui-icon name="arrow-right" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a></div></div><div class="bp-tags"><span class="bp-tag">ISO 8583</span><span class="bp-tag">data elements</span><span class="bp-tag">fields</span><span class="bp-tag">bitmap</span><span class="bp-tag">reference</span><!----></div><div data-sect="post_series" class="bp-series"><a class="bp-step bp-step--prev" href="/blogs/merchant-category-codes-mcc-list" jsaction="click:;"><span class="bp-step-label"><ui-icon name="arrow-left" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-left"/></svg></ui-icon>Previous</span><span class="bp-step-title">Merchant Category Codes (MCC): Complete List by Range</span></a><!----><!----><a class="bp-step bp-step--next" href="/blogs/iso4217-currency-codes-iso8583" jsaction="click:;"><span class="bp-step-label">Next<ui-icon name="arrow-right" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></span><span class="bp-step-title">ISO 4217 Currency Codes: Complete List for ISO 8583</span></a><!----></div><!----></article><aside class="bp-aside"><nav aria-label="On this page" class="bp-toc"><span class="bp-toc-label">On this page</span><a class="bp-toc-link" href="/blogs/iso8583-data-elements-complete-list#complete-list-of-iso-8583-data-elements-1-to-128" jsaction="click:;">Complete list of ISO 8583 data elements (1 to 128)</a><a class="bp-toc-link" href="/blogs/iso8583-data-elements-complete-list#reading-the-table-against-a-real-host" jsaction="click:;">Reading the table against a real host</a><a class="bp-toc-link" href="/blogs/iso8583-data-elements-complete-list#how-to-use-this-with-the-tools" jsaction="click:;">How to use this with the tools</a><a class="bp-toc-link" href="/blogs/iso8583-data-elements-complete-list#frequently-asked-questions" jsaction="click:;">Frequently asked questions</a><!----></nav><a routerlink="/blogs" class="bp-all" href="/blogs#iso8583-fundamentals" jsaction="click:;"><ui-icon name="arrow-left" class="ui-icon" style="--icon-size: 13px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-left"/></svg></ui-icon>All ISO8583 Fundamentals guides </a></aside><!----></div><app-related-posts ngh="11"><section data-sect="post_related" uireveal class="bp-related"><div class="bp-related-head ds-hold"><h2><ui-words text="Related Articles" style="display: contents;" ngh="9"><!----><span class="ds-word" style="--d: 0;">Related</span> <span class="ds-word" style="--d: 90;">Articles</span><!--ngetn--><!----><!----></ui-words></h2><span aria-hidden="true" class="bp-related-rule"></span></div><div class="bp-related-grid"><div class="bp-mini-slot ds-item" style="--d: 160;"><a class="related-card bp-mini" href="/blogs/iso8583-message-parser-tutorial" jsaction="click:;"><app-blog-cover class="blog-cover" ngh="10"><!----><img width="640" height="360" decoding="async" src="/media/blog/iso8583-message-parser-tutorial.webp" alt="How to Parse ISO 8583 Messages with ISO8583Studio: A Step-by-Step Tutorial" loading="lazy" jsaction="error:;"><!----></app-blog-cover><span class="bp-mini-body"><span class="ui-card-eyebrow">ISO8583 Fundamentals</span><span class="bp-mini-meta">Mar 20, 2025 · 7 min read</span><span class="ui-card-title">How to Parse ISO 8583 Messages with ISO8583Studio: A Step-by-Step Tutorial</span></span></a></div><div class="bp-mini-slot ds-item" style="--d: 230;"><a class="related-card bp-mini" href="/blogs/iso8583-response-codes-reference" jsaction="click:;"><app-blog-cover class="blog-cover" ngh="10"><!----><img width="640" height="360" decoding="async" src="/media/blog/iso8583-response-codes-reference.webp" alt="ISO 8583 Response Codes List (Field 39): 00, 05, 51, 91 Meaning" loading="lazy" jsaction="error:;"><!----></app-blog-cover><span class="bp-mini-body"><span class="ui-card-eyebrow">ISO8583 Fundamentals</span><span class="bp-mini-meta">Mar 15, 2025 · 6 min read</span><span class="ui-card-title">ISO 8583 Response Codes List (Field 39): 00, 05, 51, 91 Meaning</span></span></a></div><div class="bp-mini-slot ds-item" style="--d: 300;"><a class="related-card bp-mini" href="/blogs/iso8583-processing-codes-guide" jsaction="click:;"><app-blog-cover class="blog-cover" ngh="10"><!----><img width="640" height="360" decoding="async" src="/media/blog/iso8583-processing-codes-guide.webp" alt="ISO 8583 Processing Codes List (Field 3): 00, 01, 20, 31 Explained" loading="lazy" jsaction="error:;"><!----></app-blog-cover><span class="bp-mini-body"><span class="ui-card-eyebrow">ISO8583 Fundamentals</span><span class="bp-mini-meta">Mar 10, 2025 · 5 min read</span><span class="ui-card-title">ISO 8583 Processing Codes List (Field 3): 00, 01, 20, 31 Explained</span></span></a></div><!----></div></section><!----></app-related-posts><ui-cta-panel class="bp-cta" style="display: block;" ngh="2"><section data-sect="final_cta" class="cta cta-panel"><div aria-hidden="true" class="cta-planet cta-planet--left"></div><div aria-hidden="true" class="cta-planet cta-planet--right"></div><div class="cta-panel-in"><div uireveal class="bp-cta-in"><div class="ds-hold"><ui-badge tone="teal" icon="download-simple" ngh="7"><span class="badge badge--teal"><!----><ui-icon class="ui-icon" style="--icon-size: 11px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#download-simple"/></svg></ui-icon><!---->Free and open source</span></ui-badge></div><h2><ui-words text="Try ISO8583Studio Today" style="display: contents;" ngh="12"><!----><span class="ds-word" style="--d: 0;">Try</span> <span class="ds-word" style="--d: 90;">ISO8583Studio</span> <span class="ds-word" style="--d: 180;">Today</span><!--ngetn--><!----><!----></ui-words></h2><p class="ds-hold" style="--d: 320;">Run the calculators and decoders in your browser, or download the desktop application for the simulators.</p><div class="cta-actions ds-hold" style="--d: 440;"><a routerlink="/tools/app" class="btn btn--primary btn--lg btn--glow" href="/tools/app" jsaction="click:;">Run in browser<ui-icon name="arrow-right" class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#arrow-right"/></svg></ui-icon></a><a routerlink="/download" class="btn btn--outline btn--lg" href="/download" jsaction="click:;">Download<ui-icon name="download-simple" class="ui-icon" style="--icon-size: 16px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#download-simple"/></svg></ui-icon></a></div></div></div></section></ui-cta-panel></div><!----><!----></app-blog-post><!----></main><app-footer ngh="14"><footer><div class="f-in"><div class="f-grid"><div class="f-brand"><a routerlink="/" class="brand" href="/" jsaction="click:;"><ui-logo-mark mode="still" ngh="3"><!----><!----><!----><svg viewBox="0 0 48 48" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="logo-glyph" width="24" height="24"><path stroke="var(--blue)" d="M35 14 H20 A6 6 0 0 0 20 26 H28"/><path stroke="var(--teal-hi)" d="M28 26 A6 6 0 0 1 28 38 H13"/></svg><!----></ui-logo-mark>ISO8583Studio</a><p>Professional ISO 8583 payment transaction processing, simulation and testing. Built with Kotlin Multiplatform &amp; Compose Desktop.</p><a class="btn btn--secondary btn--sm" href="/download"><ui-icon name="download-simple" class="ui-icon" style="--icon-size: 14px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#download-simple"/></svg></ui-icon>Download </a><div class="f-social"><a rel="noopener" class="icon-btn icon-btn--filled icon-btn--round" href="https://github.com/users/hpkaushik121/projects/1" title="Roadmap"><ui-icon class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#map-trifold"/></svg></ui-icon><span class="visually-hidden">Roadmap</span></a><a rel="noopener" class="icon-btn icon-btn--filled icon-btn--round" href="https://www.linkedin.com/company/iso8583-studio" title="LinkedIn"><ui-icon class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#linkedin-logo"/></svg></ui-icon><span class="visually-hidden">LinkedIn</span></a><a rel="noopener" class="icon-btn icon-btn--filled icon-btn--round" href="https://github.com/hpkaushik121" title="GitHub"><ui-icon class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#github-logo"/></svg></ui-icon><span class="visually-hidden">GitHub</span></a><a rel="noopener" class="icon-btn icon-btn--filled icon-btn--round" href="https://medium.com/@iso8583.studio" title="Medium"><ui-icon class="ui-icon" style="--icon-size: 18px;" ngh="2"><svg aria-hidden="true" focusable="false"><use href="/icons.svg#medium-logo"/></svg></ui-icon><span class="visually-hidden">Medium</span></a><!----></div></div><div class="f-col"><b>Simulators</b><a href="/simulator/host" jsaction="click:;">Host Simulator</a><a href="/simulator/hsm" jsaction="click:;">HSM Simulator</a><a href="/simulator/hsm-command-console" jsaction="click:;">HSM Command Console</a><a href="/simulator/pos" jsaction="click:;">POS Simulator</a><a href="/simulator/apdu" jsaction="click:;">APDU Simulator</a><a href="/simulator/payment-switch" jsaction="click:;">Switch Simulator</a><a href="/simulator/issuer" jsaction="click:;">Issuer System</a><a href="/simulator/atm" jsaction="click:;">ATM Simulator</a><a href="/simulator/ecr" jsaction="click:;">ECR Simulator</a><!----></div><div class="f-col"><b>Tools</b><a href="/simulator" jsaction="click:;">Payment Simulators</a><a href="/tools/emv-tools" jsaction="click:;">EMV &amp; Card Tools</a><a href="/tools/cipher-tools" jsaction="click:;">Cryptographic Tools</a><a href="/tools/key-tools" jsaction="click:;">Key Management</a><a href="/tools/pin-tools" jsaction="click:;">PIN Block &amp; Payment Utilities</a><a href="/tools/utility-tools" jsaction="click:;">Data Converters</a><a href="/tools/card-validation" jsaction="click:;">Card Validation</a><a href="/tools/dukpt-tools" jsaction="click:;">DUKPT Tools</a><a href="/tools/mac-tools" jsaction="click:;">MAC Tools</a><a href="/tools/app" jsaction="click:;">Run in browser</a><!----></div><div class="f-col"><b>Solutions</b><a href="/emv-certification" jsaction="click:;">EMV Certification</a><a href="/cloud-simulators" jsaction="click:;">Cloud Simulators</a><a href="/middleware" jsaction="click:;">Payment Middleware</a><a href="/kernel" jsaction="click:;">Kernel Development</a><!----></div><div class="f-col"><b>Resources</b><a href="/docs" jsaction="click:;">Documentation</a><a href="/docs/installation" jsaction="click:;">Installation</a><a href="/docs/versions" jsaction="click:;">Versions</a><a href="/docs/contributing" jsaction="click:;">Contribute</a><a href="/reference/emv-tags" jsaction="click:;">EMV Tag Reference</a><a href="/reference/payshield-commands" jsaction="click:;">payShield Commands</a><a href="/end-to-end" jsaction="click:;">End to End</a><a href="/labs" jsaction="click:;">Practice Labs</a><a href="/compare" jsaction="click:;">Compare</a><a href="/about" jsaction="click:;">About</a><a href="/contact" jsaction="click:;">Contact</a><a href="/blogs" jsaction="click:;">Blog</a><a href="/pro" jsaction="click:;">ISO8583Studio Pro</a><!----></div><!----></div><div class="f-btm"><span>© 2026 AiCortex Solutions · ISO8583Studio · Built with ❤ for the payments community</span><span class="f-col f-legal"><b class="visually-hidden">Legal</b><a href="/privacy-policy" jsaction="click:;">Privacy Policy</a><a href="/terms-and-conditions" jsaction="click:;">Terms &amp; Conditions</a><!----></span></div></div></footer></app-footer><app-cookie-banner ngh="15"><!----></app-cookie-banner><app-pro-download-modal ngh="16"><!----></app-pro-download-modal></app-root>
+<link rel="modulepreload" href="chunk-DzscigDP.js"><link rel="modulepreload" href="chunk-D8RyONyv.js"><link rel="modulepreload" href="chunk-D-U5mpHg.js"><link rel="modulepreload" href="chunk-C20pucNl.js"><link rel="modulepreload" href="chunk-B386XyOw.js"><link rel="modulepreload" href="chunk-Bsf6AkWZ.js"><link rel="modulepreload" href="chunk-DNx78SnL.js"><script src="main-OHPS2KNO.js" type="module"></script>
+
+<script id="ng-state" type="application/json">{"__nghData__":[{"t":{"0":"t0"},"c":{"0":[]}},{"t":{"0":"t1","1":"t2","2":"t3","3":"t4"},"c":{"0":[{"i":"t1","r":1}],"1":[],"2":[],"3":[]}},{},{"t":{"0":"t1","1":"t2","2":"t3","3":"t4"},"c":{"0":[],"1":[],"2":[],"3":[{"i":"t4","r":1}]}},{"t":{"8":"t8"},"c":{"8":[{"i":"t8","r":11,"t":{"3":"t9"},"c":{"3":[{"i":"t9","r":1,"t":{"1":"t10"},"c":{"1":[{"i":"t10","r":1}]},"x":9}]}},{"i":"t8","r":12,"t":{"3":"t9"},"c":{"3":[{"i":"t9","r":1,"t":{"1":"t10"},"c":{"1":[{"i":"t10","r":1}]},"x":10}]}},{"i":"t8","r":6,"t":{"3":"t9"},"c":{"3":[{"i":"t9","r":1,"t":{"1":"t10"},"c":{"1":[{"i":"t10","r":1}]},"x":4}]}},{"i":"t8","r":15,"t":{"3":"t9"},"c":{"3":[{"i":"t9","r":1,"t":{"1":"t10"},"c":{"1":[]},"x":13}]}},{"i":"t8","r":4,"t":{"3":"t9"},"c":{"3":[{"i":"t9","r":1,"t":{"1":"t10"},"c":{"1":[]},"x":2}]}}]}},{"t":{"7":"t5"},"c":{"7":[{"i":"t5","r":1,"t":{"7":"t6"},"c":{"7":[{"i":"t6","r":1,"t":{"6":"t7"},"c":{"6":[{"i":"t7","r":1}]},"x":9}]}},{"i":"t5","r":1,"t":{"7":"t6"},"c":{"7":[{"i":"t6","r":1,"t":{"6":"t7"},"c":{"6":[{"i":"t7","r":1}]},"x":9},{"i":"t6","r":1,"t":{"6":"t7"},"c":{"6":[]}}]}},{"i":"t5","r":1,"t":{"7":"t6"},"c":{"7":[{"i":"t6","r":1,"t":{"6":"t7"},"c":{"6":[]},"x":4}]}}]}},{"t":{"2":"t69"},"c":{"2":[{"i":"t69","r":4,"t":{"0":"t70","1":"t71"},"c":{"0":[{"i":"t70","r":2}],"1":[]},"x":2},{"i":"t69","r":3,"t":{"0":"t70","1":"t71"},"c":{"0":[],"1":[{"i":"t71","r":1}]}}]}},{"t":{"1":"t73","2":"t74"},"c":{"1":[],"2":[{"i":"t74","r":1}]}},{"t":{"1":"t11"},"c":{"1":[{"i":"t11","r":24,"t":{"0":"t12","2":"t13"},"c":{"0":[],"2":[{"i":"t13","r":2,"x":11}]}}]}},{"t":{"1":"t11"},"c":{"1":[{"i":"t11","r":6,"t":{"0":"t12","2":"t13"},"c":{"0":[],"2":[{"i":"t13","r":2,"x":2}]}}]}},{"t":{"0":"t635","1":"t636"},"c":{"0":[],"1":[{"i":"t636","r":1}]}},{"t":{"0":"t663"},"c":{"0":[{"i":"t663","r":1,"t":{"7":"t664"},"c":{"7":[{"i":"t664","r":1,"x":3}]}}]}},{"t":{"1":"t11"},"c":{"1":[{"i":"t11","r":8,"t":{"0":"t12","2":"t13"},"c":{"0":[],"2":[{"i":"t13","r":2,"x":3}]}}]}},{"t":{"0":"t649"},"c":{"0":[{"i":"t649","r":4,"n":{"14":"13f2n3","65":"64f2n2f","68":"67f2n3"},"t":{"24":"t650","37":"t651","38":"t652","43":"t653","60":"t656","61":"t657","62":"t661","80":"t654"},"c":{"24":[],"37":[],"38":[{"i":"t652","r":1}],"43":[{"i":"t653","r":4,"c":{"0":[{"i":"t654","r":2,"t":{"0":"t655"},"c":{"0":[{"i":"t655","r":1,"t":{"5":"t665"},"c":{"5":[{"i":"t665","r":1}]}}]}}]}}],"44":[{"i":"t654","r":2,"t":{"0":"t655"},"c":{"0":[{"i":"t655","r":1,"t":{"5":"t665"},"c":{"5":[{"i":"t665","r":1}]}}]}}],"60":[{"i":"t656","r":1,"x":5}],"61":[{"i":"t657","r":1,"t":{"1":"t658","2":"t659","3":"t660"},"c":{"1":[{"i":"t658","r":1}],"2":[],"3":[{"i":"t660","r":1}]}}],"62":[{"i":"t661","r":1,"t":{"5":"t662"},"c":{"5":[{"i":"t662","r":1,"x":4}]}}],"80":[]}}]}},{"t":{"14":"t63","16":"t64","24":"t66"},"c":{"14":[{"i":"t63","r":1,"x":4}],"16":[{"i":"t64","r":1,"t":{"4":"t65"},"c":{"4":[{"i":"t65","r":1,"x":9}]}},{"i":"t64","r":1,"t":{"4":"t65"},"c":{"4":[{"i":"t65","r":1,"x":10}]}},{"i":"t64","r":1,"t":{"4":"t65"},"c":{"4":[{"i":"t65","r":1,"x":4}]}},{"i":"t64","r":1,"t":{"4":"t65"},"c":{"4":[{"i":"t65","r":1,"x":13}]}}],"24":[{"i":"t66","r":1,"x":2}]}},{"t":{"0":"t67"},"c":{"0":[]}},{"t":{"0":"t68"},"c":{"0":[]}},{"c":{"5":[{"i":"c1093888773","r":1}]}}]}</script></body></html>

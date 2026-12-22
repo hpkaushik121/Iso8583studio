@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-beasties-container="">
+<head>
+  <meta charset="utf-8">
+  <title>ISO8583Studio</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    Every icon here is the same mark, rendered from logo-mark.svg by
+    tools/build-favicons.mjs. The ICO is listed first with a fixed size so
+    browsers that understand SVG prefer the vector; Google Search reads the
+    192px PNG, since it does not rasterise SVG favicons.
+  -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/images/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="/images/logo-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" sizes="180x180">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <style>@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iIq129k.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1isq129k.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1pUL8lJdhg.woff2) format('woff2');unicode-range:U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iAq129k.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl1FgtIU.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlRFgtIU.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwupkp-8tFQ.woff2) format('woff2');unicode-range:U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl9FgtIU.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl1FgtIU.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlRFgtIU.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwupkp-8tFQ.woff2) format('woff2');unicode-range:U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl9FgtIU.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxRKYbABA.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}</style>
+  <!--
+    New Relic browser agent.
+
+    The configuration is exactly the snippet New Relic generates for this app;
+    only the agent itself is loaded from their CDN instead of being pasted
+    inline. The inline copy is ~80KB of script in the document, and this site
+    prerenders 105 of them, so none of it would ever be cached. From the CDN it
+    is 28KB gzipped once, with a one-year cache, shared by every page.
+
+    nr-loader-spa is the right build: the site is an Angular SPA, so route
+    changes are soft navigations rather than document loads.
+
+    Before the AdSense tag and immediately after the consent defaults, so the
+    agent is watching early enough to catch errors from the rest of the head.
+
+    The licence key here is a browser key (NRJS- prefix) and is public by
+    construction, like the AdSense client id below.
+
+    Scope: error and performance telemetry only. Session replay is off and the
+    agent sets no cookies, so it runs without a consent gate and is disclosed
+    in the privacy policy as monitoring rather than tracking. It used to record
+    10% of sessions regardless of the cookie banner; that recorder was never
+    disclosed, so it is disabled rather than gated.
+  -->
+  <script>
+    window.NREUM || (NREUM = {});
+    NREUM.init = {
+      browser_consent_mode: { enabled: false },
+      privacy: { cookies_enabled: false },
+      session_replay: {
+        enabled: false, block_selector: '', mask_text_selector: '*',
+        sampling_rate: 10.0, error_sampling_rate: 100.0, mask_all_inputs: true,
+        collect_fonts: true, inline_images: false, inline_stylesheet: true,
+        fix_stylesheets: true, preload: false, mask_input_options: {},
+      },
+      distributed_tracing: { enabled: true },
+      performance: { capture_measures: true },
+      // Without this the agent would instrument its own beacon and loop.
+      ajax: { deny_list: ['bam.eu01.nr-data.net'], capture_payloads: 'none' },
+    };
+    NREUM.loader_config = {
+      accountID: '8593848', trustKey: '8593848', agentID: '538911667',
+      licenseKey: 'NRJS-b77fb49cda40242b5bd', applicationID: '538911667',
+    };
+    NREUM.info = {
+      beacon: 'bam.eu01.nr-data.net', errorBeacon: 'bam.eu01.nr-data.net',
+      licenseKey: 'NRJS-b77fb49cda40242b5bd', applicationID: '538911667', sa: 1,
+    };
+  </script>
+  <script async="" src="https://js-agent.newrelic.com/nr-loader-spa-1.323.0.min.js"></script>
+
+  <!--
+    Google AdSense. Here rather than injected from a component because every
+    route is prerendered from this one shell, so this is the only place that
+    reaches all of them — including the legacy .html aliases postbuild writes.
+    async, so it never blocks first paint.
+  -->
+  <!--
+    Suppressed for paid sessions (?src=ads or a Google click id): paying for a
+    click and then showing that visitor display ads is both bad economics and
+    the exact landing-page pattern Ads' quality signal punishes. The flag is
+    kept in sessionStorage so the suppression survives in-site navigation.
+
+    This script is the single writer of that flag; core/analytics.ts only reads
+    it, through paidSession().
+
+    Consent Mode is set up here, before the AdSense loader, and not in
+    core/analytics.ts. AdSense reads consent off this same dataLayer, and the
+    Angular bundle does not run until long after this tag has loaded — so
+    defaults pushed from there arrived too late to govern it, and an EEA
+    visitor could be served personalised ads before the deny default existed.
+    The region list and the storage key are duplicated from
+    core/analytics.ts (CONSENT_DENY_REGIONS, CONSENT_KEY); keep the two in step.
+  -->
+  <script>
+    (function () {
+      // The standard stub: it must push the `arguments` object, not an array —
+      // gtag.js ignores a plain array, which is the bug core/analytics.ts's
+      // own gtag() goes out of its way to avoid.
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      window.gtag = window.gtag || gtag;
+
+      // EU-27 + EEA three + UK + CH. The more specific default wins for a
+      // matching visitor, so declaration order does not matter.
+      gtag('consent', 'default', {
+        ad_storage: 'denied', ad_user_data: 'denied',
+        ad_personalization: 'denied', analytics_storage: 'denied',
+        region: ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR',
+                 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL',
+                 'PT', 'RO', 'SE', 'SI', 'SK', 'IS', 'LI', 'NO', 'GB', 'CH'],
+        wait_for_update: 500,
+      });
+      gtag('consent', 'default', {
+        ad_storage: 'granted', ad_user_data: 'granted',
+        ad_personalization: 'granted', analytics_storage: 'granted',
+      });
+      // Replay a stored choice now, so a returning visitor's decision also
+      // governs AdSense. Mirrors AnalyticsService.applyConsent.
+      try {
+        var choice = localStorage.getItem('iso8583-cookie-consent');
+        if (choice) {
+          var ad = choice === 'all' ? 'granted' : 'denied';
+          gtag('consent', 'update', {
+            ad_storage: ad, ad_user_data: ad, ad_personalization: ad,
+            analytics_storage: 'granted',
+          });
+        }
+      } catch (e) { /* private mode: the defaults above stand */ }
+
+      var KEY = 'iso8583_paid_session';
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('src') === 'ads' || q.has('gclid') || q.has('gbraid') || q.has('wbraid')) {
+          sessionStorage.setItem(KEY, '1');
+        }
+        if (sessionStorage.getItem(KEY) === '1') return;
+      } catch (e) { /* private mode: fall through and load ads */ }
+      // Loaded after the page is interactive rather than in the head: the tag
+      // is ~250 KB and ~90 ms of main thread, none of which the first paint
+      // needs. Idle after `load`, with a ceiling so it still arrives on a
+      // page that never goes idle.
+      var load = function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8756347363236718';
+        document.head.appendChild(s);
+      };
+      var idle = function () {
+        if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 4000 });
+        else setTimeout(load, 1500);
+      };
+      if (document.readyState === 'complete') idle();
+      else window.addEventListener('load', idle, { once: true });
+    })();
+  </script>
+<style>:root{--bg-deep:#15161f;--bg:#1b1d27;--surface:#252836;--card:#2f3142;--card-hi:#383b50;--card-deep:#1e1f2e;--canvas:#0f1017;--line:rgba(151, 168, 214, .14);--line2:rgba(151, 168, 214, .07);--line-hi:rgba(151, 168, 214, .28);--text:#e9ecf5;--muted:#9aa3ba;--faint:#6a7288;--blue:#1e88e5;--blue-hi:#6ab7ff;--blue-lo:#9fd3ff;--blue-deep:#005cb2;--teal:#26a69a;--teal-hi:#64d8cb;--teal-lo:#a0f4ea;--green:#43a047;--green-hi:#5ec26a;--amber:#ff9800;--amber-hi:#ffb74d;--yellow:#ffd43b;--red:#e5484d;--red-hi:#ff8a8d;--purple:#9c27b0;--purple-hi:#d78ae4;--on-accent:#fff;--blue-hover:#3d9bef;--blue-wash:rgba(30, 136, 229, .12);--blue-wash-hi:rgba(106, 183, 255, .1);--neutral-wash:rgba(151, 168, 214, .07);--green-wash:rgba(94, 194, 106, .12);--green-line:rgba(94, 194, 106, .3);--red-wash:rgba(229, 72, 77, .12);--red-line:rgba(229, 72, 77, .3);--amber-wash:rgba(255, 152, 0, .08);--amber-line:rgba(255, 152, 0, .24);--neutral-line:rgba(151, 168, 214, .22);--teal-wash:rgba(38, 166, 154, .14);--teal-line:rgba(100, 216, 203, .3);--blue-line:rgba(106, 183, 255, .3);--glow:radial-gradient(60% 60% at 50% 100%, rgba(30, 136, 229, .55), rgba(0, 92, 178, .25) 45%, transparent 75%);--bloom:radial-gradient(circle at 50% 50%, rgba(106, 183, 255, .2), rgba(30, 136, 229, .11) 36%, rgba(0, 92, 178, .045) 60%, transparent 78%);--art-window-dot:#3c4256;--art-check-ink:#184a55;--art-beam-core:#eaf2ff;--art-packet:#d5f3ff;--red-hover:#f05a5f;--white:#fff;--black:#000;--surface-page:var(--canvas);--surface-section:var(--bg-deep);--surface-card:var(--bg);--surface-card-raised:var(--surface);--surface-input:var(--card-deep);--surface-overlay:rgba(21, 22, 31, .72);--text-body:var(--text);--text-secondary:var(--muted);--text-tertiary:var(--faint);--text-link:var(--blue-hi);--text-link-hover:var(--teal-hi);--accent:var(--blue);--accent-hover:var(--blue-hover);--accent-secondary:var(--teal);--status-up:var(--green-hi);--status-down:var(--red-hi);--status-warn:var(--amber-hi);--border-default:var(--line);--border-subtle:var(--line2);--border-strong:var(--line-hi);--focus-ring:var(--blue-hi);--sans:"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;--mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;--fs-2xs:12px;--fs-badge:12px;--fs-th:12.5px;--fs-note:13.5px;--fs-btn:14.5px;--fs-caption:12px;--fs-prose-h4:18px;--fs-xs:12px;--fs-sm:13px;--fs-base:14px;--fs-body:16px;--fs-md:15.5px;--fs-lg:17.5px;--fs-xl:19px;--fs-2xl:24px;--fs-3xl:30px;--fs-icon:21px;--fs-result-title:25px;--fs-result-amount:clamp(33px, 6vw, 44px);--fs-display:clamp(34px, 4.4vw, 48px);--fs-h2:clamp(24px, 3vw, 30px);--fs-hero:clamp(32px, 6vw, 52px);--fs-hero-xl:clamp(40px, 6.4vw, 72px);--fw-regular:400;--fw-medium:500;--fw-semibold:600;--font-display:var(--sans);--font-body:var(--sans);--font-numeric:var(--mono);--lh-tight:1.2;--lh-snug:1.4;--lh-base:1.6;--lh-relaxed:1.7;--lh-loose:1.8;--ls-tight:-.03em;--ls-snug:-.01em;--ls-wide:.16em;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;--sp-12:48px;--sp-14:56px;--sp-16:64px;--sp-20:80px;--sp-section:112px;--r-sm:6px;--r-md:9px;--r-lg:12px;--r-xl:16px;--r-2xl:24px;--r-pill:99px;--sh-btn:0 4px 18px rgba(30, 136, 229, .34);--sh-menu:0 24px 60px rgba(0, 0, 0, .5);--sh-modal:0 30px 80px rgba(0, 0, 0, .6);--sh-card:0 12px 32px rgba(0, 0, 0, .3);--sh-glass:inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 0 rgba(0, 0, 0, .4);--sh-halo:0 0 0 1px rgba(106, 183, 255, .25), 0 0 48px rgba(30, 136, 229, .45);--dur-fast:.16s;--dur:.18s;--dur-slow:.4s;--ease:cubic-bezier(.4, 0, .2, 1);--ease-out:cubic-bezier(.16, 1, .3, 1);--gutter:32px;--wrap-max:1240px;--nav-max:1300px;--doc-max:1000px;--prose-max:800px;--nav-h:72px;--z-nav:100;--z-menu:99;--z-modal:200;--z-toast:300}@media(max-width:860px){:root{--nav-h:64px}}*,*:before,*:after{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}body{background:var(--canvas);color:var(--text);font-family:var(--sans);font-size:var(--fs-body);line-height:var(--lh-base);overflow-x:clip;-webkit-font-smoothing:antialiased}a{color:var(--blue-hi);text-decoration:none;transition:color var(--dur) var(--ease)}a:hover{color:var(--teal-hi)}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}@media(max-width:768px){:root{--gutter:20px}}@media(pointer:coarse){.nav-noscript{display:flex;gap:16px;padding:10px 16px;flex-wrap:wrap}.nav-noscript a{min-height:44px;display:inline-flex;align-items:center}}.nav-noscript{display:flex;gap:16px;margin-top:var(--nav-h);padding:8px 16px;flex-wrap:wrap;font-size:var(--fs-sm);position:relative;z-index:1}</style><link rel="stylesheet" href="styles-X5ALGWCF.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="styles-X5ALGWCF.css"></noscript><meta name="robots" content="noindex"><meta name="style-versions" content="blog:616ad910e2,docs:851b11103b,guide:a94ec28257,home:273abf96bb,longform:608f8d1a62,preview:0f067b8ee9,pro:59bb8832de,sims:845255eaee,solutions:fef89c890b,tools:0b9f865412"></head>
+<body ngcm="">
+  <!-- Navigation for visitors without JavaScript: the header's menu button is
+       inert without script, which left phones with no links at all. Kept out of
+       the Angular templates because hydration cannot reconcile <noscript>
+       content, whose children the browser parses as text when scripting is on. -->
+  <noscript>
+    <nav class="nav-noscript" aria-label="Site">
+      <a href="/simulator">Simulators</a><a href="/docs">Tools &amp; docs</a><a href="/blogs">Blog</a><a href="/download">Download</a><a href="/pro">Pro</a>
+    </nav>
+  </noscript>
+  <app-root></app-root>
+<link rel="modulepreload" href="chunk-DzscigDP.js"><link rel="modulepreload" href="chunk-D8RyONyv.js"><link rel="modulepreload" href="chunk-D-U5mpHg.js"><link rel="modulepreload" href="chunk-C20pucNl.js"><link rel="modulepreload" href="chunk-B386XyOw.js"><link rel="modulepreload" href="chunk-Bsf6AkWZ.js"><link rel="modulepreload" href="chunk-DNx78SnL.js"><script src="main-OHPS2KNO.js" type="module"></script></body>
+</html>
