@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ISO8583Studio README scene: one payment across three simulators</title>
+<link rel="stylesheet" href="stage.css">
+<style>
+  #stage { height: 432px; }
+  .node { top: 84px; width: 216px; height: 212px; }
+  #pos { left: 28px; } #host { left: 332px; } #hsm { left: 636px; }
+  .body { padding: 12px 14px; font: 500 12px var(--mono); color: var(--muted); }
+  .wire { position: absolute; height: 1px; width: 88px; background: var(--line-hi); }
+  .wire.up { top: 176px; } .wire.down { top: 210px; }
+  .pkt { position: absolute; left: 0; top: 0; opacity: 0; box-shadow: 0 0 18px rgba(30, 136, 229, .45); background: #14263b; }
+  .pkt.teal { background: #12302e; box-shadow: 0 0 18px rgba(38, 166, 154, .45); }
+  .pkt.green { background: #16301c; box-shadow: 0 0 18px rgba(94, 194, 106, .45); }
+  .amount { font: 600 30px var(--sans); color: var(--text); letter-spacing: -.01em; }
+  .amount small { font: 500 12px var(--mono); color: var(--faint); margin-right: 6px; }
+  .card { margin-top: 6px; letter-spacing: .04em; }
+  .status { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 40px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font: 600 12px var(--mono);
+            border: 1px solid var(--line); background: var(--bg-deep); color: var(--muted); }
+  .row { display: flex; justify-content: space-between; height: 21px; align-items: center; opacity: 0; }
+  .row b { font-weight: 600; color: var(--blue-hi); }
+  .row span { color: var(--text); }
+  .row.resp b, .row.resp span { color: var(--green-hi); }
+  .line { opacity: 0; margin-bottom: 10px; line-height: 1.5; }
+  .line b { color: var(--teal-hi); font-weight: 600; }
+  .line i { font-style: normal; color: var(--faint); display: block; }
+  h1 { position: absolute; left: 28px; top: 326px; font: 600 27px var(--sans); letter-spacing: -.015em; }
+  h1 em { font-style: normal; color: var(--blue-hi); }
+  .strip { position: absolute; left: 28px; top: 386px; display: flex; gap: 8px; }
+  .right { position: absolute; right: 28px; top: 24px; display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="brand" id="brand"></div>
+  <div class="right"><span class="pill">open source · AGPL v3</span><span class="pill">Windows · macOS · Linux</span></div>
+
+  <div class="panel node" id="pos">
+    <div class="panel-head"><i class="dot"></i>POS simulator</div>
+    <div class="body">
+      <div class="amount"><small>INR</small>125.00</div>
+      <div class="card">4111 11•• •••• 1111</div>
+      <div style="margin-top:6px;color:var(--faint)" id="pin"></div>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="panel node" id="host">
+    <div class="panel-head"><i class="dot"></i>Host simulator<span style="margin-left:auto;color:var(--faint)">:8583</span></div>
+    <div class="body" id="rows">
+      <div class="row"><b>MTI</b><span>0200</span></div>
+      <div class="row"><b>DE2</b><span>411111******1111</span></div>
+      <div class="row"><b>DE3</b><span>000000</span></div>
+      <div class="row"><b>DE4</b><span>000000012500</span></div>
+      <div class="row"><b>DE11</b><span>000042</span></div>
+      <div class="row"><b>DE52</b><span>PIN block</span></div>
+      <div class="row resp"><b>0210</b><span>DE39 = 00</span></div>
+    </div>
+  </div>
+
+  <div class="panel node" id="hsm">
+    <div class="panel-head"><i class="dot"></i>HSM simulator<span style="margin-left:auto;color:var(--faint)">:1500</span></div>
+    <div class="body">
+      <div class="line"><b>CA</b> translate PIN<i>TPK → ZPK</i></div>
+      <div class="line"><b style="color:var(--green-hi)">CB 00</b> no error<i>PIN block under ZPK</i></div>
+      <div class="line" style="color:var(--faint)">payShield 10K host commands, test LMK</div>
+    </div>
+  </div>
+
+  <div class="wire up" style="left:244px"></div><div class="wire down" style="left:244px"></div>
+  <div class="wire up" style="left:548px"></div><div class="wire down" style="left:548px"></div>
+
+  <span class="pill blue pkt" id="p1">0200</span>
+  <span class="pill teal pkt teal" id="p2">CA</span>
+  <span class="pill teal pkt teal" id="p3">CB 00</span>
+  <span class="pill green pkt green" id="p4">0210</span>
+
+  <h1>Every side of a card payment, <em>simulated on your laptop.</em></h1>
+  <div class="strip">
+    <span class="pill blue">ISO 8583 host</span><span class="pill blue">payShield 10K HSM</span>
+    <span class="pill blue">POS terminal</span><span class="pill blue">APDU / smart card</span>
+    <span class="pill teal">77 EMV, PIN, key and MAC tools</span>
+  </div>
+</div>
+<script src="stage.js"></script>
+<script>
+const S = Stage, { p, out, inOut } = S;
+S.$('#brand').innerHTML = S.LOGO + 'ISO8583Studio';
+const rows = S.$$('#rows .row'), lines = S.$$('#hsm .line');
+const pin = S.$('#pin'), status = S.$('#status');
+
+// Move a packet pill along a wire. from/to are x positions; it fades in and out at the ends.
+function fly(el, t, start, dur, from, to, y) {
+  const q = p(t, start, dur), e = inOut(q);
+  el.style.opacity = q <= 0 || q >= 1 ? 0 : Math.min(1, Math.sin(Math.PI * q) * 3);
+  el.style.transform = `translate(${S.lerp(from, to, e)}px, ${y}px)`;
+}
+
+S.run({
+  duration: 9,
+  render(t) {
+    const fade = 1 - p(t, 8.3, .6);          // everything dynamic clears before the loop restarts
+
+    pin.textContent = 'PIN ' + S.typed('••••', p(t, .25, .6));
+    pin.style.opacity = fade;
+
+    fly(S.$('#p1'), t, 1.0, .9, 238, 296, 165);
+    rows.slice(0, 6).forEach((r, i) => S.show(r, out(p(t, 1.9 + i * .17, .3)) * fade, 6));
+    fly(S.$('#p2'), t, 3.1, .8, 548, 608, 165);
+    S.show(lines[0], out(p(t, 3.9, .3)) * fade);
+    S.show(lines[1], out(p(t, 4.45, .3)) * fade);
+    lines[2].style.opacity = 1;
+    fly(S.$('#p3'), t, 4.75, .8, 590, 540, 199);
+    S.show(rows[6], out(p(t, 5.55, .3)) * fade, 6);
+    fly(S.$('#p4'), t, 5.85, .9, 288, 238, 199);
+
+    const approved = t >= 6.75 && t < 8.6, sending = t >= 1.0 && t < 6.75;
+    status.textContent = approved ? 'APPROVED · 00' : sending ? 'waiting for host…' : 'ready';
+    status.style.color = approved ? 'var(--green-hi)' : 'var(--muted)';
+    status.style.borderColor = approved ? 'rgba(94,194,106,.4)' : 'var(--line)';
+    status.style.background = approved ? 'rgba(94,194,106,.12)' : 'var(--bg-deep)';
+  },
+});
+</script>
+</body>
+</html>

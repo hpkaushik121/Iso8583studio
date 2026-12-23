@@ -1,261 +1,109 @@
-# ISO8583Studio
+<h1 align="center">
+  <a href="https://iso8583.studio/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/logo-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="assets/readme/logo-light.png">
+      <img src="assets/readme/logo-light.png" alt="ISO8583Studio" width="340">
+    </picture>
+  </a>
+</h1>
 
-**Website & docs: [iso8583.studio](https://iso8583.studio/)** · [Download](https://iso8583.studio/download) · [Simulators](https://iso8583.studio/simulator) · [Tools](https://iso8583.studio/docs)
+<p align="center">
+  <a href="https://github.com/hpkaushik121/Iso8583studio/releases/latest"><img src="https://img.shields.io/github/v/release/hpkaushik121/Iso8583studio?label=release&color=1e88e5" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL%20v3-26a69a" alt="License: AGPL v3"></a>
+  <img src="https://img.shields.io/badge/Windows-10%2B-0078D4" alt="Windows 10 or later">
+  <img src="https://img.shields.io/badge/macOS-Intel%20%26%20Apple%20silicon-black?logo=apple" alt="macOS, Intel and Apple silicon">
+  <img src="https://img.shields.io/badge/Linux-.deb-555555?logo=linux&logoColor=white" alt="Linux .deb">
+  <img src="https://img.shields.io/badge/Kotlin-Compose%20Multiplatform-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin and Compose Multiplatform">
+</p>
 
-![ISO8583Studio](https://img.shields.io/badge/ISO8583-Studio-blue?style=for-the-badge)
-![Kotlin](https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?style=for-the-badge&logo=kotlin)
-![Compose](https://img.shields.io/badge/Compose-Desktop-4285F4?style=for-the-badge)
-![License](https://img.shields.io/badge/License-AGPL%20v3-green?style=for-the-badge)
+<p align="center"><b>The open-source test bench for card payments. Every side of the transaction, simulated on your laptop.</b></p>
 
-A professional desktop application for ISO8583 financial transaction processing, configuration, testing, and monitoring. Built with Kotlin Multiplatform and Compose Desktop for cross-platform compatibility.
+<p align="center">
+  <img src="assets/readme/hero.gif" alt="ISO8583Studio in motion: a POS simulator sends a 0200, the Host Simulator parses its fields, asks the HSM Simulator to translate the PIN block with a CA command, gets CB 00 back, and answers the terminal with an approved 0210." width="880">
+</p>
 
-![ISO8583Studio Dashboard](docs/images/img.png)
+ISO8583Studio is a free desktop app for people who build and test card payment systems. It puts two things in one place: **simulators** that stand in for the other end of a connection (an ISO 8583 host, a Thales payShield 10K HSM, a POS terminal, a smart card), and **77 calculators and decoders** for the EMV, PIN, key and MAC work around every authorization. It runs on Windows, macOS and Linux, and 63 of the tools also run [in your browser](https://iso8583.studio/tools/app) with nothing to install.
 
-## 📋 Table of Contents
+<p align="center">
+  <a href="https://iso8583.studio/">Website</a> ·
+  <a href="https://iso8583.studio/download">Download</a> ·
+  <a href="https://iso8583.studio/simulator">Simulators</a> ·
+  <a href="https://iso8583.studio/docs">Docs</a> ·
+  <a href="https://iso8583.studio/tools/app">Browser tools</a>
+</p>
 
-- [Overview](#-overview)
-- [Features](#-features)
-- [Installation](#-installation)
-- [Quick Start](#-quick-start)
-- [Configuration](#-configuration)
-- [User Interface](#-user-interface)
-- [Advanced Features](#-advanced-features)
-- [API Reference](#-api-reference)
-- [Troubleshooting](#-troubleshooting)
-- [Contributing](#-contributing)
+## Install
 
+<p>
+  <a href="https://iso8583.studio/download"><img src="https://img.shields.io/badge/Download-Windows%20.exe-0078D4?style=for-the-badge" alt="Download ISO8583Studio for Windows (.exe)"></a>
+  <a href="https://iso8583.studio/download"><img src="https://img.shields.io/badge/Download-macOS%20.dmg-black?style=for-the-badge&logo=apple" alt="Download ISO8583Studio for macOS (.dmg)"></a>
+  <a href="https://iso8583.studio/download"><img src="https://img.shields.io/badge/Download-Linux%20.deb-555555?style=for-the-badge&logo=linux&logoColor=white" alt="Download ISO8583Studio for Linux (.deb)"></a>
+</p>
 
-## 🎯 Overview
+The [download page](https://iso8583.studio/download) and the [latest release](https://github.com/hpkaushik121/Iso8583studio/releases/latest) carry the same files:
 
-ISO8583Studio is a comprehensive desktop application designed for financial institutions, payment processors, and developers working with ISO8583 messaging standards. It provides an intuitive interface for configuring gateways, testing transactions, and monitoring real-time activity.
+| Platform | File | Notes |
+|---|---|---|
+| Windows 10+ | `ISO8583Studio-<version>.exe` | Bundles its own Java runtime |
+| macOS, Apple silicon | `ISO8583Studio-<version>-arm64.dmg` | Bundles its own Java runtime |
+| macOS, Intel | `ISO8583Studio-<version>.dmg` | Bundles its own Java runtime |
+| Debian, Ubuntu (amd64) | `ISO8583Studio-<version>.deb` | Other distributions: build from source |
 
-### Key Benefits
-- **Professional Grade**: Enterprise-ready solution for production environments
-- **User-Friendly**: Intuitive interface requiring no technical expertise
-- **Cross-Platform**: Runs on Windows, macOS, and Linux
-- **Real-Time**: Live monitoring and transaction processing
-- **Secure**: Advanced encryption and HSM support
-- **Flexible**: Multiple message formats and protocols
+> **Check what you downloaded.** Each release has a `SHA256SUMS.txt`; compare it before you install. The builds are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper ask once on first launch.
 
-## ✨ Features
-
-### 🔧 Gateway Configuration
-- **Multiple Gateway Types**:
-    - **Server Mode**: Accept incoming connections
-    - **Client Mode**: Connect to external hosts
-    - **Proxy Mode**: Bridge between systems
-- **Connection Types**:
-    - TCP/IP with custom IP and port settings
-    - RS232 serial communication
-    - Dial-up connections
-    - REST API integration
-- **Advanced Settings**:
-    - Connection timeout configuration
-    - Maximum concurrent connections
-    - Error handling options
-    - Message length type selection
-
-### 📊 Real-Time Monitoring
-- **Live Transaction Tracking**: View transactions as they occur
-- **Performance Metrics**: Connection statistics and throughput
-- **Detailed Logging**: Comprehensive activity logs with filtering
-- **Error Analysis**: Automatic error detection and reporting
-- **Traffic Monitoring**: Bytes sent/received tracking
-- **Connection Management**: Active connection status
-
-### 🧪 Host Simulator
-- **Built-in Testing**: No external dependencies required
-- **Transaction Templates**: Pre-configured message templates
-- **Custom Responses**: Configure automated response generation
-- **Field Editor**: Interactive ISO8583 field editing
-- **Message Types**: Support for various MTI (Message Type Indicators)
-- **Processing Codes**: Configurable transaction processing codes
-
-### 🔄 Multi-Format Support
-- **Binary Format**: Native ISO8583 binary processing
-- **Hex Format**: Hexadecimal representation
-- **JSON Format**: Modern web-friendly format with nested structures
-- **XML Format**: Hierarchical data representation
-- **Key-Value Format**: Simple delimiter-separated pairs
-- **YAML Configuration**: Flexible field mapping configuration
-
-### 🔐 Advanced Security [WIP]
-- **Encryption/Decryption**: Built-in cryptographic support
-- **HSM Integration**: Hardware Security Module compatibility
-- **Client Authentication**: Secure client ID and password validation
-- **Key Management**: Comprehensive security key handling
-- **Cipher Support**: Multiple encryption algorithms (AES, DES, etc.)
-- **Secure Transmission**: Encrypted data transmission
-
-### 📝 Log Management
-- **Multiple Log Levels**: Simple, Raw Data, Text Data, Parsed Data
-- **File Management**: Configurable log file names and sizes
-- **Encoding Options**: Multiple text encoding support
-- **Template Integration**: ISO8583 template-based parsing
-- **Real-time Viewing**: Live log streaming and filtering
-
-## 🚀 Installation
-
-### System Requirements
-- **Operating Systems**: Windows 10+, macOS 10.14+, Linux (Ubuntu 18.04+)
-- **Java**: none for the Windows/macOS installers (a runtime is bundled); JDK 17+ to build from source
-- **Memory**: Minimum 512MB RAM (2GB recommended)
-- **Disk Space**: 100MB free space
-
-### Download Options
-
-#### Option 1: Installers (Recommended)
-Windows and macOS installers are published on the [download page](https://iso8583.studio/download):
+From source (JDK 17 or newer):
 
 ```bash
-# Windows
-https://github.com/hpkaushik121/Iso8583studio/releases/download/1.0.0/ISO8583Studio-1.0.0.exe
-# macOS
-https://github.com/hpkaushik121/Iso8583studio/releases/download/1.0.0/ISO8583Studio-1.0.0.dmg
-```
-
-Both bundle their own Java runtime. The builds are not yet code-signed, so expect a SmartScreen / Gatekeeper prompt on first launch. There is no prebuilt Linux package yet — build from source (Option 2) or run `./gradlew :composeApp:packageDeb`.
-
-#### Option 2: Build from Source
-```bash
-# Clone the repository
-git clone https://github.com/hpkaushik121/Iso8583studio.git
-cd Iso8583studio
-
-# Build the project
-./gradlew build
-
-# Run the application
+git clone https://github.com/hpkaushik121/Iso8583studio.git && cd Iso8583studio
 ./gradlew run
 ```
 
-#### Option 3: Run the tools in the browser
-The calculator suites (EMV, cryptographic, key management, PIN/MAC/DUKPT, card validation, data converters) are the same Kotlin code compiled to WebAssembly and hosted at [iso8583.studio/tools/app](https://iso8583.studio/tools/app). The deep link for a tool is `/tools/app/#<tool-id>` (ids in `tools-ui/.../tools/ToolCatalog.kt`). To build it locally:
+## How it works
 
-```bash
-# Produce web/public/app (Kotlin/Wasm bundle, ~15 MB raw)
-./gradlew :tools-web:copyWebDist
+Each simulator replaces one party you would otherwise wait for: a test host slot, a lab HSM, a terminal on a desk. They talk to each other, or to the real system you are building.
 
-# Then build the site as usual
-cd web && npm install && npm run build
+```mermaid
+flowchart LR
+    C[APDU Simulator<br/>card and TLV] <-->|APDU| P[POS Simulator<br/>EMV and contactless]
+    P -->|0200 request| H[Host Simulator<br/>server, client or proxy]
+    H -->|0210 response| P
+    H <-->|payShield host commands| S[HSM Simulator<br/>payShield 10K, test LMK]
+    Y[Your system<br/>terminal, switch or host] <-.->|TCP, REST or serial| H
+    Y <-.->|TCP| S
+    T[77 tools<br/>EMV, PIN, keys, MAC] -.->|check any value by hand| H
 ```
 
-The browser version has its own look: `tools-web` renders the shared screens through a `ToolChrome` (`tools-ui/.../ui/chrome/`) that the desktop app never provides, so the desktop keeps its Material look pixel for pixel (guarded by `ToolScreenGoldenTest`, run with `./gradlew :composeApp:desktopTest -Pgolden=compare`) while the web gets the site's glass panels, IBM Plex and a responsive layout.
+## Features
 
-Module layout: `iso-core-lib` and `cryptocalc` are Kotlin Multiplatform (JVM + Wasm) with pure-Kotlin DES/TDES/AES/RSA/EC/MAC primitives; `tools-ui` holds the Compose screens shared by the desktop app and the web shell in `tools-web`. Known-answer tests run on both targets with `./gradlew :cryptocalc:jvmTest :cryptocalc:wasmJsNodeTest`. Tools marked "reference implementation" in the UI (Futurex, Atalla, SafeNet, Amex CSC, ZKA, AS2805, Visa HCE, DS partial key, issuer scripting SM) follow public descriptions and are kept off the web list until verified against the vendor specification.
+- **Host Simulator.** An ISO 8583 host in Server, Client or Proxy mode over TCP/IP, REST or serial, with a live request and response view.
+- **Answers from rules you write.** A rule matches an MTI and a processing code (`*` is a wildcard) and the first match wins. Response fields are literals or placeholders: `[SV]` echoes the request, `[TIME]` fills a timestamp, `[RAND]` makes an authorization code.
+- **Your dialect, not ours.** The ISO 8583 template that defines every bit imports as YAML, so the simulator parses the format your partner uses.
+- **HSM Simulator.** Emulates a Thales payShield 10K over TCP: 44 host commands for keys, PIN, MAC, RSA and DUKPT, with the standard Thales test LMK set, so examples from the Thales manuals reproduce.
+- **HSM Command Console** (beta). A host-command client that sends payShield commands and reads the decoded response.
+- **POS Simulator** (beta). The terminal side of a transaction, including EMV and contactless flows.
+- **APDU Simulator** (beta). A card session, command and response pairs with TLV decoded.
+- **77 tools.** EMV cryptograms and decoders, PIN blocks, key blocks and TR-31, DUKPT (TDES and AES), MACs, CVV, converters.
+- **Every step visible.** A tool shows its inputs, the intermediate values and the result, so you can compare with your own implementation line by line.
+- **Same answer everywhere.** One Kotlin codebase runs on Windows, macOS, Linux and, compiled to WebAssembly, in the browser. A PIN block computed on one matches the others.
+- **Stays on your machine.** The simulators listen on ports you choose, and nothing typed into a browser tool leaves the page.
 
-## 🏁 Quick Start
+Switch, Issuer, ATM and ECR simulators are listed in the app and still in development.
 
-### 1. First Launch
-1. Download and run ISO8583Studio
-2. The application will open with a default configuration
-3. Navigate through the tabbed interface to explore features
+## Host Simulator
 
-### 2. Basic Gateway Setup
-```kotlin
-// Example configuration
-Gateway Configuration:
-├── Name: "Payment Gateway"
-├── Type: Server
-├── Address: 127.0.0.1
-├── Port: 8080
-├── Max Connections: 100
-└── Timeout: 30 seconds
-```
+<p align="center">
+  <img src="assets/readme/host.gif" alt="The Host Simulator receives a raw 0200, colours each segment as it parses MTI, bitmap and fields 2, 3, 4, 11, 41 and 49, then a transaction rule matching MTI 0200 builds the 0210 response with DE39 = 00." width="880">
+</p>
 
-### 3. Create Your First Transaction
-1. Go to **Host Simulator** tab
-2. Click **Add New Transaction**
-3. Set MTI (e.g., "0200" for Authorization Request)
-4. Configure Processing Code (e.g., "000000")
-5. Add required fields (PAN, Amount, etc.)
-6. Test the transaction
+Bind a port in **Server** mode and answer whatever connects, connect out in **Client** mode with messages you build, or sit between two systems in **Proxy** mode and read every message that passes.
 
-## ⚙️ Configuration
+<p align="center">
+  <img src="docs/images/docs/host-simulator/host-handler.png" alt="The Host Simulator's message parser in the desktop app: a raw ISO 8583 message in hex, the list of parsed fields, and field 25 decoded as a POS condition code." width="880">
+</p>
 
-### Gateway Types
+Messages can also be read and written as JSON, XML or key-value pairs, mapped with a YAML file:
 
-#### Server Mode
-```yaml
-Configuration:
-  gatewayType: SERVER
-  serverAddress: "0.0.0.0"
-  serverPort: 8080
-  maxConcurrentConnections: 100
-  transmissionType: SYNCHRONOUS
-```
-
-**Use Cases**:
-- Payment processing systems
-- Authorization servers
-- Transaction switches
-
-#### Client Mode
-```yaml
-Configuration:
-  gatewayType: CLIENT
-  destinationServer: "192.168.1.100"
-  destinationPort: 8080
-  clientID: "CLIENT001"
-  locationID: "LOC001"
-```
-
-**Use Cases**:
-- POS terminals
-- ATM connections
-- Mobile payment apps
-
-#### Proxy Mode
-```yaml
-Configuration:
-  gatewayType: PROXY
-  # Incoming connections
-  serverAddress: "0.0.0.0"
-  serverPort: 8080
-  # Outgoing connections
-  destinationServer: "host.bank.com"
-  destinationPort: 8443
-```
-
-**Use Cases**:
-- Transaction routing
-- Protocol translation
-- Load balancing
-
-### Connection Types
-
-#### TCP/IP Configuration
-```yaml
-TCP/IP Settings:
-  address: "192.168.1.100"
-  port: 8080
-  timeout: 30
-  keepAlive: true
-```
-
-#### Serial Communication (RS232)
-```yaml
-Serial Settings:
-  comPort: "COM1"
-  baudRate: "115200"
-  dataBits: 8
-  stopBits: 1
-  parity: "NONE"
-```
-
-#### REST API Integration
-```yaml
-REST Configuration:
-  url: "https://api.payment.com/process"
-  method: "POST"
-  headers:
-    Content-Type: "application/json"
-    Authorization: "Bearer token"
-```
-
-### Message Format Configuration
-
-#### YAML Configuration Example
 ```yaml
 formatType: JSON
 mti:
@@ -264,9 +112,6 @@ fieldMappings:
   "2":
     nestedKey: card.pan
     description: "Primary Account Number"
-  "3":
-    key: processingCode
-    description: "Processing Code"
   "4":
     nestedKey: transaction.amount
     description: "Transaction Amount"
@@ -278,409 +123,89 @@ settings:
   encoding: UTF-8
 ```
 
-## 🖥️ User Interface
+Guide: [iso8583.studio/simulator](https://iso8583.studio/simulator).
 
-### Main Interface Overview
+## HSM Simulator
 
-![Gateway Configuration Interface](docs/images/img_1.png)
+<p align="center">
+  <img src="assets/readme/hsm.gif" alt="A console sends the payShield command A0 to the HSM Simulator and gets A1 00 with a ZPK under the LMK and its check value, decoded field by field, then sends NC diagnostics and gets ND 00." width="880">
+</p>
 
-The configuration screen lists your simulator configurations on the left, with tabbed settings (Gateway Type, Transmission Settings, Log Settings, Advanced Options) for the selected configuration on the right.
+Point your host at it instead of a lab HSM: key generation and import (`A0`, `A6`), PIN translation (`CA`, `CI`, `G0`), PIN verification (`DA`, `DC`), CVV (`CW`, `CY`), MAC and data encryption. It holds test LMKs in ordinary memory, so nothing in it is a real secret and it is not a replacement for a certified HSM.
 
-### Tab Structure
+## Tools
 
-#### 1. Gateway Type Tab
-- **Gateway Type Selection**: Server, Client, or Proxy
-- **Basic Information**: Name, description, creation date
-- **Authentication Settings**: Client ID, Location ID, Password
-- **Testing Tools**: PosGateway test, EVN Component test
+<p align="center">
+  <img src="assets/readme/tools.gif" alt="The PIN block tool builds an ISO 9564 format 0 block for PIN 1234 and PAN 4111111111111111: PIN field 041234FFFFFFFFFF XOR PAN field 0000111111111111 gives 041225EEEEEEEEEE." width="880">
+</p>
 
-#### 2. Transmission Settings Tab
-- **Transmission Type**: Synchronous or Asynchronous
-- **Incoming Connections**: TCP/IP, RS232, Dial-up settings
-- **Outgoing Connections**: Destination server configuration
-- **Advanced Options**: Timeouts, concurrent connections, error handling
+| Group | What is in it | In the browser |
+|---|---|---|
+| EMV and card | Cryptogram validation (EMV 4.1, 4.2, Mastercard, VSDC), SDA and DDA, CAP tokens, ATR and EMV data parsers, TVR, TSI, AIP, CVM and TTQ decoders | 18 of 23 |
+| PIN block and payment | PIN blocks (TDES and AES), IBM 3624 offset, Visa PVV, bitmap calculator, ISO 8583 message parser, PIN translation, DUKPT PIN | 9 of 14 |
+| Key management | DEA keys, key shares, Thales keys and key blocks, TR-31, certificates, RSA DER, ASN.1 | 8 of 11 |
+| Data converters | Base64, Base94, BCD, character encodings, check digits, Track 2, Julian dates, bitwise operations | 8 of 8 |
+| Cryptography | AES, DES and 3DES, RSA, ECDSA, hashes, format-preserving encryption | 7 of 7 |
+| MAC | ISO/IEC 9797-1, ANSI X9.9 and X9.19, AS2805.4.1, TDES-CBC, HMAC, CMAC, retail MAC | 7 of 7 |
+| Card validation | CVV, Mastercard CVC3, test card generator, CAVV and AAV decoder | 4 of 5 |
+| DUKPT | TDES and AES (ANSI X9.24-3) | 2 of 2 |
 
-#### 3. Log Settings Tab
-- **Log Configuration**: File name, maximum size
-- **Content Options**: Simple, Raw Data, Text Data, Parsed Data
-- **Encoding Settings**: Character encoding selection
-- **Template Integration**: ISO8583 parsing templates
+The browser tools at [iso8583.studio/tools/app](https://iso8583.studio/tools/app) are the desktop app's own Kotlin code compiled to WebAssembly. Each one has a deep link, `/tools/app/#<tool-id>`; the ids are in [`ToolCatalog.kt`](tools-ui/src/commonMain/kotlin/in/aicortex/iso8583studio/tools/ToolCatalog.kt).
 
-#### 4. Advanced Options Tab
-- **Property Grid**: Advanced configuration parameters
-- **HSM Settings**: Hardware Security Module configuration
-- **Performance Tuning**: Thread pool size, connection timeouts
-- **Custom Parameters**: Specialized configuration options
+Tools marked "reference implementation" in the app (Futurex, Atalla, SafeNet, Amex CSC, ZKA, AS2805, Visa HCE, DS partial key, issuer scripting SM) follow public descriptions and stay off the web list until they are checked against the vendor specification.
 
-#### 5. Key Settings Tab
-- **Encryption Keys**: AES, DES, and other cipher keys
-- **Key Management**: Add, modify, delete security keys
-- **Cipher Configuration**: Algorithm and mode selection
-- **Key Assignment**: Map keys to specific operations
+## What it is not
 
-### Monitor Screen
+- **Not a certification tool.** Passing a test here is not a scheme approval.
+- **Not a production HSM.** Production keys belong in a certified HSM.
+- **Not a payment switch.** The Host Simulator answers from your rules. It does not route, hold balances or settle.
+- **Not a compliance shortcut.** It helps you test with test data; it does not make a system PCI DSS compliant.
 
-![Live Transaction Monitoring](docs/images/docs/host-simulator/overview.png)
-
-The live view shows the gateway status, transaction count, and each transaction's formatted request/response alongside the raw hex payloads as messages flow through.
-
-### Host Simulator Screen
-
-![Host Simulator Transaction Settings](docs/images/img_3.png)
-
-Define transaction templates (MTI and processing code) on the left and configure each ISO8583 field — PAN, processing code, amount, STAN, and more — on the right.
-
-## 🔧 Advanced Features
-
-### ISO8583 Message Editor
-
-The built-in message editor provides comprehensive field editing capabilities:
-
-```kotlin
-// Example ISO8583 Message Structure
-ISO8583 Message:
-├── TPDU Header: 6000000000
-├── Message Type: 0200
-├── Bitmap: [Fields 2,3,4,11,12,13,22,25,35,41,42]
-└── Data Fields:
-    ├── Field 2 (PAN): 4541822000289640
-    ├── Field 3 (Processing Code): 000000
-    ├── Field 4 (Amount): 000009999000
-    ├── Field 11 (STAN): 000077
-    ├── Field 12 (Time): 111412
-    └── Field 13 (Date): 0204
-```
-
-### Template Configuration
-
-Create reusable message templates:
-
-```yaml
-# Purchase Transaction Template
-messageType: "0200"
-processingCode: "000000"
-mandatoryFields:
-  - field: 2
-    name: "PAN"
-    type: "LLVAR"
-    maxLength: 19
-  - field: 3
-    name: "Processing Code"
-    type: "FIXED"
-    length: 6
-  - field: 4
-    name: "Amount"
-    type: "FIXED"
-    length: 12
-optionalFields:
-  - field: 22
-    name: "POS Entry Mode"
-    type: "FIXED"
-    length: 3
-```
-
-### Format Conversion
-
-Convert between different message formats:
-
-```javascript
-// Input (Binary ISO8583)
-0200B220000100000000164111111111111111000000001000000077111412020400224111111111111111113456789012345
-
-// Output (JSON)
-{
-  "header": {
-    "messageType": "0200"
-  },
-  "card": {
-    "pan": "4111111111111111"
-  },
-  "transaction": {
-    "amount": "000000001000",
-    "processingCode": "000000"
-  },
-  "system": {
-    "traceNumber": "000077"
-  }
-}
-```
-
-### Security Configuration [WIP]
-
-Configure encryption and security settings:
-
-```kotlin
-// Security Key Configuration
-SecurityKey(
-    name = "MasterKey",
-    cipherType = CipherType.AES_256,
-    cipherMode = CipherMode.CBC,
-    keyValue = "0123456789ABCDEF0123456789ABCDEF",
-    description = "Master encryption key for transactions"
-)
-
-// HSM Configuration
-HSMConfig(
-    enabled = true,
-    provider = "SafeNet",
-    slotNumber = 1,
-    pin = "********"
-)
-```
-
-## 📚 API Reference
-
-### Configuration Classes
-
-#### GatewayConfig
-```kotlin
-data class GatewayConfig(
-    val name: String,
-    val gatewayType: GatewayType,
-    val serverAddress: String,
-    val serverPort: Int,
-    val destinationServer: String,
-    val destinationPort: Int,
-    val maxConcurrentConnection: Int,
-    val transactionTimeOut: Int,
-    val transmissionType: TransmissionType,
-    val connectionType: ConnectionType,
-    val logFileName: String,
-    val maxLogSizeInMB: Int,
-    val bitTemplate: Array<BitSpecific>,
-    val restConfiguration: RestConfiguration?
-    ... more
-)
-```
-
-#### RestConfiguration
-```kotlin
-data class RestConfiguration(
-    val url: String = "",
-    val method: HttpMethod = HttpMethod.POST,
-    val headers: Map<String, String> = emptyMap(),
-    val timeout: Int = 30
-)
-```
-
-#### BitSpecific
-```kotlin
-data class BitSpecific(
-    val bitNumber: Byte,
-    val bitLength: BitLength,
-    val bitType: BitType,
-    val maxLength: Int,
-    val description: String
-)
-```
-
-### Enumerations
-
-#### GatewayType
-```kotlin
-enum class GatewayType {
-    SERVER,    // Accept incoming connections
-    CLIENT,    // Connect to external host
-    PROXY.      // Bridge between systems
-}
-```
-
-#### ConnectionType
-```kotlin
-enum class ConnectionType {
-    TCP_IP,    // TCP/IP socket connection
-    COM,       // Serial RS232 connection
-    DIAL_UP,   // Dial-up modem connection
-    REST       // REST API connection
-}
-```
-
-#### MessageLengthType
-```kotlin
-enum class MessageLengthType {
-    BCD(0),
-    NONE(3),
-    STRING_4(5),
-    HEX_HL(1),
-    HEX_LH(2)
-}
-```
-
-#### CodeFormat
-```kotlin
-enum class CodeFormat(val displayName: String, val requiresYamlConfig: Boolean) {
-    BYTE_ARRAY("Binary", false),
-    HEX("Hexadecimal", false),
-    JSON("JSON", true),
-    XML("XML", true),
-    PLAIN_TEXT("Key-Value", true)
-}
-```
-
-## 🔍 Troubleshooting
-
-### Common Issues
-
-#### Connection Problems
-```bash
-Issue: "Connection refused"
-Solution:
-1. Check if target host is reachable
-2. Verify port number is correct
-3. Ensure firewall allows connections
-4. Check if service is running on target port
-```
-
-#### Message Format Errors
-```bash
-Issue: "Invalid message format"
-Solution:
-1. Verify ISO8583 template configuration
-2. Check field lengths and types
-3. Validate bitmap configuration
-4. Ensure proper encoding settings
-```
-
-#### Performance Issues
-```bash
-Issue: "Slow transaction processing"
-Solution:
-1. Increase thread pool size
-2. Optimize connection timeout values
-3. Check network latency
-4. Monitor system resources
-```
-
-### Debug Mode
-
-Enable debug logging for detailed troubleshooting:
-
-```kotlin
-// Add to log settings
-LogLevel.DEBUG -> Enable detailed logging
-LogLevel.TRACE -> Enable message tracing
-LogLevel.ERROR -> Show only errors
-```
-
-### Log Analysis
-
-Monitor log files for common patterns:
+## Build from source
 
 ```bash
-# Connection issues
-grep "Connection" iso8583.log
-
-# Transaction errors
-grep "ERROR" iso8583.log | grep "Transaction"
-
-# Performance metrics
-grep "Processing time" iso8583.log
+./gradlew run                                   # run the desktop app
+./gradlew :composeApp:packageDeb                # package for the OS you are on (also packageDmg, packageExe)
+./gradlew :cryptocalc:jvmTest :cryptocalc:wasmJsNodeTest   # known-answer tests on both targets
 ```
 
-## 🤝 Contributing
+The browser tools and the website:
 
-### Development Setup
-
-1. **Clone Repository**
 ```bash
-git clone https://github.com/hpkaushik121/Iso8583studio.git
-cd Iso8583studio
+./gradlew :tools-web:copyWebDist                # Kotlin/Wasm bundle into web/public/app
+cd web && npm install && npm run build
 ```
 
-2. **Setup Development Environment**
+| Module | What it holds |
+|---|---|
+| `iso-core-lib` | ISO 8583 parsing and building (Kotlin Multiplatform: JVM and Wasm) |
+| `cryptocalc` | Pure-Kotlin DES, TDES, AES, RSA, EC and MAC primitives and the payment calculations on top |
+| `tools-ui` | The Compose screens shared by the desktop app and the web shell |
+| `tools-web` | The WebAssembly shell that hosts those screens in the browser |
+| `composeApp` | The desktop app and the simulators |
+| `web` | The Angular site at iso8583.studio |
+
+The desktop look is guarded by golden screenshots: `./gradlew :composeApp:desktopTest -Pgolden=compare`.
+
+### The animations in this README
+
+The GIFs above are recorded from small HTML, CSS and JavaScript scenes in [`assets/readme/scenes`](assets/readme/scenes). Open any of them in a browser to watch it live. To record them again after an edit (needs `npm install` in `web/` and ffmpeg):
+
 ```bash
-# Install required tools
-# - JDK 17+ (Compose Multiplatform 1.8 requires it)
-# - IntelliJ IDEA (recommended)
-# - Git
-
-# Build project
-./gradlew build
+node assets/readme/render.mjs            # every scene, plus the logo
+node assets/readme/render.mjs hero       # one scene
 ```
 
-3. **Run Tests**
-```bash
-./gradlew test
-```
+## Contributing
 
-### Code Style
+1. Fork the repository and create a branch: `git checkout -b feature/your-change`.
+2. Make the change and run the tests: `./gradlew test`.
+3. Open a pull request that says what changed and how you checked it.
 
-Follow Kotlin coding conventions:
+For a bug, open an [issue](https://github.com/hpkaushik121/Iso8583studio/issues) with your OS, the app version, the steps and the exact inputs (test data only, never production keys or card numbers).
 
-```kotlin
-// Class names: PascalCase
-class GatewayConfiguration
+## License
 
-// Function names: camelCase
-fun processTransaction()
+[GNU Affero General Public License v3.0](LICENSE). If you modify ISO8583Studio and distribute it, or offer it to users over a network, you must release your modified source under the same license.
 
-// Constants: UPPER_SNAKE_CASE
-const val DEFAULT_TIMEOUT = 30
-
-// Variables: camelCase
-val connectionManager = ConnectionManager()
-```
-
-### Submitting Changes
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/new-feature`
-3. Make changes and test thoroughly
-4. Commit with descriptive messages: `git commit -m "Add REST API support"`
-5. Push to your fork: `git push origin feature/new-feature`
-6. Create a Pull Request
-
-### Issue Reporting
-
-When reporting issues, include:
-
-```markdown
-## Environment
-- OS: Windows 10 / macOS 12 / Ubuntu 20.04
-- Java Version: OpenJDK 17.0.2 (if running a source build)
-- Application Version: v1.2.3
-
-## Steps to Reproduce
-1. Open ISO8583Studio
-2. Configure gateway as Server
-3. Start monitoring
-4. Send test transaction
-
-## Expected Behavior
-Transaction should be processed successfully
-
-## Actual Behavior
-Application crashes with NullPointerException
-
-## Additional Information
-- Log files attached
-- Configuration file included
-- Screenshots of error
-```
-
-## 📄 License
-
-This project is licensed under the GNU Affero General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
-
-The AGPL is a strong copyleft license: if you modify ISO8583Studio and distribute it, or make it available to users over a network, you must release your modified source under the same license. The full text is also available at <https://www.gnu.org/licenses/agpl-3.0.html>.
-
-## 🙏 Acknowledgments
-
-- ISO8583 specification contributors
-- Kotlin Multiplatform team
-- Compose Desktop developers
-- Financial technology community
-- Open source contributors
-
-## 📞 Support
-
-- **GitHub Issues**: [Report bugs and request features](https://github.com/hpkaushik121/Iso8583studio/issues)
-- **Website**: [iso8583.studio](https://iso8583.studio/) — documentation for every simulator and tool
-- **Documentation**: [Wiki pages](https://github.com/hpkaushik121/Iso8583studio/wiki)
-- **Releases**: [Download latest versions](https://github.com/hpkaushik121/Iso8583studio/releases)
-
----
-
-**ISO8583Studio** - Professional Financial Transaction Processing Made Simple
-
-*Built with ❤️ for the financial technology community*
+Thales and payShield are trademarks of their owner. ISO8583Studio is an independent project and is not affiliated with or endorsed by Thales or any card scheme.

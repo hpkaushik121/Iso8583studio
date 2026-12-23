@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ISO8583Studio README scene: the PIN block tool shows every intermediate value</title>
+<link rel="stylesheet" href="stage.css">
+<style>
+  #stage { height: 440px; }
+  #calc { left: 28px; top: 66px; width: 540px; height: 346px; }
+  #cats { left: 582px; top: 66px; width: 270px; height: 346px; }
+  .in { display: grid; grid-template-columns: 1fr 150px; gap: 12px; padding: 14px 14px 4px; }
+  .field label { display: block; font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
+  .field div { height: 36px; display: flex; align-items: center; padding: 0 11px; border-radius: 8px;
+               background: #1e1f2e; border: 1px solid var(--line); font: 500 14px var(--mono); }
+  .steps { padding: 12px 14px; }
+  .step { display: grid; grid-template-columns: 138px 1fr; align-items: center; height: 38px; font: 500 12px var(--mono); color: var(--muted); opacity: 0; }
+  .step code { font: 500 16px var(--mono); letter-spacing: .12em; color: var(--text); }
+  .step.res { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--line); height: 48px; color: var(--green-hi); }
+  .step.res code { color: var(--green-hi); font-weight: 600; }
+  .step code u { text-decoration: none; color: var(--blue-hi); } .step code s { text-decoration: none; color: var(--teal-hi); }
+  .xor { color: var(--faint); font: 500 12px var(--mono); padding-left: 138px; height: 16px; opacity: 0; }
+  .cat { display: flex; justify-content: space-between; align-items: center; height: 29px; padding: 0 14px; font: 500 12.5px var(--sans); color: var(--text); }
+  .cat b { font: 600 12px var(--mono); color: var(--blue-hi); }
+  .cat.on { background: rgba(30,136,229,.12); box-shadow: inset 2px 0 0 var(--blue); }
+  .sum { position: absolute; left: 14px; right: 14px; bottom: 14px; padding-top: 10px; border-top: 1px solid var(--line);
+         font: 500 11.5px/1.5 var(--mono); color: var(--faint); }
+  .sum b { color: var(--teal-hi); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="brand" id="brand"></div>
+  <div class="panel" id="calc">
+    <div class="panel-head">PIN block · ISO 9564 format 0</div>
+    <div class="in">
+      <div class="field"><label>PAN</label><div id="pan"></div></div>
+      <div class="field"><label>PIN</label><div id="pin"></div></div>
+    </div>
+    <div class="steps">
+      <div class="step"><span>PIN field</span><code><u>04</u><u>1234</u>FFFFFFFFFF</code></div>
+      <div class="xor">XOR</div>
+      <div class="step"><span>PAN field</span><code>0000<s>111111111111</s></code></div>
+      <div class="step res"><span>Clear PIN block</span><code id="res"></code></div>
+    </div>
+  </div>
+  <div class="panel" id="cats">
+    <div class="panel-head">77 tools</div>
+    <div style="padding-top:6px" id="list"></div>
+    <div class="sum"><b>63</b> also run in your browser,<br>same Kotlin code compiled to Wasm.</div>
+  </div>
+</div>
+<script src="stage.js"></script>
+<script>
+const S = Stage, { p, out } = S;
+S.$('#brand').innerHTML = S.LOGO + 'ISO8583Studio<span>Tools</span>';
+const CATS = [['EMV & card', 23], ['PIN block & payment', 14], ['Key management', 11], ['Data converters', 8],
+              ['Cryptography', 7], ['MAC', 7], ['Card validation', 5], ['DUKPT', 2]];
+S.$('#list').innerHTML = CATS.map(([n, c]) => `<div class="cat"><span>${n}</span><b>${c}</b></div>`).join('');
+const cats = S.$$('.cat'), steps = S.$$('.step'), xor = S.$('.xor');
+const PAN = '4111111111111111', PIN = '1234';
+// 041234FFFFFFFFFF xor 0000111111111111
+const A = '041234FFFFFFFFFF', B = '0000111111111111';
+const RES = [...A].map((c, i) => (parseInt(c, 16) ^ parseInt(B[i], 16)).toString(16).toUpperCase()).join('');
+const caret = '<i class="caret"></i>';
+
+S.run({
+  duration: 9,
+  render(t) {
+    const fade = 1 - p(t, 8.3, .6);
+    const a = p(t, .3, 1.2), b = p(t, 1.7, .6);
+    S.$('#pan').innerHTML = S.typed(PAN, a) + (a < 1 ? caret : '');
+    S.$('#pin').innerHTML = S.typed(PIN, b) + (a >= 1 && b < 1 ? caret : '');
+    S.$('#pan').style.opacity = S.$('#pin').style.opacity = fade;
+    S.show(steps[0], out(p(t, 2.6, .35)) * fade, 6);
+    S.show(steps[1], out(p(t, 3.3, .35)) * fade, 6);
+    xor.style.opacity = out(p(t, 3.9, .3)) * fade;
+    S.show(steps[2], out(p(t, 4.2, .3)) * fade, 6);
+    // the result resolves one nibble at a time
+    S.$('#res').textContent = S.typed(RES, p(t, 4.5, 1.6));
+    cats[1].classList.add('on');
+  },
+});
+</script>
+</body>
+</html>

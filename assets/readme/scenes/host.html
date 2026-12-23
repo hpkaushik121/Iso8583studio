@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ISO8583Studio README scene: the Host Simulator parses a 0200 and answers from a rule</title>
+<link rel="stylesheet" href="stage.css">
+<style>
+  #stage { height: 440px; }
+  #raw { left: 28px; top: 66px; width: 824px; height: 92px; }
+  #hex { padding: 12px 14px; font: 500 14px/1.5 var(--mono); color: var(--faint); word-break: break-all; }
+  #hex span { border-radius: 4px; padding: 1px 2px; }
+  #fields { left: 28px; top: 172px; width: 470px; height: 240px; }
+  #rule { left: 512px; top: 172px; width: 340px; height: 240px; }
+  .f { display: grid; grid-template-columns: 64px 150px 1fr; align-items: center; height: 24px; padding: 0 14px;
+       font: 500 12.5px var(--mono); opacity: 0; }
+  .f b { font-weight: 600; } .f i { font-style: normal; color: var(--muted); } .f span { color: var(--text); text-align: right; }
+  .rb { padding: 12px 14px; font: 500 12.5px/1.6 var(--mono); color: var(--muted); }
+  .rb div { opacity: 0; }
+  .rb b { color: var(--text); font-weight: 600; } .rb em { font-style: normal; color: var(--amber-hi); }
+  .resp { margin-top: 10px; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(94,194,106,.35);
+          background: rgba(94,194,106,.1); color: var(--green-hi) !important; }
+  .resp b { color: var(--green-hi) !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="brand" id="brand"></div>
+  <div class="panel" id="raw">
+    <div class="panel-head"><i class="dot"></i>Request · raw<span style="margin-left:auto;color:var(--faint)">server mode · tcp :8583</span></div>
+    <div id="hex"></div>
+  </div>
+  <div class="panel" id="fields">
+    <div class="panel-head">Parsed with your YAML template</div>
+    <div id="rows" style="padding-top:6px"></div>
+  </div>
+  <div class="panel" id="rule">
+    <div class="panel-head">Transaction rule</div>
+    <div class="rb" id="rb">
+      <div>match <b>MTI 0200</b> · <b>DE3 00****</b></div>
+      <div>DE11 ← <em>[SV]</em> &nbsp;echo the request</div>
+      <div>DE12 ← <em>[TIME]</em> &nbsp;timestamp</div>
+      <div>DE38 ← <em>[RAND]</em> &nbsp;auth code</div>
+      <div>DE39 ← <b>00</b></div>
+      <div class="resp"><b>0210</b> sent<br>DE38 <span id="auth"></span> · DE39 00 approved</div>
+    </div>
+  </div>
+</div>
+<script src="stage.js"></script>
+<script>
+const S = Stage, { p, out } = S;
+S.$('#brand').innerHTML = S.LOGO + 'ISO8583Studio<span>Host Simulator</span>';
+
+// A real 0200: the bitmap 7020000000808000 sets fields 2, 3, 4, 11, 41 and 49.
+const PARTS = [
+  ['MTI',    'message type',     '0200',             '0200',                '#6ab7ff'],
+  ['BITMAP', 'fields present',   '7020000000808000', '2 3 4 11 41 49',      '#d78ae4'],
+  ['DE2',    'PAN (LLVAR)',      '164111111111111111', '411111******1111',  '#64d8cb'],
+  ['DE3',    'processing code',  '000000',           '000000  purchase',    '#ffb74d'],
+  ['DE4',    'amount',           '000000012500',     '125.00',              '#5ec26a'],
+  ['DE11',   'STAN',             '000042',           '000042',              '#ff8a8d'],
+  ['DE41',   'terminal id',      'TERM0001',         'TERM0001',            '#9fd3ff'],
+  ['DE49',   'currency',         '356',              '356  INR',            '#a0f4ea'],
+];
+const total = PARTS.reduce((n, x) => n + x[2].length, 0);
+const hex = S.$('#hex'), rowsEl = S.$('#rows');
+PARTS.forEach(([name, label, raw, value, color]) => {
+  hex.insertAdjacentHTML('beforeend', `<span data-raw="${raw}"></span>`);
+  rowsEl.insertAdjacentHTML('beforeend', `<div class="f"><b style="color:${color}">${name}</b><i>${label}</i><span>${value}</span></div>`);
+});
+const spans = S.$$('#hex span'), rows = S.$$('.f'), rule = S.$$('#rb > div'), auth = S.$('#auth');
+
+S.run({
+  duration: 10,
+  render(t) {
+    const fade = 1 - p(t, 9.3, .6);
+    // 1. the bytes arrive
+    let typedChars = Math.round(total * p(t, .3, 1.5));
+    spans.forEach((s) => {
+      const raw = s.dataset.raw, n = Math.min(raw.length, typedChars);
+      s.textContent = raw.slice(0, n); typedChars -= n;
+    });
+    hex.style.opacity = fade;
+    // 2. each segment lights up as its field is parsed
+    PARTS.forEach((part, i) => {
+      const q = out(p(t, 2.1 + i * .42, .35));
+      spans[i].style.color = q > 0 ? part[4] : '';
+      spans[i].style.background = q > 0 ? part[4] + '22' : 'transparent';
+      S.show(rows[i], q * fade, 6);
+    });
+    // 3. the first matching rule builds the response
+    rule.forEach((r, i) => S.show(r, out(p(t, 5.9 + i * .36, .3)) * fade, 6));
+    auth.textContent = '483920';
+  },
+});
+</script>
+</body>
+</html>

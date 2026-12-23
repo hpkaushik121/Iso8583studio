@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ISO8583Studio wordmark</title>
+<link rel="stylesheet" href="stage.css">
+<style>
+  html, body { background: transparent; }
+  #logo { display: inline-flex; align-items: center; gap: 16px; padding: 8px 12px; font: 600 44px var(--sans); letter-spacing: -.02em; color: #e9ecf5; }
+  #logo svg { width: 60px; height: 60px; }
+  #logo em { font-style: normal; color: #6ab7ff; }
+  .light #logo { color: #15161f; } .light #logo em { color: #1e88e5; }
+</style>
+</head>
+<body>
+<div id="logo"></div>
+<script src="stage.js"></script>
+<script>
+  if (new URLSearchParams(location.search).get('theme') === 'light') document.body.classList.add('light');
+  document.getElementById('logo').innerHTML = Stage.LOGO + '<span>ISO8583<em>Studio</em></span>';
+</script>
+</body>
+</html>

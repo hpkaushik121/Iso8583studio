@@ -1,0 +1,41 @@
+/* Shared look for the README scenes. Tokens mirror web/src/styles/_tokens.css. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+:root {
+  --canvas: #0f1017; --bg-deep: #15161f; --bg: #1b1d27; --surface: #252836; --card: #2f3142;
+  --line: rgba(151, 168, 214, .14); --line-hi: rgba(151, 168, 214, .28);
+  --text: #e9ecf5; --muted: #9aa3ba; --faint: #6a7288;
+  --blue: #1e88e5; --blue-hi: #6ab7ff; --teal: #26a69a; --teal-hi: #64d8cb;
+  --green-hi: #5ec26a; --amber-hi: #ffb74d; --red-hi: #ff8a8d; --purple-hi: #d78ae4;
+  --sans: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--canvas); }
+body { font-family: var(--sans); color: var(--text); -webkit-font-smoothing: antialiased; }
+#stage {
+  position: relative; overflow: hidden; width: 880px; height: 460px; background: var(--canvas);
+  background-image:
+    radial-gradient(60% 70% at 50% 0%, rgba(30, 136, 229, .16), transparent 70%),
+    linear-gradient(rgba(151, 168, 214, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(151, 168, 214, .045) 1px, transparent 1px);
+  background-size: auto, 40px 40px, 40px 40px;
+}
+.mono { font-family: var(--mono); }
+.panel { position: absolute; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+.panel-head {
+  display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
+  border-bottom: 1px solid var(--line); font: 600 11px var(--mono); letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-hi); box-shadow: 0 0 8px var(--green-hi); }
+.pill {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 11px;
+  font: 600 11px var(--mono); border: 1px solid var(--line-hi); color: var(--muted);
+}
+.pill.blue { color: var(--blue-hi); border-color: rgba(106, 183, 255, .35); background: rgba(30, 136, 229, .12); }
+.pill.teal { color: var(--teal-hi); border-color: rgba(100, 216, 203, .35); background: rgba(38, 166, 154, .14); }
+.pill.green { color: var(--green-hi); border-color: rgba(94, 194, 106, .35); background: rgba(94, 194, 106, .12); }
+.brand { position: absolute; left: 28px; top: 22px; display: flex; align-items: center; gap: 10px; font: 600 15px var(--sans); }
+.brand svg { width: 24px; height: 24px; }
+.brand span { color: var(--faint); font: 500 12px var(--mono); margin-left: 6px; }
+.caret { display: inline-block; width: 7px; height: 1.05em; margin-left: 1px; vertical-align: -2px; background: var(--blue-hi); }

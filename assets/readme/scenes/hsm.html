@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ISO8583Studio README scene: payShield host commands against the HSM Simulator</title>
+<link rel="stylesheet" href="stage.css">
+<style>
+  #stage { height: 440px; }
+  #term { left: 28px; top: 66px; width: 520px; height: 346px; }
+  #dec { left: 562px; top: 66px; width: 290px; height: 346px; }
+  #out { padding: 14px 16px; font: 500 13px/1.75 var(--mono); color: var(--muted); white-space: pre; }
+  #out .c { color: var(--text); } #out .ok { color: var(--green-hi); } #out .d { color: var(--faint); }
+  .k { padding: 12px 14px; font: 500 12.5px var(--mono); }
+  .k div { display: flex; justify-content: space-between; height: 27px; align-items: center; opacity: 0; }
+  .k i { font-style: normal; color: var(--muted); } .k span { color: var(--text); }
+  .k .ok span { color: var(--green-hi); }
+  .k hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+  .foot { position: absolute; left: 14px; right: 14px; bottom: 14px; font: 500 11.5px/1.5 var(--mono); color: var(--faint); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="brand" id="brand"></div>
+  <div class="panel" id="term">
+    <div class="panel-head"><i class="dot"></i>HSM command console<span style="margin-left:auto;color:var(--faint)">tcp 127.0.0.1:1500</span></div>
+    <div id="out"></div>
+  </div>
+  <div class="panel" id="dec">
+    <div class="panel-head">Decoded</div>
+    <div class="k" id="k">
+      <div><i>command</i><span>A0 generate key</span></div>
+      <div><i>mode</i><span>0</span></div>
+      <div><i>key type</i><span>001 ZPK</span></div>
+      <div><i>scheme</i><span>U double length</span></div>
+      <hr>
+      <div class="ok"><i>response</i><span>A1</span></div>
+      <div class="ok"><i>error code</i><span>00 no error</span></div>
+      <div><i>key under LMK</i><span>U + 32 hex</span></div>
+      <div><i>check value</i><span id="kcv"></span></div>
+    </div>
+    <div class="foot">44 payShield 10K host commands.<br>Standard Thales test LMK set.</div>
+  </div>
+</div>
+<script src="stage.js"></script>
+<script>
+const S = Stage, { p, out } = S;
+S.$('#brand').innerHTML = S.LOGO + 'ISO8583Studio<span>HSM Simulator</span>';
+// A0 returns a fresh random key, so the key and check value here are sample output.
+const KEY = 'U8C1F0B6A52D94E7310AF6C2B9D5E4871', KCV = '3A91F2';
+const CMD1 = 'HDR1A00001U', CMD2 = 'HDR2NC';
+const outEl = S.$('#out'), rows = S.$$('#k > div'), kcv = S.$('#kcv');
+kcv.textContent = KCV;
+const esc = (s) => s.replace(/</g, '&lt;');
+
+S.run({
+  duration: 10,
+  render(t) {
+    const fade = 1 - p(t, 9.3, .6);
+    let h = `<span class="d"># payShield 10K, simulated. Test LMK, no real secrets.</span>\n`;
+    const c1 = S.typed(CMD1, p(t, .5, 1.1));
+    h += `<span class="c">&gt; ${esc(c1)}</span>${t < 1.7 ? '<i class="caret"></i>' : ''}\n`;
+    if (t >= 2.1) h += `<span class="ok">&lt; HDR1A100</span>\n<span class="ok">  ${KEY}</span>\n<span class="ok">  ${KCV}</span>\n`;
+    if (t >= 5.6) {
+      const c2 = S.typed(CMD2, p(t, 5.8, .6));
+      h += `\n<span class="c">&gt; ${c2}</span>${t < 6.5 ? '<i class="caret"></i>' : ''}\n`;
+    }
+    if (t >= 6.9) h += `<span class="ok">&lt; HDR2ND00</span> <span class="d">+ LMK check value, firmware</span>\n<span class="d">  NC diagnostics: the HSM is alive</span>\n`;
+    outEl.innerHTML = h;
+    outEl.style.opacity = fade;
+    rows.forEach((r, i) => S.show(r, out(p(t, (i < 4 ? 1.0 : 2.3) + i * .3, .3)) * fade, 6));
+  },
+});
+</script>
+</body>
+</html>
