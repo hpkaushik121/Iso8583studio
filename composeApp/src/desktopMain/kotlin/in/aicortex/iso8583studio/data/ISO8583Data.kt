@@ -14,7 +14,6 @@ import `in`.aicortex.iso8583studio.domain.service.hostSimulatorService.Placehold
 import `in`.aicortex.iso8583studio.domain.utils.Utils
 import `in`.aicortex.iso8583studio.domain.utils.packWithFormat
 import `in`.aicortex.iso8583studio.domain.utils.unpackFromFormat
-import `in`.aicortex.iso8583studio.ui.screens.hostSimulator.BitmapField
 import java.io.InputStream
 import java.net.Socket
 import java.nio.charset.Charset
@@ -45,6 +44,9 @@ data class Iso8583Data(
     companion object {
         const val MAX_PACKAGE_SIZE = 10024
         const val MAX_BITS = 128
+
+        /** Size in bytes of one bitmap, primary or secondary. */
+        private const val BITMAP_SIZE = 8
 
         val aboutUs: String = "Sourabh Kaushik, sk@iso8583.studio"
     }
@@ -328,19 +330,16 @@ data class Iso8583Data(
         } else {
             bitmap = createBitmap()
             bitmap!!.copyInto(buffer, m_PackageSize)
-            m_PackageSize += 8
+            m_PackageSize += BITMAP_SIZE
+            if (m_BitAttributes[0].isSet) {
+                m_BitAttributes[0].data!!.copyInto(buffer, m_PackageSize)
+                m_PackageSize += BITMAP_SIZE
+            }
         }
 
-        // Determine maximum bit number to process
-        val maxBit = if (m_BitAttributes[0].isSet){
-            getBitmapField(m_BitAttributes[0].data!!).maxBy { it.fieldNumber }.fieldNumber
-        }else{
-            64
-        }
-
-        // Process each bit field
-        for (i in 0 until maxBit) {
-            if (m_BitAttributes[i].isSet && (i != 0 || !bitmapInAscii)) {
+        // Process each data field. Field 1 is the secondary bitmap, already written above.
+        for (i in 1 until MAX_BITS) {
+            if (m_BitAttributes[i].isSet) {
                 // Process based on length attribute
                 when (m_BitAttributes[i].lengthAttribute) {
                     BitLength.FIXED -> {
@@ -415,46 +414,42 @@ data class Iso8583Data(
     }
 
     /**
-     * Create bitmap representing active bits
+     * Create the primary bitmap from the active bits.
+     *
+     * Field 1 is rebuilt as the secondary bitmap when any field above 64 is active, or when field 1
+     * was itself activated. It is never taken from existing data, which may be stale or hold a
+     * different length.
      */
     fun createBitmap(): ByteArray {
-        val bitmap = ByteArray(8)
-        val bitValues = byteArrayOf(
-            0x80.toByte(), 0x40.toByte(), 0x20.toByte(), 0x10.toByte(),
-            0x08.toByte(), 0x04.toByte(), 0x02.toByte(), 0x01.toByte()
-        )
+        val secondaryBitmap = bitmapOf(firstIndex = 64)
+        if (m_BitAttributes[0].isSet || secondaryBitmap.any { it != 0.toByte() }) {
+            setSecondaryBitmap(secondaryBitmap)
+        }
+        return bitmapOf(firstIndex = 0)
+    }
 
-        for (i in 0 until MAX_BITS) {
-            if (m_BitAttributes[i].isSet) {
-                if (i >= 64) {
-                    // Set bit in second bitmap
-                    if (this[1]?.data == null) {
-                        this[1]?.data = ByteArray(8)
-                    }
-                    this[1]?.data?.let { secondaryBitmap ->
-                        val bitPos = (i - 64) / 8
-                        val bitIndex = (i - 64) % 8
-                        secondaryBitmap[bitPos] =
-                            (secondaryBitmap[bitPos].toInt() or bitValues[bitIndex].toInt()).toByte()
-                    }
-                } else {
-                    // Set bit in primary bitmap
-                    val bitPos = i / 8
-                    val bitIndex = i % 8
-                    bitmap[bitPos] =
-                        (bitmap[bitPos].toInt() or bitValues[bitIndex].toInt()).toByte()
-                }
+    private fun bitmapOf(firstIndex: Int): ByteArray {
+        val bits = ByteArray(BITMAP_SIZE)
+        for (i in 0 until 64) {
+            if (m_BitAttributes[firstIndex + i].isSet) {
+                bits[i / 8] = (bits[i / 8].toInt() or (0x80 shr (i % 8))).toByte()
             }
         }
+        return bits
+    }
 
-        // Set bit 1 if secondary bitmap exists
-        if (this[1]?.data != null) {
-            bitmap[0] = (bitmap[0].toInt() or 0x80).toByte()
-            this[1]?.isSet = true
-            this[1]?.length = 8
+    /**
+     * Field 1 is always eight binary bytes, whatever length the template gives it.
+     */
+    private fun setSecondaryBitmap(secondaryBitmap: ByteArray) {
+        m_BitAttributes[0].apply {
+            typeAtribute = BitType.BINARY
+            lengthAttribute = BitLength.FIXED
+            maxLength = BITMAP_SIZE
+            length = BITMAP_SIZE
+            data = secondaryBitmap
+            isSet = true
         }
-
-        return bitmap
     }
 
     /**
@@ -478,6 +473,10 @@ data class Iso8583Data(
                 val bitIndex = 7 - (i % 8)
                 val bitValue = (secondaryBytes[byteIndex].toInt() and (1 shl bitIndex)) != 0
                 m_BitAttributes[i + 64].isSet = bitValue
+            }
+        } else {
+            for (i in 64 until MAX_BITS) {
+                m_BitAttributes[i].isSet = false
             }
         }
     }
@@ -703,8 +702,6 @@ data class Iso8583Data(
         if (bitmapInAscii) {
             // ASCII bitmap format
             val bitmapBytes = ByteArray(16)
-            m_BitAttributes[0].maxLength = 16
-            m_BitAttributes[0].length = 16
 
             // Convert ASCII bitmap to BCD
             val asciiPrimaryBitmap = String(input, position, 16, Charset.defaultCharset())
@@ -718,26 +715,26 @@ data class Iso8583Data(
             }
             bitmap = bitmapBytes
             analyzeBitmap(bitmapBytes)
-            position += 16
+            position += if (m_BitAttributes[0].isSet) 32 else 16
         } else {
-            val len = (config.getBitTemplate(isFirst)?.get(0) ?: BitSpecific(
-                1, bitType = BitType.BCD,
-                maxLength = 8
-            )).maxLength
-            // Binary bitmap format
-            bitmap = Utils.getBytesFromBytes(input, position,  len)
+            // Binary bitmap format. Bit 1 of the message says whether a secondary bitmap follows.
+            // A template length of 16 for field 1 is an override for hosts that always send
+            // 16 bytes, even with bit 1 off.
+            val hasSecondary = (input[position].toInt() and 0x80) != 0
+            val alwaysSecondary =
+                config.getBitTemplate(isFirst)?.getOrNull(0)?.maxLength == 2 * BITMAP_SIZE
+            val len = if (hasSecondary || alwaysSecondary) 2 * BITMAP_SIZE else BITMAP_SIZE
+            bitmap = Utils.getBytesFromBytes(input, position, len)
             analyzeBitmap(bitmap!!)
             position += len
-
         }
 
-        // Process data fields
-        val maxBit = if (m_BitAttributes[0].isSet){
-            getBitmapField(m_BitAttributes[0].data!!).maxBy { it.fieldNumber }.fieldNumber
-        }else{
-            64
+        if (m_BitAttributes[0].isSet) {
+            setSecondaryBitmap(bitmap!!.copyOfRange(BITMAP_SIZE, 2 * BITMAP_SIZE))
         }
-        for (i in 0 until maxBit) {
+
+        // Process data fields. Field 1 is the secondary bitmap, already read above.
+        for (i in 1 until MAX_BITS) {
             if (m_BitAttributes[i].isSet) {
                 m_LastBitError = i
 
@@ -823,38 +820,6 @@ data class Iso8583Data(
             }
         }
     }
-}
-fun getBitmapField(array: ByteArray): List<BitmapField> {
-    val bitmapFields = mutableListOf<BitmapField>()
-    if(array.isEmpty()){
-        return bitmapFields
-    }
-    // Process primary bitmap (first 8 bytes)
-    val primaryBytes = array.copyOfRange(0, 8)
-    for (i in 0 until 64) {
-        val byteIndex = i / 8
-        val bitIndex = 7 - (i % 8)  // Bits are ordered from most to least significant
-        val bitValue = (primaryBytes[byteIndex].toInt() and (1 shl bitIndex)) != 0
-        bitmapFields.add(BitmapField(position = i, isSet = bitValue, fieldNumber = i + 1))
-    }
-
-    // Process secondary bitmap if present (next 8 bytes)
-    if (array.size >= 16) {
-        val secondaryBytes = array.copyOfRange(8, 16)
-        for (i in 0 until 64) {
-            val byteIndex = i / 8
-            val bitIndex = 7 - (i % 8)
-            val bitValue = (secondaryBytes[byteIndex].toInt() and (1 shl bitIndex)) != 0
-            bitmapFields.add(
-                BitmapField(
-                    position = i + 64,
-                    isSet = bitValue,
-                    fieldNumber = i + 64 + 1
-                )
-            )
-        }
-    }
-    return bitmapFields
 }
 
 fun BitAttribute.updateBit(dataString: String,len: Int? = null) {
