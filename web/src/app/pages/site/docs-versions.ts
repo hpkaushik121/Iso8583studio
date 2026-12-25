@@ -123,7 +123,8 @@ export class DocsVersionsPage {
   protected readonly badge: LfBadge = { tone: 'teal', label: `Current: v${RELEASE.version}` };
 
   protected readonly history: Release[] = [
-    { v: 'v1.0.19', date: 'Dec 17, 2026', note: 'The HSM simulator answers CW and CY (CVV generate and verify) and KQ (ARQC verify, ARPC generate), with forms in the Host Commands tab.', latest: true },
+    { v: 'v1.0.20', date: 'Dec 26, 2026', note: 'Fixes parsing and packing of messages that carry a secondary bitmap (fields 65 to 128).', latest: true },
+    { v: 'v1.0.19', date: 'Dec 17, 2026', note: 'The HSM simulator answers CW and CY (CVV generate and verify) and KQ (ARQC verify, ARPC generate), with forms in the Host Commands tab.' },
     { v: 'v1.0.18', date: 'Dec 17, 2026', note: 'AES DUKPT key derivation now follows ANSI X9.24-3 and matches its test vectors; earlier versions derived different keys.' },
     { v: 'v1.0.17', date: 'Dec 14, 2026', note: 'Faster log rendering in the simulator log tab; fixes BINARY fields reading back at half their length.' },
     { v: 'v1.0.16', date: 'Dec 14, 2026', note: 'Host Simulator transaction history.' },

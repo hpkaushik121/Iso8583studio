@@ -15,13 +15,13 @@ import { LATEST_RELEASE, ReleaseAsset } from '../content/release.generated';
  */
 export const RELEASE = {
   /** Current source release. */
-  version: '1.0.19',
+  version: '1.0.20',
   /** ISO date of that release. */
-  date: '2026-12-17',
+  date: '2026-12-26',
   /** The same date as readers see it. */
-  dateLabel: 'Dec 17, 2026',
+  dateLabel: 'Dec 26, 2026',
   /** What changed in it, as the milestone lists put it. */
-  summary: 'HSM simulator answers CW, CY and KQ: CVV generation and verification, ARQC verification and ARPC generation.',
+  summary: 'Fixes parsing and packing of messages that carry a secondary bitmap.',
   /** The version the Windows and macOS installers are built from. */
   installers: LATEST_RELEASE.version,
   license: 'AGPL v3',
