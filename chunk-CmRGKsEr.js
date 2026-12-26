@@ -1,0 +1,1 @@
+var s=[`Jan`,`Feb`,`Mar`,`Apr`,`May`,`Jun`,`Jul`,`Aug`,`Sep`,`Oct`,`Nov`,`Dec`];function e(t){let[n,r,i]=t.split(`-`).map(Number);return r&&i?`${s[r-1]} ${i}, ${n}`:t}function g(t){let[,n,r]=t.split(`-`).map(Number);return n&&r?`${s[n-1]} ${r}`:t}export{g as n,e as t};

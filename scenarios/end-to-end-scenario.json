@@ -1,0 +1,127 @@
+{
+  "format": "iso8583studio.end-to-end-scenario",
+  "version": 1,
+  "title": "One transaction, end to end: chip-and-PIN purchase, 10.00 USD",
+  "source": "https://iso8583.studio/end-to-end",
+  "note": "Test data only. Every key here is a published test value. The desktop app has no single import for a cross-layer scenario; paste these values into the APDU, POS, host and HSM simulators and the EMV 4.1 Crypto tool.",
+  "card": {
+    "pan": "4111111111111111",
+    "panSequenceNumber": "01",
+    "expiry": "3012",
+    "aid": "A0000000031010",
+    "track2": "4111111111111111=301220100000",
+    "pin": "1234"
+  },
+  "transaction": {
+    "type": "00",
+    "amountAuthorised": "000000001000",
+    "amountOther": "000000000000",
+    "currency": "0840",
+    "terminalCountry": "0840",
+    "date": "261217",
+    "time": "143000",
+    "tvr": "0000048000",
+    "unpredictableNumber": "1A2B3C4D",
+    "aip": "3900",
+    "atc": "0001",
+    "issuerApplicationData": "06010A03A00000",
+    "cvr": "03A00000",
+    "cid": "80"
+  },
+  "keys": {
+    "issuerMasterKeyAc": {
+      "value": "0123456789ABCDEFFEDCBA9876543210",
+      "kcv": "08D7B4"
+    },
+    "iccMasterKeyAc": {
+      "value": "A768CE9E1551FDE3A45B4C7C3DE9DC52",
+      "kcv": "E04501",
+      "derivation": "EMV Book 2 A1.4.1 Option A: Y = rightmost 16 digits of PAN || PSN = 1111111111111101; ZL = 3DES(IMK)[Y], ZR = 3DES(IMK)[Y XOR FF..FF]; odd parity"
+    },
+    "sessionKeyAc": {
+      "value": "882FA5A6F8C9AAC6464EBF5DD63FCAD5",
+      "kcv": "0F2ACE",
+      "derivation": "EMV common session key (Book 2 A1.3.1): 3DES(MK)[ATC || F0 || 00x5] || 3DES(MK)[ATC || 0F || 00x5], no parity adjustment"
+    },
+    "tpk": {
+      "value": "0123456789ABCDEFFEDCBA9876543210"
+    },
+    "zpk": {
+      "value": "FEDCBA98765432100123456789ABCDEF"
+    }
+  },
+  "cryptograms": {
+    "arqcInput": "000000001000000000000000084000000480000840261217001A2B3C4D3900000103A00000",
+    "arqcInputDescription": "CDOL1 data (amount, other amount, country, TVR, currency, date, type, UN) || AIP || ATC || CVR, 37 bytes",
+    "arqc": "10EE8AF59DAE87C3",
+    "arqcMethod": "ISO/IEC 9797-1 MAC algorithm 3, padding method 2, 8 bytes, under the session key",
+    "arc": "3030",
+    "arpc": "431FCE1A036342BB",
+    "arpcMethod": "EMV ARPC method 1: 3DES(session key)[ARQC XOR (ARC || 00x6)]"
+  },
+  "pin": {
+    "clearBlockIso0": "041225EEEEEEEEEE",
+    "underTpk": "2A3D408A1977DDE9",
+    "underZpk": "09955680A3423446"
+  },
+  "apdu": {
+    "generateAcCommand": "80AE80001D000000001000000000000000084000000480000840261217001A2B3C4D00",
+    "generateAcResponse": "801280000110EE8AF59DAE87C306010A03A000009000"
+  },
+  "iso8583": {
+    "request": {
+      "mti": "0200",
+      "bitmap": "723C068020C09200",
+      "fields": {
+        "2": "4111111111111111",
+        "3": "000000",
+        "4": "000000001000",
+        "7": "1217143000",
+        "11": "000001",
+        "12": "143000",
+        "13": "1217",
+        "14": "3012",
+        "22": "051",
+        "23": "001",
+        "25": "00",
+        "35": "4111111111111111=301220100000",
+        "41": "TERM0001",
+        "42": "MERCHANT0000001",
+        "49": "840",
+        "52": "2A3D408A1977DDE9",
+        "55": "9F260810EE8AF59DAE87C39F2701809F100706010A03A000009F37041A2B3C4D9F36020001950500000480009A032612179C01009F02060000000010005F2A020840820239009F1A0208409F03060000000000009F3303E0F0C89F34034203009F3501228407A00000000310105F340101"
+      }
+    },
+    "response": {
+      "mti": "0210",
+      "bitmap": "7238000006C08200",
+      "fields": {
+        "2": "4111111111111111",
+        "3": "000000",
+        "4": "000000001000",
+        "7": "1217143000",
+        "11": "000001",
+        "12": "143000",
+        "13": "1217",
+        "38": "123456",
+        "39": "00",
+        "41": "TERM0001",
+        "42": "MERCHANT0000001",
+        "49": "840",
+        "55": "910A431FCE1A036342BB30308A023030"
+      }
+    }
+  },
+  "hsm": {
+    "translatePin": {
+      "command": "CA",
+      "maxPinLength": "12",
+      "sourceFormat": "01",
+      "destinationFormat": "01",
+      "accountNumber": "111111111111",
+      "pinBlock": "2A3D408A1977DDE9",
+      "expectedResponse": "CB",
+      "pinLength": "04"
+    }
+  }
+}
