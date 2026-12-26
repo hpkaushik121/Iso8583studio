@@ -96,7 +96,7 @@ jobs:
     needs: prepare
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    # The .dmg and the .exe are the release. The other two are extras: if one
+    # The .dmg and the .exe are the release. The .deb is an extra: if it
     # fails, the release still goes out without it.
     continue-on-error: ${{ matrix.optional }}
     strategy:
@@ -105,24 +105,19 @@ jobs:
         include:
           # jpackage builds for the machine it runs on. The Intel image is the
           # one every Mac can open (Apple silicon runs it under Rosetta 2), so
-          # it carries the plain name the site links to.
+          # it carries the plain name the site links to. The Apple silicon
+          # image is built by release-arm64.yml, outside this run: GitHub
+          # cancels a job no arm64 Mac picks up within 15 minutes, and a
+          # cancelled job here would hold back the whole release.
           - name: macOS .dmg (Intel, runs on every Mac)
             os: macos-15-intel
             task: packageDmg
             format: dmg
-            suffix: ''
             optional: false
-          - name: macOS .dmg (Apple silicon)
-            os: macos-latest
-            task: packageDmg
-            format: dmg
-            suffix: '-arm64'
-            optional: true
           - name: Windows .exe
             os: windows-latest
             task: packageExe
             format: exe
-            suffix: ''
             optional: false
           # 22.04 rather than latest: jpackage copies the build machine's
           # package names into the .deb's dependencies, and the names 24.04
@@ -131,7 +126,6 @@ jobs:
             os: ubuntu-22.04
             task: packageDeb
             format: deb
-            suffix: ''
             optional: true
     steps:
       - name: Checkout the tag
@@ -167,13 +161,13 @@ jobs:
           count=$(find "$dir" -maxdepth 1 -type f -name '*.${{ matrix.format }}' | wc -l | tr -d ' ')
           if [ "$count" != "1" ]; then echo "::error::expected one .${{ matrix.format }} in $dir, found $count"; exit 1; fi
           mkdir -p dist
-          cp "$(find "$dir" -maxdepth 1 -type f -name '*.${{ matrix.format }}')" "dist/ISO8583Studio-${VERSION}${{ matrix.suffix }}.${{ matrix.format }}"
+          cp "$(find "$dir" -maxdepth 1 -type f -name '*.${{ matrix.format }}')" "dist/ISO8583Studio-${VERSION}.${{ matrix.format }}"
           ls -l dist
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: installer-${{ matrix.format }}${{ matrix.suffix }}
+          name: installer-${{ matrix.format }}
           path: dist/*
           if-no-files-found: error
           retention-days: 7
@@ -238,6 +232,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: gh workflow run static.yml --ref "${{ github.event.repository.default_branch }}"
+
+  # Starts the Apple silicon build, which adds its .dmg to the release just
+  # published. If no Mac is free, release-arm64.yml tries again,
+  # up to 20 times.
+  apple-silicon:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Queue the Apple silicon build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run release-arm64.yml --ref "${{ github.event.repository.default_branch }}" -f tag="$TAG"
 
   # ---------------------------------------------------------------------------
   # Package managers. Each job is skipped until its secret is added under

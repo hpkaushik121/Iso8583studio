@@ -1,0 +1,190 @@
+# Builds the Apple silicon .dmg for a published release and adds it to that
+# release as ISO8583Studio-<version>-arm64.dmg.
+#
+# It is separate from release.yml because GitHub's arm64 Macs are sometimes all
+# busy, and GitHub fails a run whose job no runner picks up within 15 minutes.
+# So the `queue` job below gives up first, at 12 minutes: it starts the next
+# attempt and cancels this run, which then shows as cancelled, not failed. Each
+# new attempt waits before asking for a Mac, so they are about an hour apart.
+# After MAX_ATTEMPTS it stops. A build that really breaks still fails, and is
+# not retried.
+#
+#   release.yml, after publishing  -> attempt 1 for the tag it just released
+#   Actions > Run workflow         -> attempt 1 for the tag given
+name: Apple silicon installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Published release to add the .dmg to (empty: the latest)'
+        required: false
+        type: string
+      attempt:
+        description: 'Attempt number, counted by the workflow itself'
+        required: false
+        default: '1'
+        type: string
+
+permissions:
+  contents: read
+
+# One attempt at a time for each release.
+concurrency:
+  group: release-arm64-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  ATTEMPT: ${{ inputs.attempt }}
+  MAX_ATTEMPTS: '20'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      version: ${{ steps.check.outputs.version }}
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - name: Wait before trying again
+        run: |
+          if ! printf '%s' "$ATTEMPT" | grep -Eq '^[1-9][0-9]?$' || [ "$ATTEMPT" -gt "$MAX_ATTEMPTS" ]; then
+            echo "::error::attempt must be 1 to $MAX_ATTEMPTS, not '$ATTEMPT'"; exit 1
+          fi
+          echo "Attempt $ATTEMPT of $MAX_ATTEMPTS"
+          if [ "$ATTEMPT" -gt 1 ]; then sleep 2700; fi
+
+      # The .dmg counts as present only when SHA256SUMS.txt lists it too:
+      # re-running release.yml for a tag rewrites that file without it.
+      - name: Is the Apple silicon .dmg missing?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [ -n "$TAG" ] || TAG=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          if ! printf '%s' "$TAG" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::'$TAG' is not a version tag (expected 1.2.3 or v1.2.3)"; exit 1
+          fi
+          version="${TAG#v}"
+          file="ISO8583Studio-${version}-arm64.dmg"
+          assets=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          needed=true
+          if printf '%s\n' "$assets" | grep -Fxq "$file"; then
+            gh release download "$TAG" --pattern SHA256SUMS.txt --output sums.txt
+            if awk -v f="$file" '$2 == f { found = 1 } END { exit !found }' sums.txt; then needed=false; fi
+          fi
+          echo "$file needed: $needed"
+          { echo "tag=$TAG"; echo "version=$version"; echo "needed=$needed"; } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    name: macOS .dmg (Apple silicon)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ needs.check.outputs.tag }}
+
+      # Same JDK as release.yml; jpackage bundles it into the installer.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the installer
+        run: ./gradlew :composeApp:packageDmg --no-daemon --stacktrace
+
+      - name: Collect the installer
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          [ "$(uname -m)" = "arm64" ] || { echo "::error::this runner is $(uname -m), not arm64"; exit 1; }
+          dir="composeApp/build/compose/binaries/main/dmg"
+          ls -l "$dir"
+          count=$(find "$dir" -maxdepth 1 -type f -name '*.dmg' | wc -l | tr -d ' ')
+          if [ "$count" != "1" ]; then echo "::error::expected one .dmg in $dir, found $count"; exit 1; fi
+          mkdir -p dist
+          cp "$(find "$dir" -maxdepth 1 -type f -name '*.dmg')" "dist/ISO8583Studio-${VERSION}-arm64.dmg"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-dmg-arm64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  # Watches the build job. Once a Mac has picked it up there is nothing to do;
+  # if none has after 12 minutes, hands over to the next attempt.
+  queue:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Wait for a Mac
+        run: |
+          for _ in $(seq 36); do
+            state=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" \
+              --jq '.jobs[] | select(.name == "macOS .dmg (Apple silicon)") | "\(.status) \(.conclusion)"') || state=unknown
+            case "$state" in
+              'completed cancelled') break ;;
+              in_progress*|completed*) echo "A Mac picked up the build."; exit 0 ;;
+            esac
+            sleep 20
+          done
+          if [ "$ATTEMPT" -lt "$MAX_ATTEMPTS" ]; then
+            next=$((ATTEMPT + 1))
+            gh workflow run release-arm64.yml --ref "${{ github.event.repository.default_branch }}" -f tag="$TAG" -f attempt="$next"
+            echo "::notice::No Mac was free. Attempt $next of $MAX_ATTEMPTS is queued."
+          else
+            echo "::notice::No Mac was free in $MAX_ATTEMPTS attempts. Run this workflow by hand to try again."
+          fi
+          gh run cancel "$GITHUB_RUN_ID"
+          sleep 60
+
+  # Adds the .dmg and its checksum to the release, then redeploys the site so
+  # the download page offers it.
+  attach:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Fetch the installer
+        uses: actions/download-artifact@v4
+        with:
+          name: installer-dmg-arm64
+          path: dist
+
+      - name: Add it to the release
+        working-directory: dist
+        run: |
+          file="ISO8583Studio-${VERSION}-arm64.dmg"
+          gh release download "$TAG" --pattern SHA256SUMS.txt --output old-sums.txt
+          { awk -v f="$file" '$2 != f' old-sums.txt; sha256sum "$file"; } | sort -k2 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" "$file" SHA256SUMS.txt --clobber
+
+      - name: Redeploy the site
+        run: gh workflow run static.yml --ref "${{ github.event.repository.default_branch }}"
