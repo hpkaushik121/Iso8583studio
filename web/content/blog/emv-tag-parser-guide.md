@@ -1,6 +1,6 @@
 ---
-title: "EMV Tag Parser Guide: BER-TLV, Nested Objects, and Practical Debugging"
-description: "Parse EMV TLV data with confidence: BER-TLV structure, constructed vs primitive tags, and how to use ISO8583Studio’s EMV tag parser effectively."
+title: "EMV TLV Parser: Decode BER-TLV and Field 55 Step by Step"
+description: "Decode EMV TLV hex with a free BER-TLV parser in your browser: primitive vs constructed tags, long-form lengths, and field 55 parsed byte by byte."
 date: "2025-05-15"
 updated: "2026-12-17"
 tags: [EMV, TLV, BER-TLV, chip-cards]
